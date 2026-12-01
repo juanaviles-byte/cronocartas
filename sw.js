@@ -1,7 +1,7 @@
 // Service worker de Cronocartas: guarda la app en la tablet para jugar sin internet.
 // Al publicar una mejora, sube VERSION y agrega aquí los archivos nuevos
 // (la prueba tests/sw.test.js avisa si falta alguno).
-const VERSION = 'cc-v110';
+const VERSION = 'cc-v111';
 const ARCHIVOS = [
   "./",
   "audio/ambientes/CC-5-U1-007.ogg",
@@ -483,6 +483,7 @@ const ARCHIVOS = [
   "js/pin.js",
   "js/rendimiento.js",
   "js/rng.js",
+  "js/ronda.js",
   "js/temas-inicio.js",
   "js/torneo.js",
   "js/ui/ambiente.js",
@@ -589,7 +590,7 @@ const HUELLAS = {
   "audio/sfx/efectos.ogg": "ee25ceb61328",
   "audio/sfx/motivos.ogg": "e3acbd654157",
   "audio/tema/inicio.ogg": "d2c8c512d3d7",
-  "css/estilos.css": "877285763518",
+  "css/estilos.css": "a75c400ccd01",
   "css/fuentes/oc-asgard.woff": "dabaf160b192",
   "css/fuentes/oc-cristiana.woff": "9c753a35a7e0",
   "css/fuentes/oc-india.woff": "ec2fb3d54329",
@@ -997,6 +998,7 @@ const HUELLAS = {
   "js/pin.js": "5827e158c752",
   "js/rendimiento.js": "b0e6af5309f8",
   "js/rng.js": "a0cb6ba3f25e",
+  "js/ronda.js": "5d107b29fa20",
   "js/temas-inicio.js": "db2ba3d03c3b",
   "js/torneo.js": "b56f306f0b06",
   "js/ui/ambiente.js": "d42499ed6353",
@@ -1017,7 +1019,7 @@ const HUELLAS = {
   "js/ui/guia.js": "eb8c203818aa",
   "js/ui/invocacion-dimension.js": "7bf26afa3a57",
   "js/ui/invocacion-motivo.js": "208441c6bbab",
-  "js/ui/mesa.js": "7f23dd54a388",
+  "js/ui/mesa.js": "33de2f5e57a3",
   "js/ui/novedades.js": "61f16e2f62a5",
   "js/ui/repaso.js": "951601cefd6c",
   "js/ui/sonido.js": "0a4e419d5937",

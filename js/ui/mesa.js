@@ -20,6 +20,8 @@ import { dimensionDeInvocacion } from './invocacion-dimension.js';
 import { motivoDeCarta } from '../motivos.js';
 import { MAPAS, nombreZona } from '../geografia.js';
 import { sorteoInicial } from './sorteo.js';
+import { rondasDePartida } from '../ronda.js';
+import { iconoTipo } from './arte.js';
 import { hacerArrastrable, ultimaSoltada } from './arrastre.js';
 import { repasarMano } from './repaso.js';
 import { liviano } from '../rendimiento.js';
@@ -35,6 +37,33 @@ import { textoAnio, direccionViaje, anioEnViaje, epocaDe, cargarEpocas } from '.
 const DORSO = '<svg class="emblema-dorso" viewBox="0 0 40 56" aria-hidden="true"><rect x="3" y="3" width="34" height="50" rx="4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M13 14h14M13 42h14M14 15c0 8 12 8 12 13s-12 5-12 13M26 15c0 8-12 8-12 13s12 5 12 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M17 38c1-3 5-3 6 0z" fill="currentColor"/></svg>';
 
 let DUELOS = null;
+
+// Serpiente dorada que se muerde la cola, como la del logo: avanza en sentido horario, que es el
+// sentido de la ronda (cada tipo le gana al que viene después). La cabeza está arriba y muerde la cola.
+function serpiente(id, r = 37, grosor = 9) {
+  const rad = g => g * Math.PI / 180;
+  const pto = g => [50 + r * Math.cos(rad(g)), 50 + r * Math.sin(rad(g))];
+  const CABEZA = -64, COLA = -42;    // grados (0 = derecha, sentido horario); entre los tipos de arriba
+  const [cx, cy] = pto(COLA), [hx, hy] = pto(CABEZA);
+  const cuerpo = `M${cx.toFixed(2)} ${cy.toFixed(2)} A${r} ${r} 0 1 1 ${hx.toFixed(2)} ${hy.toFixed(2)}`;
+  const escala = grosor / 7.5;
+  // Punta de la cola: se afina y entra en la boca.
+  const [t1x, t1y] = pto(COLA - 9), dentro = r - grosor / 2, fuera = r + grosor / 2;
+  const borde = (g, rr) => `${(50 + rr * Math.cos(rad(g))).toFixed(2)} ${(50 + rr * Math.sin(rad(g))).toFixed(2)}`;
+  const cola = `M${borde(COLA + 1, fuera)} L${t1x.toFixed(2)} ${t1y.toFixed(2)} L${borde(COLA + 1, dentro)} Z`;
+  return `<defs><linearGradient id="oro${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE3A0"/>`
+    + `<stop offset=".45" stop-color="#D9A441"/><stop offset="1" stop-color="#8A5A14"/></linearGradient></defs>`
+    + `<path d="${cola}" fill="url(#oro${id})" stroke="#4a2f08" stroke-width="1.2" stroke-linejoin="round"/>`
+    + `<path d="${cuerpo}" fill="none" stroke="#4a2f08" stroke-width="${grosor + 2.4}" stroke-linecap="butt"/>`
+    + `<path d="${cuerpo}" fill="none" stroke="url(#oro${id})" stroke-width="${grosor}" stroke-linecap="butt"/>`
+    + `<path d="${cuerpo}" fill="none" stroke="#6b4310" stroke-width="${grosor * .55}" stroke-dasharray="1.6 3.2" opacity=".45"/>`
+    + `<g transform="translate(${hx.toFixed(2)} ${hy.toFixed(2)}) rotate(${CABEZA + 90}) scale(${escala})">`
+    + `<path d="M-3 -6.2 C4 -7.6 10 -5.4 13.5 -1.6 L8.5 0 L13.5 1.6 C10 5.4 4 7.6 -3 6.2 Z" fill="url(#oro${id})" stroke="#4a2f08" stroke-width="1.1" stroke-linejoin="round"/>`
+    + `<circle cx="5.2" cy="-3.1" r="1.25" fill="#2a1a05"/><circle cx="5.2" cy="3.1" r="1.25" fill="#2a1a05"/></g>`;
+}
+const UROBOROS = `<svg viewBox="0 0 100 100" width="30" height="30" aria-hidden="true">${serpiente('p', 34, 14)}</svg>`;
+const UROBOROS_GRANDE = `<svg class="serpiente-ronda" viewBox="0 0 100 100" aria-hidden="true">${serpiente('g', 37, 7)}</svg>`;
+
 export async function cargarDuelos() {
   if (!DUELOS) DUELOS = await fetch('data/duelos.json').then(r => r.json()).then(d => d.duelos).catch(() => []);
   return DUELOS;
@@ -567,11 +596,61 @@ export async function montarMesa(contenedor, opciones) {
       };
       c.appendChild(cr);
     }
+    const uro = h('button', 'boton-uroboros', UROBOROS);
+    uro.setAttribute('aria-label', 'Ronda de ventajas: quién le gana a quién');
+    uro.title = 'Ronda de ventajas';
+    uro.onclick = abrirRonda;
+    c.appendChild(uro);
     const menu = h('button', 'boton-menu', 'Menú');
     menu.setAttribute('aria-label', 'Menú');
     menu.onclick = abrirMenu;
     c.appendChild(menu);
     return c;
+  }
+
+  // Uroboros: la serpiente del logo encierra la ronda de ventajas. Cada tipo le hace el doble de daño
+  // al que le sigue en la dirección de la serpiente, y es débil frente al anterior.
+  function abrirRonda() {
+    if (document.querySelector('.panel-ventajas')) return;
+    sonidos.abrir();
+    const capa = h('div', `capa capa-ventajas${girado(estado.turno) ? ' girado' : ''}`);
+    const panel = h('div', 'panel-aviso panel-ventajas');
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Ronda de ventajas');
+    panel.appendChild(h('div', 'titulo-sabias', 'Ronda de ventajas'));
+    panel.appendChild(h('p', 'nota-ventajas', 'Sigue a la serpiente: cada tipo le hace <b>el doble de daño</b> al que viene después, y es <b>débil</b> frente al que viene antes.'));
+    const rondas = rondasDePartida(estado);
+    for (const r of rondas) {
+      const bloque = h('section', 'ventajas');
+      if (rondas.length > 1) bloque.appendChild(h('h3', '', esc(r.nombre)));
+      const rueda = h('div', 'rueda-ventajas', UROBOROS_GRANDE);
+      const n = r.orden.length;
+      r.tipos.forEach((t, i) => {
+        const ang = (-90 + i * 360 / n) * Math.PI / 180;
+        const nodo = h('div', 'nodo-ventajas', `${iconoTipo(t.id, 46)}<span>${esc(t.nombre)}</span>`);
+        nodo.style.left = `${50 + 37 * Math.cos(ang)}%`;
+        nodo.style.top = `${50 + 37 * Math.sin(ang)}%`;
+        rueda.appendChild(nodo);
+      });
+      bloque.appendChild(rueda);
+      const lista = h('ul', 'lista-ventajas');
+      for (const t of r.tipos) {
+        const nom = d => esc((r.tipos.find(x => x.id === d) || {}).nombre || d);
+        lista.appendChild(h('li', '', `${iconoTipo(t.id, 26)}<div><b>${esc(t.nombre)}</b> le gana a <b>${nom(t.fuerteContra)}</b> y es débil frente a <b>${nom(t.debilFrente)}</b>.`
+          + (t.porque ? `<small>${esc(t.porque)}</small>` : '') + '</div>'));
+      }
+      bloque.appendChild(lista);
+      panel.appendChild(bloque);
+    }
+    if (rondas.length > 1) panel.appendChild(h('p', 'nota-ventajas', 'Entre tipos de rondas distintas no hay ventaja: el daño es el normal.'));
+    const cerrar = h('button', 'boton-principal', 'Volver a la partida');
+    const fin = () => capa.remove();
+    cerrar.onclick = fin;
+    capa.onclick = ev => { if (ev.target === capa) fin(); };
+    panel.appendChild(cerrar);
+    capa.appendChild(panel);
+    document.body.appendChild(capa);   // fuera de la mesa: así no lo borra el redibujo de cada jugada
+    cerrar.focus({ preventScroll: true });
   }
 
   // Menú de la partida: seguir, salir dejándola guardada, o terminarla (con confirmación).
