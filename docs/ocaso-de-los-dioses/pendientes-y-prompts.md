@@ -540,6 +540,9 @@ El diseño está en `docs/superpowers/specs/2026-11-25-minijuego-geografia-desig
 
 ## 9. Para el próximo chat: cortar los narradores ON01–ON07 (estado al 1 de diciembre)
 
+Ambientes del juego base completos (E01–E17) con licencia registrada; solo E06 (y AO00 del Ocaso) son «No comercial» y hay que reemplazarlos antes de vender.
+
+
 - Llegaron ON01, ON02, ON03 (usar la versión «ON03_NARRACION», 63 s), ON04, ON05, ON06 y ON07. **ON08 es de la versión antigua (8 bloques) y no se usa.**
 - No se pudieron cortar por silencios: las pausas entre párrafos se parecen a las pausas dramáticas dentro de un párrafo.
 - Plan: con la instalación de paquetes activada, instalar un transcriptor (por ejemplo `faster-whisper` o `openai-whisper`, modelo small, en español), transcribir con marcas de tiempo por palabra y cortar cada bloque en sus 7 párrafos según `narrador.json` (5 protagonistas, el Lugar y el relato).
