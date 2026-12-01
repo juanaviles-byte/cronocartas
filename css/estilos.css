@@ -2227,6 +2227,41 @@ section.ventajas h3 { margin: 10px 0 0; text-align: center; color: #E9C46A; font
   .forjada .fila-botones { grid-auto-flow: row; }
   .estudio-confirmar .quien { font-size: 3.4rem; }
 }
+/* ¿Evaluación o minijuegos? */
+.forjada .modo-evaluar { width: 100%; min-height: 74px; align-items: center; text-align: center; }
+.forjada .modo-evaluar b { font-family: var(--serif); font-size: 1.3rem; }
+.pantalla.forjada .grupo h2.sub-estudio { margin: 14px 0 8px; }
+.estudio-minijuegos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.forjada .estudio-minijuegos .opcion { min-height: 64px; align-items: center; text-align: center; }
+/* ¿Antes o después? */
+.par-hechos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.forjada .hecho { min-height: 110px; align-items: center; text-align: center; }
+.forjada .hecho b { font-family: var(--serif); font-size: 1.15rem; line-height: 1.25; }
+.forjada .hecho .anio-oculto { margin-top: 6px; color: #FFE7A8; font-weight: 800; font-size: 1.1rem; }
+.forjada .hecho:disabled { opacity: .55; }
+.forjada .hecho.bien, .forjada .hecho.mal { opacity: 1; }
+.forjada .hecho.bien { background: linear-gradient(180deg, #2c6b3a, #0e2414) padding-box; box-shadow: 0 0 0 1px rgba(255,255,255,.2), 0 0 14px rgba(123,196,127,.75); }
+.forjada .hecho.mal { background: linear-gradient(180deg, #7a2b1c, #2a0d07) padding-box; box-shadow: 0 0 0 1px rgba(255,255,255,.2), 0 0 14px rgba(231,111,81,.7); }
+/* Clasificar */
+.elemento-actual { display: grid; place-items: center; min-height: 60px; margin: 4px auto 10px; max-width: 520px; padding: 8px 16px; text-align: center;
+  border: 8px solid transparent; border-image: var(--marco-menu) 60 / 8px round stretch;
+  background: radial-gradient(100% 90% at 50% 0%, var(--gema-claro), rgba(0,0,0,0) 75%), linear-gradient(180deg, var(--gema), var(--gema-hondo)) padding-box; }
+.elemento-actual b { font-family: var(--serif); font-size: 1.3rem; color: #fff; text-shadow: 0 1px 3px #000; }
+.grupos-clasificar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.grupos-clasificar.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.forjada .destino { width: 100%; min-height: 56px; align-items: center; text-align: center; }
+.forjada .destino b { font-family: var(--serif); font-size: 1.1rem; }
+.elementos-grupo { list-style: none; margin: 6px 0 0; padding: 0; min-height: 30px; }
+.elementos-grupo li { margin: 0 0 4px; padding: 4px 10px; font-size: .9rem; color: #F7EFDC; background: rgba(0,0,0,.35); }
+.elementos-grupo li.bien { box-shadow: inset 3px 0 0 var(--ok); }
+.elementos-grupo li.mal { box-shadow: inset 3px 0 0 var(--peligro); }
+.retro-estudio.vacio { display: none; }
+.resultado-minijuego .logro b { font-size: 3.4rem; }
+@media (max-width: 640px) {
+  .estudio-minijuegos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grupos-clasificar.g3 { grid-template-columns: minmax(0, 1fr); }
+  .forjada .hecho { min-height: 96px; }
+}
 /* Tablet apaisada baja (962×601): todo el desafío a la vista. */
 @media (max-height: 640px) and (orientation: landscape) {
   .pantalla.forjada { padding-top: 8px; }
@@ -2267,3 +2302,5 @@ details.paso > summary { cursor: pointer; min-height: 44px; display: flex; align
 .inicio .fila-menu .boton-estudio span { display: none; }
 .inicio .fila-menu .boton-estudio svg { grid-row: auto; }
 
+.tabla-bitacora .sin-evaluacion .nivel { color: var(--tenue); }
+.titulo-col { margin: 0 0 2px; font-family: var(--serif); font-size: .9rem; font-weight: 700; color: rgba(247,239,220,.7); }

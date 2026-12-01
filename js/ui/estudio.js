@@ -8,6 +8,7 @@ import { textoAnio } from './tiempo.js';
 import {
   CURSOS_POR_DEFECTO, nivelDeCurso, armarSesion, corregirPregunta, corregirOrdenados, corregirConceptos,
   retroalimentacion, registrarSesion,
+  MINIJUEGOS, minijuegosDe, armarMinijuego, corregirAntesDespues, corregirClasificar, diferenciaAnios, retroMinijuego, registrarPractica,
 } from '../estudio.js';
 
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -104,14 +105,174 @@ export async function vistaEstudio({ volver }) {
     const est = leerEstudio();
     const fija = est.ajustes.unidadFija && est.ajustes.unidadFija[quien.curso];
     ponerQuien(quien);
-    if (Number.isInteger(fija) && banco.unidades[fija]) { sesion(quien, banco.unidades[fija]); return; }
+    if (Number.isInteger(fija) && banco.unidades[fija]) { pasoModo(quien, banco.unidades[fija]); return; }
     const lista = h('div', 'estudio-unidades');
     for (const u of banco.unidades) {
-      const b = boton(`<b>U${u.unidad + 1} · ${esc(u.nombre)}</b><small>${esc(u.texto)}</small>`, 'opcion-tablero', () => { sonidos.toque(); sesion(quien, u); });
+      const b = boton(`<b>U${u.unidad + 1} · ${esc(u.nombre)}</b><small>${esc(u.texto)}</small>`, 'opcion-tablero', () => { sonidos.toque(); pasoModo(quien, u); });
       b.style.backgroundImage = `url("img/tableros/T-${nivel}-${u.unidad + 1}.jpg")`;
       lista.appendChild(b);
     }
     poner(panel('', '¿Qué unidad vas a estudiar?', lista, boton('No soy yo: volver', 'enlace', pasoCurso)));
+  }
+
+  // ---- 4b. ¿Evaluación o minijuegos? ----
+  function pasoModo(quien, u) {
+    ponerQuien(quien);
+    const evaluar = boton('<b>Evaluación de la unidad</b><span>Preguntas y desafíos · unos 10 minutos · queda en la bitácora</span>', 'opcion modo-evaluar',
+      () => { sonidos.toque(); sesion(quien, u); });
+    const grilla = h('div', 'estudio-minijuegos');
+    for (const id of minijuegosDe(u)) {
+      const m = MINIJUEGOS.find(x => x.id === id);
+      grilla.appendChild(boton(`<b>${esc(m.nombre)}</b><span>${esc(m.detalle)}</span>`, `opcion minijuego-${id}`, () => { sonidos.toque(); minijuego(quien, u, id); }));
+    }
+    const fija = leerEstudio().ajustes.unidadFija;
+    const nodos = [evaluar, h('h2', 'sub-estudio', 'Minijuegos para reforzar'), grilla];
+    if (!(fija && Number.isInteger(fija[quien.curso]))) nodos.push(boton('Cambiar de unidad', 'enlace', () => pasoUnidad(quien)));
+    poner(panel('', esc(u.nombre), ...nodos));
+  }
+
+  // ---- Minijuego suelto: se juega, se registra como práctica y se muestra una retroalimentación breve ----
+  async function minijuego(quien, u, id) {
+    const rng = crearRng(((Date.now() % 1e9) ^ Math.floor(Math.random() * 1e9)) >>> 0);
+    const d = armarMinijuego(u, id, rng);
+    const m = MINIJUEGOS.find(x => x.id === id);
+    const marco = h('section', 'grupo desafio');
+    const arriba = h('div', 'desafio-arriba');
+    const barra = h('ol', 'pasos-estudio');
+    barra.appendChild(h('li', 'actual', esc(m.nombre)));
+    arriba.append(barra, h('p', 'unidad-estudio', esc(u.nombre)));
+    marco.appendChild(arriba);
+    poner(marco);
+    let r;
+    if (id === 'causas') r = await unir(marco, d, { titulo: 'Une cada causa con su consecuencia', explicar: true });
+    else if (id === 'conceptos') r = await unir(marco, d);
+    else if (id === 'linea') {
+      r = await ordenar(marco, {
+        titulo: 'Ordena del más antiguo al más reciente', items: d.hitos.map(x => x.texto), correcto: d.correcto,
+        etiqueta: t => { const x = d.hitos.find(y => y.texto === t); return x ? textoAnio({ anio: x.anio }) : ''; }, extremos: ['Más antiguo', 'Más reciente'],
+      });
+    } else if (id === 'orden') r = await ordenar(marco, { titulo: d.titulo, items: d.items, correcto: d.correcto, extremos: ['Primero', 'Último'] });
+    else if (id === 'antesDespues') r = await antesDespues(marco, d);
+    else if (id === 'clasificar') r = await clasificar(marco, d);
+    const g = almacen.guardar(CLAVES.estudio, registrarPractica(leerEstudio(), { curso: quien.curso, n: quien.n, unidad: u.unidad, juego: id, ok: r.ok, total: r.total }));
+    const f = retroMinijuego(id, r);
+    const caja = panel('resultado-estudio resultado-minijuego', esc(m.nombre));
+    caja.insertAdjacentHTML('beforeend', `<div class="logro"><b>${r.ok}/${r.total}</b></div><p class="consejo">${esc(f.texto)} ${esc(f.consejo)}</p>` +
+      (g.ok ? '' : '<p class="aviso-error">No se pudo guardar en esta tablet (memoria llena o bloqueada).</p>'));
+    const fila = h('div', 'fila-botones');
+    fila.append(
+      boton('<b>Jugar de nuevo</b>', 'opcion', () => minijuego(quien, u, id)),
+      boton('<b>Otro minijuego</b>', 'opcion', () => pasoModo(quien, u)),
+      boton('Terminé: que pase el siguiente', 'boton-forjado', () => siguienteEstudiante(quien)));
+    caja.appendChild(fila);
+    poner(caja);
+  }
+
+  function siguienteEstudiante(quien) {
+    sonidos.toque();
+    const c = cursosDe(leerEstudio()).find(x => x.id === quien.curso);
+    if (c) pasoNumero(c); else pasoCurso();
+  }
+
+  // ¿Antes o después?: dos hechos; se toca el que ocurrió primero.
+  function antesDespues(marco, d) {
+    return new Promise(listo => {
+      const zona = h('div', 'zona-antes');
+      marco.appendChild(zona);
+      let i = 0, ok = 0, racha = 0;
+      const fallas = [];
+      function ronda() {
+        vaciar(zona);
+        const par = d.rondas[i];
+        zona.appendChild(h('p', 'contador', `Ronda ${i + 1} de ${d.rondas.length}${racha > 1 ? ` · racha de ${racha}` : ''}`));
+        zona.appendChild(h('h2', 'enunciado', '¿Qué ocurrió primero?'));
+        const fila = h('div', 'par-hechos');
+        const botones = par.map((x, k) => {
+          const b = boton(`<b>${esc(x.texto)}</b><span class="anio-oculto"></span>`, 'opcion hecho', () => elegir(k));
+          fila.appendChild(b);
+          return b;
+        });
+        zona.appendChild(fila);
+        const retro = h('div', 'retro-estudio');
+        retro.setAttribute('aria-live', 'polite');
+        zona.appendChild(retro);
+        function elegir(k) {
+          const bien = corregirAntesDespues(par, k);
+          if (bien) { ok++; racha++; sonidos.confirmar(); } else { racha = 0; fallas.push(par); sonidos.error(); }
+          const primero = par[0].anio < par[1].anio ? 0 : 1;
+          botones.forEach((b, j) => {
+            b.disabled = true;
+            b.querySelector('.anio-oculto').textContent = textoAnio({ anio: par[j].anio });
+            if (j === primero) b.classList.add('bien');
+            else if (j === k) b.classList.add('mal');
+          });
+          const n = diferenciaAnios(par[0].anio, par[1].anio);
+          retro.className = `retro-estudio ${bien ? 'bien' : 'mal'}`;
+          retro.innerHTML = `<b>${bien ? 'Correcto.' : 'No.'}</b> «${esc(par[primero].texto)}» ocurrió ${n === 1 ? 'un año' : `${n.toLocaleString('es-CL')} años`} antes.`;
+          const ultima = i === d.rondas.length - 1;
+          const sig = boton(ultima ? 'Continuar' : 'Siguiente', 'boton-forjado', () => {
+            if (ultima) listo({ ok, total: d.rondas.length, fallas });
+            else { i++; ronda(); }
+          });
+          retro.appendChild(sig);
+          sig.focus({ preventScroll: true });
+          verAbajo(retro);
+        }
+      }
+      ronda();
+    });
+  }
+
+  // Clasificar: un elemento a la vez; se toca el grupo donde va.
+  function clasificar(marco, d) {
+    return new Promise(listo => {
+      const zona = h('div', 'zona-clasificar');
+      marco.appendChild(zona);
+      zona.appendChild(h('h2', 'enunciado', esc(d.titulo)));
+      const contador = h('p', 'contador', '');
+      const actual = h('div', 'elemento-actual');
+      const grupos = h('div', `grupos-clasificar g${d.grupos.length}`);
+      const retro = h('div', 'retro-estudio');
+      retro.setAttribute('aria-live', 'polite');
+      zona.append(contador, actual, grupos, retro);
+      const listas = {};
+      const bGrupos = d.grupos.map(nombre => {
+        const col = h('div', 'grupo-clasificar');
+        const b = boton(`<b>${esc(nombre)}</b>`, 'opcion destino', () => elegir(nombre));
+        const ul = h('ul', 'elementos-grupo');
+        listas[nombre] = ul;
+        col.append(b, ul);
+        grupos.appendChild(col);
+        return b;
+      });
+      let i = 0, ok = 0;
+      function mostrar() {
+        contador.textContent = `Elemento ${i + 1} de ${d.items.length}`;
+        actual.innerHTML = `<b>${esc(d.items[i].texto)}</b>`;
+        retro.className = 'retro-estudio vacio';
+        retro.innerHTML = '';
+        bGrupos.forEach(b => { b.disabled = false; });
+      }
+      function avanzar() {
+        if (i === d.items.length - 1) listo({ ok, total: d.items.length });
+        else { i++; mostrar(); }
+      }
+      function elegir(nombre) {
+        const it = d.items[i];
+        const bien = corregirClasificar(it, nombre);
+        bGrupos.forEach(b => { b.disabled = true; });
+        listas[it.grupo].appendChild(h('li', bien ? 'bien' : 'mal', esc(it.texto)));
+        if (bien) { ok++; sonidos.confirmar(); setTimeout(avanzar, 550); return; }
+        sonidos.error();
+        retro.className = 'retro-estudio mal';
+        retro.innerHTML = `<b>No.</b> «${esc(it.texto)}» va en «${esc(it.grupo)}».`;
+        const sig = boton(i === d.items.length - 1 ? 'Continuar' : 'Siguiente', 'boton-forjado', avanzar);
+        retro.appendChild(sig);
+        sig.focus({ preventScroll: true });
+        verAbajo(retro);
+      }
+      mostrar();
+    });
   }
 
   // ---- 5. La sesión ----
@@ -266,7 +427,7 @@ export async function vistaEstudio({ volver }) {
         });
         const retro = h('div', `retro-estudio ${r.ok === r.total ? 'bien' : 'mal'}`);
         retro.innerHTML = r.ok === r.total
-          ? '<b>¡Perfecto!</b> Todo en su lugar.'
+          ? `<b>${r.ok} de ${r.total} en su lugar.</b>`
           : `<b>${r.ok} de ${r.total} en su lugar.</b> El orden correcto es: ${correcto.map(x => esc(x) + (etiqueta ? ` (${esc(etiqueta(x))})` : '')).join(' → ')}.`;
         retro.appendChild(boton('Continuar', 'boton-forjado', () => listo(r)));
         revisar.replaceWith(retro);
@@ -278,12 +439,14 @@ export async function vistaEstudio({ volver }) {
   }
 
   // Unir conceptos con su definición: tocar un concepto y luego su definición.
-  function unir(marco, d) {
+  function unir(marco, d, { titulo: t = 'Une cada concepto con su definición', explicar = false } = {}) {
     return new Promise(listo => {
-      const zona = h('div', 'zona-unir');
-      zona.appendChild(h('h2', 'enunciado', 'Une cada concepto con su definición'));
+      const zona = h('div', `zona-unir${explicar ? ' causas' : ''}`);
+      zona.appendChild(h('h2', 'enunciado', esc(t)));
       const cols = h('div', 'columnas-unir');
       const izq = h('div', 'col-terminos'), der = h('div', 'col-definiciones');
+      izq.appendChild(h('h3', 'titulo-col', explicar ? 'Causas' : 'Conceptos'));
+      der.appendChild(h('h3', 'titulo-col', explicar ? 'Consecuencias' : 'Definiciones'));
       cols.append(izq, der);
       const asign = {};
       let elegido = null;
@@ -336,12 +499,13 @@ export async function vistaEstudio({ volver }) {
           const bien = asign[p.termino] === p.definicion;
           const b = bTer.get(p.termino);
           b.classList.add(bien ? 'bien' : 'mal');
-          if (!bien) b.insertAdjacentHTML('beforeend', `<small>${esc(p.definicion)}</small>`);
+          if (!bien) b.insertAdjacentHTML('beforeend', `<small>${explicar ? '→ ' : ''}${esc(p.definicion)}${explicar && p.explica ? `. ${esc(p.explica)}` : ''}</small>`);
           b.disabled = true;
         }
         for (const b of bDef.values()) b.disabled = true;
         const retro = h('div', `retro-estudio ${r.ok === r.total ? 'bien' : 'mal'}`);
-        retro.innerHTML = r.ok === r.total ? '<b>¡Perfecto!</b> Todos los conceptos bien unidos.' : `<b>${r.ok} de ${r.total} bien unidos.</b> Bajo cada concepto con error está su definición correcta.`;
+        retro.innerHTML = r.ok === r.total ? `<b>${r.ok} de ${r.total} bien unidos.</b>`
+          : `<b>${r.ok} de ${r.total} bien unidos.</b> ${explicar ? 'Bajo cada causa con error está su consecuencia y por qué.' : 'Bajo cada concepto con error está su definición correcta.'}`;
         retro.appendChild(boton('Continuar', 'boton-forjado', () => listo(r)));
         revisar.replaceWith(retro);
         verAbajo(retro);
@@ -367,12 +531,8 @@ export async function vistaEstudio({ volver }) {
       <p class="consejo">${esc(f.consejo)}</p>
       ${g.ok ? '' : '<p class="aviso-error">No se pudo guardar el resultado en esta tablet (memoria llena o bloqueada). Avísale a tu profesor o profesora.</p>'}`;
     const fila = h('div', 'fila-botones');
-    const otraVez = boton('<b>Repetir la unidad</b>', 'opcion', () => sesion(quien, u));
-    const siguiente = boton('Terminé: que pase el siguiente', 'boton-forjado', () => {
-      sonidos.toque();
-      const c = cursosDe(leerEstudio()).find(x => x.id === quien.curso);
-      if (c) pasoNumero(c); else pasoCurso();
-    });
+    const otraVez = boton('<b>Reforzar con minijuegos</b>', 'opcion', () => pasoModo(quien, u));
+    const siguiente = boton('Terminé: que pase el siguiente', 'boton-forjado', () => siguienteEstudiante(quien));
     fila.append(otraVez, siguiente);
     caja.appendChild(fila);
     ponerQuien(quien);

@@ -4,7 +4,7 @@
    "id": "bitacora-2026-12-01",
    "fecha": "2026-12-01",
    "tipo": "actualizacion",
-   "version": "cc-v114",
+   "version": "cc-v115",
    "titulo": "Bitácora · 1 de diciembre: Modo estudio",
    "resumen": "Un modo nuevo para repasar cada unidad con preguntas y minijuegos, y una bitácora para el docente por curso y número de lista.",
    "secciones": [
@@ -15,6 +15,16 @@
       "Cada sesión trae 8 preguntas con retroalimentación y la página del texto escolar, una línea de tiempo, conceptos para unir y una secuencia para ordenar.",
       "Al final, las preguntas que fallaste vuelven en una segunda oportunidad, y ves tu porcentaje de logro, qué repasar y un consejo.",
       "El material sale de los Textos del Estudiante de 5° a 8° básico: más de 200 preguntas, 100 hitos y 100 conceptos."
+     ]
+    },
+    {
+     "titulo": "Minijuegos para reforzar",
+     "puntos": [
+      "Al elegir una unidad puedes hacer la evaluación o practicar con minijuegos.",
+      "Causa y consecuencia: une cada hecho con lo que provocó; si te equivocas, ves por qué.",
+      "¿Antes o después?: elige qué ocurrió primero y descubre cuántos años los separan.",
+      "Clasificar: ubica cada elemento en su grupo, como Atenas o Roma, o recurso renovable o no renovable.",
+      "También puedes jugar sueltos la línea de tiempo, unir conceptos y ordenar. La práctica queda en la bitácora del docente, sin cambiar el logro de la evaluación."
      ]
     },
     {

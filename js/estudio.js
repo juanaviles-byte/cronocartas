@@ -30,29 +30,133 @@ export function armarSesion(u, rng, { preguntas = 8, hitos = 5, conceptos = 5 } 
     preguntas: barajar(u.preguntas, rng).slice(0, preguntas)
       .map(q => (q.tipo === 'opcion' ? { ...q, orden: barajar([0, 1, 2, 3], rng) } : { ...q })),
   });
+  const l = desafioLinea(u, rng, hitos);
+  if (l) desafios.push(l);
+  const k = desafioUnir(u.conceptos || [], rng, conceptos, 'conceptos');
+  if (k) desafios.push(k);
+  const o = desafioOrden(u, rng);
+  if (o) desafios.push(o);
+  return { desafios };
+}
 
+// Hitos de años distintos, en orden al azar.
+function hitosDistintos(u, rng, max) {
   const elegidos = [], anios = new Set();
   for (const h of barajar(u.hitos || [], rng)) {
-    if (elegidos.length >= hitos) break;
+    if (elegidos.length >= max) break;
     if (!anios.has(h.anio)) { anios.add(h.anio); elegidos.push(h); }
   }
-  if (elegidos.length >= 4) {
-    const correcto = elegidos.slice().sort((a, b) => a.anio - b.anio);
-    const textos = correcto.map(h => h.texto);
-    const mostrados = desordenar(textos, rng);
-    desafios.push({ tipo: 'linea', hitos: mostrados.map(t => correcto.find(h => h.texto === t)), correcto: textos });
-  }
+  return elegidos;
+}
 
-  if ((u.conceptos || []).length >= 3) {
-    const pares = barajar(u.conceptos, rng).slice(0, conceptos);
-    desafios.push({ tipo: 'conceptos', pares, definiciones: barajar(pares.map(p => p.definicion), rng) });
-  }
+function desafioLinea(u, rng, n = 5) {
+  const elegidos = hitosDistintos(u, rng, n);
+  if (elegidos.length < 4) return null;
+  const correcto = elegidos.slice().sort((a, b) => a.anio - b.anio);
+  const textos = correcto.map(h => h.texto);
+  const mostrados = desordenar(textos, rng);
+  return { tipo: 'linea', hitos: mostrados.map(t => correcto.find(h => h.texto === t)), correcto: textos };
+}
 
-  if ((u.secuencias || []).length) {
-    const s = u.secuencias[Math.floor(rng.siguiente() * u.secuencias.length)];
-    desafios.push({ tipo: 'orden', titulo: s.titulo, items: desordenar(s.items, rng), correcto: s.items.slice() });
+// Unir de a pares (conceptos con definición, o causas con consecuencia).
+function desafioUnir(lista, rng, n, tipo) {
+  if (lista.length < 3) return null;
+  const pares = barajar(lista, rng).slice(0, n);
+  return { tipo, pares, definiciones: barajar(pares.map(p => p.definicion), rng) };
+}
+
+function desafioOrden(u, rng) {
+  if (!(u.secuencias || []).length) return null;
+  const s = u.secuencias[Math.floor(rng.siguiente() * u.secuencias.length)];
+  return { tipo: 'orden', titulo: s.titulo, items: desordenar(s.items, rng), correcto: s.items.slice() };
+}
+
+// ---- Minijuegos para reforzar (no cuentan para el logro de la evaluación) ----
+export const MINIJUEGOS = [
+  { id: 'causas', nombre: 'Causa y consecuencia', detalle: 'Une cada hecho con lo que provocó' },
+  { id: 'antesDespues', nombre: '¿Antes o después?', detalle: 'Elige qué ocurrió primero' },
+  { id: 'clasificar', nombre: 'Clasificar', detalle: 'Ubica cada elemento en su grupo' },
+  { id: 'linea', nombre: 'Línea de tiempo', detalle: 'Ordena los hechos en el tiempo' },
+  { id: 'conceptos', nombre: 'Unir conceptos', detalle: 'Cada concepto con su definición' },
+  { id: 'orden', nombre: 'Ordenar', detalle: 'Pon los pasos en su orden' },
+];
+const ID_JUEGOS = MINIJUEGOS.map(m => m.id);
+
+export function minijuegosDe(u) {
+  const ok = {
+    causas: (u.causas || []).length >= 4,
+    antesDespues: hitosDistintos(u, { siguiente: () => 0 }, 99).length >= 4,
+    clasificar: (u.clasificar || []).length > 0,
+    linea: hitosDistintos(u, { siguiente: () => 0 }, 99).length >= 4,
+    conceptos: (u.conceptos || []).length >= 3,
+    orden: (u.secuencias || []).length > 0,
+  };
+  return ID_JUEGOS.filter(id => ok[id]);
+}
+
+export function armarMinijuego(u, id, rng) {
+  if (minijuegosDe(u).indexOf(id) < 0) return null;
+  if (id === 'causas') {
+    return desafioUnir(u.causas.map(c => ({ termino: c.causa, definicion: c.consecuencia, explica: c.explica })), rng, 4, 'causas');
   }
-  return { desafios };
+  if (id === 'antesDespues') {
+    const h = hitosDistintos(u, rng, 99), rondas = [];
+    for (let i = 0; i < Math.min(6, h.length); i++) {
+      const par = [h[i], h[(i + 1 + Math.floor(rng.siguiente() * (h.length - 1))) % h.length]];
+      if (par[0].anio === par[1].anio) par[1] = h[(i + 1) % h.length];
+      rondas.push(rng.siguiente() < 0.5 ? par : [par[1], par[0]]);
+    }
+    return { tipo: 'antesDespues', rondas };
+  }
+  if (id === 'clasificar') {
+    const k = u.clasificar[Math.floor(rng.siguiente() * u.clasificar.length)];
+    const items = [];
+    for (const g of k.grupos) for (const t of g.items) items.push({ texto: t, grupo: g.nombre });
+    return { tipo: 'clasificar', titulo: k.titulo, grupos: k.grupos.map(g => g.nombre), items: barajar(items, rng) };
+  }
+  if (id === 'linea') return desafioLinea(u, rng);
+  if (id === 'conceptos') return desafioUnir(u.conceptos, rng, 5, 'conceptos');
+  if (id === 'orden') return desafioOrden(u, rng);
+  return null;
+}
+
+// ronda: [hitoA, hitoB]; elegido: 0 o 1, el que el estudiante cree que ocurrió primero.
+export const corregirAntesDespues = (ronda, elegido) => ronda[elegido].anio < ronda[1 - elegido].anio;
+export const corregirClasificar = (item, grupo) => item.grupo === grupo;
+
+// Años entre dos fechas; no existe el año 0 (del 1 a.C. se pasa al 1 d.C.).
+export function diferenciaAnios(a, b) {
+  const d = Math.abs(a - b);
+  return (a < 0) !== (b < 0) ? d - 1 : d;
+}
+
+const ESTRATEGIA = {
+  causas: 'Para cada par pregúntate: ¿esto ocurrió por aquello? La causa siempre ocurre antes que su consecuencia.',
+  antesDespues: 'Antes de elegir, piensa en qué siglo ocurrió cada hecho y compáralos.',
+  clasificar: 'Antes de ubicar un elemento, piensa qué tienen en común los que ya están en cada grupo.',
+  linea: 'Busca primero el hecho más antiguo y el más reciente; después ubica los del medio.',
+  conceptos: 'Une primero los conceptos que conoces mejor; así quedan menos opciones para los difíciles.',
+  orden: 'Piensa qué paso necesita que otro haya ocurrido antes.',
+};
+
+// Retroalimentación al terminar un minijuego: el resultado y una estrategia concreta (sin elogios vacíos).
+export function retroMinijuego(id, { ok, total, fallas = [] }) {
+  const texto = `${ok} de ${total} ${id === 'causas' || id === 'conceptos' ? 'bien unidos' : 'correctas'}.`;
+  if (ok === total) return { texto, consejo: 'Sin errores. Prueba otro minijuego o haz la evaluación de la unidad.' };
+  let consejo = ESTRATEGIA[id] || '';
+  if (id === 'antesDespues' && fallas.some(p => p.some(h => h.anio < 0))) {
+    consejo = 'Ojo con las fechas antes de Cristo: el número mayor es el más antiguo (500 a. C. es anterior a 100 a. C.).';
+  }
+  return { texto, consejo };
+}
+
+export function registrarPractica(estado, p, ahora = new Date()) {
+  const sesion = {
+    id: nuevoId(ahora), tipo: 'practica', curso: p.curso, nivel: nivelDeCurso(p.curso), n: p.n, unidad: p.unidad,
+    fecha: ahora.toISOString(), juego: p.juego, ok: p.ok, total: p.total, pct: p.total ? Math.round(100 * p.ok / p.total) : 0,
+  };
+  const sesiones = ((estado && estado.sesiones) || []).concat([sesion]).slice(-MAX_SESIONES);
+  return { ...(estado || {}), sesiones };
 }
 
 // respuesta: índice original de la opción elegida, o true/false en verdadero o falso.
@@ -133,21 +237,34 @@ export function registrarSesion(estado, s, ahora = new Date()) {
 
 // Bitácora del docente para un curso y una unidad.
 export function resumenCurso(sesiones, curso, unidad, u) {
-  const del = sesiones.filter(s => s.curso === curso && s.unidad === unidad)
+  const todas = sesiones.filter(s => s.curso === curso && s.unidad === unidad)
     .slice().sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0));
-  const porN = new Map();
+  const del = todas.filter(s => s.tipo !== 'practica');
+  const practicas = todas.filter(s => s.tipo === 'practica');
+  const porN = new Map(), practicaN = new Map();
   for (const s of del) {
     if (!porN.has(s.n)) porN.set(s.n, []);
     porN.get(s.n).push(s);
   }
-  const estudiantes = [...porN.keys()].sort((a, b) => a - b).map(n => {
-    const lista = porN.get(n), ultima = lista[lista.length - 1];
+  for (const s of practicas) {
+    if (!practicaN.has(s.n)) practicaN.set(s.n, []);
+    practicaN.get(s.n).push(s);
+  }
+  const numeros = [...new Set([...porN.keys(), ...practicaN.keys()])].sort((a, b) => a - b);
+  const estudiantes = numeros.map(n => {
+    const lista = porN.get(n) || [], ultima = lista[lista.length - 1], pr = practicaN.get(n) || [];
+    const fecha = [ultima && ultima.fecha, pr.length && pr[pr.length - 1].fecha].filter(Boolean).sort().pop();
     return {
-      n, intentos: lista.length, ultimo: ultima.pct, mejor: Math.max(...lista.map(s => s.pct)),
-      nivel: nivelLogro(ultima.pct), fecha: ultima.fecha, sesion: ultima,
+      n, intentos: lista.length, ultimo: ultima ? ultima.pct : null, mejor: lista.length ? Math.max(...lista.map(s => s.pct)) : null,
+      nivel: ultima ? nivelLogro(ultima.pct) : null, fecha, sesion: ultima || null, minijuegos: pr.length, practicas: pr,
     };
   });
-  const porLograr = estudiantes.filter(e => e.nivel.id === 'porLograr').map(e => e.n);
+  const porLograr = estudiantes.filter(e => e.nivel && e.nivel.id === 'porLograr').map(e => e.n);
+  const minijuegos = ID_JUEGOS.map(juego => {
+    const ps = practicas.filter(s => s.juego === juego);
+    const ok = ps.reduce((t, s) => t + s.ok, 0), total = ps.reduce((t, s) => t + s.total, 0);
+    return ps.length ? { juego, nombre: MINIJUEGOS.find(m => m.id === juego).nombre, veces: ps.length, logro: total ? Math.round(100 * ok / total) : 0 } : null;
+  }).filter(Boolean);
 
   const cuenta = new Map();
   for (const s of del) {
@@ -173,8 +290,10 @@ export function resumenCurso(sesiones, curso, unidad, u) {
   const flojas = preguntasDificiles.filter(p => p.logro < 60);
   if (flojas.length) partes.push(`Conviene reforzar en clase: ${flojas.slice(0, 3).map(p => `p. ${p.pag}`).join(', ')} del texto.`);
   if (porLograr.length) partes.push(`${porLograr.length === 1 ? 'Un estudiante está' : `${porLograr.length} estudiantes están`} por lograr: conviene repasar con ellos en grupo pequeño.`);
-  if (!partes.length) partes.push(estudiantes.length ? 'El curso va bien en esta unidad.' : 'Todavía no hay sesiones de este curso en esta unidad.');
-  return { estudiantes, porLograr, preguntasDificiles, consejo: partes.join(' ') };
+  if (!partes.length) partes.push(del.length ? 'El curso va bien en esta unidad.' : estudiantes.length ? 'Hay práctica con minijuegos, pero todavía nadie hace la evaluación de esta unidad.' : 'Todavía no hay sesiones de este curso en esta unidad.');
+  const flojo = minijuegos.filter(m => m.logro < 60).sort((a, b) => a.logro - b.logro)[0];
+  if (flojo) partes.push(`En los minijuegos, «${flojo.nombre}» es el que más cuesta (${flojo.logro}%).`);
+  return { estudiantes, porLograr, preguntasDificiles, minijuegos, consejo: partes.join(' ') };
 }
 
 // ---- Pasar resultados entre tablets ----
@@ -209,6 +328,11 @@ function sanearSesion(s) {
   const n = entero(s.n, 1, 99), unidad = entero(s.unidad, 0, 3);
   const fecha = typeof s.fecha === 'string' && !isNaN(Date.parse(s.fecha)) ? s.fecha : null;
   const pct = entero(s.pct, 0, 100);
+  if (s.tipo === 'practica') {
+    const ok = entero(s.ok, 0, 99), total = entero(s.total, 1, 99);
+    if (!id || !curso || n === null || unidad === null || !fecha || pct === null || ID_JUEGOS.indexOf(s.juego) < 0 || ok === null || total === null || ok > total) return null;
+    return { id, tipo: 'practica', curso, nivel: nivelDeCurso(curso), n, unidad, fecha, juego: s.juego, ok, total, pct };
+  }
   if (!id || !curso || n === null || unidad === null || !fecha || pct === null || !s.resultado) return null;
   const resultado = {};
   for (const d of DESAFIOS.concat(['segunda'])) {
@@ -249,9 +373,10 @@ export function fechaCorta(iso) {
 }
 
 export function csvCurso(sesiones, curso, unidad) {
-  const filas = ['N° de lista;Intentos;Último %;Mejor %;Nivel;Última vez'];
+  const filas = ['N° de lista;Intentos;Último %;Mejor %;Nivel;Última vez;Minijuegos'];
   for (const e of resumenCurso(sesiones, curso, unidad, null).estudiantes) {
-    filas.push([e.n, e.intentos, e.ultimo, e.mejor, e.nivel.nombre, fechaCorta(e.fecha)].join(';'));
+    filas.push([e.n, e.intentos, e.ultimo === null ? '—' : e.ultimo, e.mejor === null ? '—' : e.mejor,
+      e.nivel ? e.nivel.nombre : 'Sin evaluación', fechaCorta(e.fecha), e.minijuegos].join(';'));
   }
   return filas.join('\n');
 }

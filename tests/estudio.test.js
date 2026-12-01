@@ -7,6 +7,7 @@ import {
   CURSOS_POR_DEFECTO, nivelDeCurso, armarSesion, corregirPregunta, corregirOrdenados, corregirConceptos,
   puntaje, nivelLogro, retroalimentacion, registrarSesion, MAX_SESIONES, resumenCurso,
   exportarSesiones, importarSesiones, fusionarSesiones, csvCurso,
+  MINIJUEGOS, minijuegosDe, armarMinijuego, corregirAntesDespues, diferenciaAnios, corregirClasificar, retroMinijuego, registrarPractica,
 } from '../js/estudio.js';
 
 const banco = c => JSON.parse(readFileSync(new URL(`../data/estudio-${c}.json`, import.meta.url), 'utf8'));
@@ -190,6 +191,107 @@ test('importar descarta sesiones dañadas o con datos de más (nada de nombres)'
 test('planilla CSV del curso: una fila por número de lista', () => {
   const s = { id: 'a', curso: '6°A', nivel: 6, n: 7, unidad: 0, fecha: '2026-12-01T10:00:00Z', pct: 62, resultado: { preguntas: { ok: 5, total: 8 } } };
   const csv = csvCurso([s], '6°A', 0).split('\n');
-  assert.equal(csv[0], 'N° de lista;Intentos;Último %;Mejor %;Nivel;Última vez');
-  assert.equal(csv[1], '7;1;62;62;Medianamente logrado;01-12-2026');
+  assert.equal(csv[0], 'N° de lista;Intentos;Último %;Mejor %;Nivel;Última vez;Minijuegos');
+  assert.equal(csv[1], '7;1;62;62;Medianamente logrado;01-12-2026;0');
+});
+
+// ---------- Minijuegos para reforzar ----------
+
+test('material de minijuegos: 5 causas y al menos una clasificación por unidad, sin repetir', () => {
+  for (const c of [5, 6, 7, 8]) {
+    for (const u of banco(c).unidades) {
+      const id = `${c}-${u.unidad}`;
+      assert.ok(u.causas.length >= 5, id);
+      for (const x of u.causas) assert.ok(x.causa && x.consecuencia && x.explica, id);
+      assert.equal(new Set(u.causas.map(x => x.consecuencia)).size, u.causas.length, `${id}: consecuencias repetidas`);
+      assert.ok(u.clasificar.length >= 1, id);
+      for (const k of u.clasificar) {
+        assert.ok(k.titulo && k.grupos.length >= 2 && k.grupos.length <= 3, id);
+        const items = k.grupos.flatMap(g => g.items);
+        assert.ok(items.length >= 6, `${id}: pocos elementos para clasificar`);
+        assert.equal(new Set(items).size, items.length, `${id}: elemento en dos grupos`);
+      }
+    }
+  }
+});
+
+test('cada unidad ofrece minijuegos según su material', () => {
+  assert.deepEqual(MINIJUEGOS.map(m => m.id), ['causas', 'antesDespues', 'clasificar', 'linea', 'conceptos', 'orden']);
+  assert.deepEqual(minijuegosDe(banco(7).unidades[1]), ['causas', 'antesDespues', 'clasificar', 'linea', 'conceptos', 'orden']);
+  // Zonas naturales: sin hitos, no hay ¿antes o después? ni línea de tiempo.
+  assert.deepEqual(minijuegosDe(banco(5).unidades[2]), ['causas', 'clasificar', 'conceptos', 'orden']);
+});
+
+test('causa y consecuencia: 4 pares con su explicación y las consecuencias barajadas', () => {
+  const d = armarMinijuego(banco(6).unidades[0], 'causas', crearRng(2));
+  assert.equal(d.tipo, 'causas');
+  assert.equal(d.pares.length, 4);
+  assert.ok(d.pares.every(p => p.termino && p.definicion && p.explica));
+  assert.deepEqual([...d.definiciones].sort(), d.pares.map(p => p.definicion).sort());
+  assert.deepEqual(corregirConceptos(d.pares, Object.fromEntries(d.pares.map(p => [p.termino, p.definicion]))), { ok: 4, total: 4 });
+});
+
+test('¿antes o después?: 6 rondas de dos hechos con años distintos', () => {
+  const d = armarMinijuego(banco(7).unidades[1], 'antesDespues', crearRng(5));
+  assert.equal(d.rondas.length, 6);
+  for (const [a, b] of d.rondas) assert.notEqual(a.anio, b.anio);
+  const [a, b] = d.rondas[0];
+  const primero = a.anio < b.anio ? 0 : 1;
+  assert.equal(corregirAntesDespues(d.rondas[0], primero), true);
+  assert.equal(corregirAntesDespues(d.rondas[0], 1 - primero), false);
+});
+
+test('diferencia de años sin año cero: de 27 a.C. a 14 d.C. hay 40 años', () => {
+  assert.equal(diferenciaAnios(-27, 14), 40);
+  assert.equal(diferenciaAnios(1810, 1818), 8);
+  assert.equal(diferenciaAnios(-508, -404), 104);
+});
+
+test('clasificar: todos los elementos de un conjunto, barajados, y corrección por elemento', () => {
+  const u = banco(5).unidades[2];
+  const d = armarMinijuego(u, 'clasificar', crearRng(1));
+  const k = u.clasificar.find(x => x.titulo === d.titulo);
+  assert.deepEqual(d.grupos, k.grupos.map(g => g.nombre));
+  assert.equal(d.items.length, k.grupos.flatMap(g => g.items).length);
+  const it = d.items[0];
+  assert.equal(corregirClasificar(it, it.grupo), true);
+  assert.equal(corregirClasificar(it, d.grupos.find(g => g !== it.grupo)), false);
+});
+
+test('los desafíos de la evaluación también se juegan sueltos', () => {
+  const u = banco(8).unidades[2];
+  assert.equal(armarMinijuego(u, 'linea', crearRng(4)).tipo, 'linea');
+  assert.equal(armarMinijuego(u, 'conceptos', crearRng(4)).tipo, 'conceptos');
+  assert.equal(armarMinijuego(banco(8).unidades[3], 'orden', crearRng(4)).tipo, 'orden');
+  assert.equal(armarMinijuego(banco(5).unidades[2], 'antesDespues', crearRng(4)), null);
+});
+
+test('retroalimentación del minijuego: específica y con una estrategia, sin elogios vacíos', () => {
+  const a = retroMinijuego('antesDespues', { ok: 3, total: 6, fallas: [[{ anio: -500 }, { anio: -100 }]] });
+  assert.match(a.consejo, /a\. ?C\./);
+  const b = retroMinijuego('antesDespues', { ok: 3, total: 6, fallas: [[{ anio: 1810 }, { anio: 1818 }]] });
+  assert.doesNotMatch(b.consejo, /a\. ?C\./);
+  const c = retroMinijuego('causas', { ok: 4, total: 4, fallas: [] });
+  assert.match(c.texto, /4 de 4/);
+  for (const r of [a, b, c]) assert.doesNotMatch(r.texto + r.consejo, /excelente|genial|eres/i);
+});
+
+test('práctica con minijuegos: se registra aparte y no cambia el logro de la evaluación', () => {
+  const u = banco(7).unidades[1];
+  let e = { ajustes: {}, sesiones: [] };
+  e = registrarSesion(e, { curso: '7°A', n: 4, unidad: 1, resultado: { preguntas: { ok: 4, total: 8 } } }, new Date('2026-12-01T10:00:00Z'));
+  e = registrarPractica(e, { curso: '7°A', n: 4, unidad: 1, juego: 'causas', ok: 4, total: 4 }, new Date('2026-12-01T11:00:00Z'));
+  e = registrarPractica(e, { curso: '7°A', n: 9, unidad: 1, juego: 'clasificar', ok: 5, total: 8 }, new Date('2026-12-01T11:00:00Z'));
+  const p = e.sesiones[1];
+  assert.deepEqual([p.tipo, p.juego, p.pct, p.nivel], ['practica', 'causas', 100, 7]);
+  const r = resumenCurso(e.sesiones, '7°A', 1, u);
+  assert.deepEqual(r.estudiantes.map(x => [x.n, x.intentos, x.ultimo, x.minijuegos]), [[4, 1, 50, 1], [9, 0, null, 1]]);
+  assert.equal(r.estudiantes[1].nivel, null);
+  assert.deepEqual(r.minijuegos.map(m => [m.juego, m.veces, m.logro]), [['causas', 1, 100], ['clasificar', 1, 63]]);
+  const csv = csvCurso(e.sesiones, '7°A', 1).split('\n');
+  assert.equal(csv[2], '9;0;—;—;Sin evaluación;01-12-2026;1');
+  // Viajan entre tablets.
+  const imp = importarSesiones(exportarSesiones(e.sesiones));
+  assert.equal(imp.sesiones.length, 3);
+  assert.equal(imp.sesiones[2].juego, 'clasificar');
 });

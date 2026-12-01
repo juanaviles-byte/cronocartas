@@ -7,37 +7,273 @@
    "nombre": "Humanismo, Reforma y Estado moderno",
    "texto": "Unidad 1 del texto · páginas 6 a 51",
    "preguntas": [
-    {"id": "8-0-01", "tipo": "opcion", "pregunta": "¿Qué ponía en el centro el humanismo?", "opciones": ["Al ser humano, sus capacidades y el estudio de los clásicos griegos y romanos", "Solo a Dios, sin interés por lo humano", "A la guerra como forma de vida", "Al feudo y la vida rural"], "correcta": 0, "explica": "Los humanistas confiaban en la razón y en la educación del ser humano.", "pag": 14},
-    {"id": "8-0-02", "tipo": "opcion", "pregunta": "¿Dónde comenzó el Renacimiento artístico?", "opciones": ["En las ciudades italianas, como Florencia", "En Inglaterra", "En el Imperio inca", "En Escandinavia"], "correcta": 0, "explica": "Artistas como Leonardo da Vinci y Miguel Ángel rescataron el arte clásico.", "pag": 16},
-    {"id": "8-0-03", "tipo": "opcion", "pregunta": "¿Qué invento de Gutenberg, hacia 1440, permitió difundir libros e ideas rápidamente?", "opciones": ["La imprenta de tipos móviles", "El telescopio", "La brújula", "El papel"], "correcta": 0, "explica": "Antes, los libros se copiaban a mano y eran muy escasos.", "pag": 20},
-    {"id": "8-0-04", "tipo": "opcion", "pregunta": "¿Qué hizo Martín Lutero en 1517?", "opciones": ["Dio a conocer sus 95 tesis criticando prácticas de la Iglesia", "Inventó la imprenta", "Llegó a América", "Fundó la Compañía de Jesús"], "correcta": 0, "explica": "Así comenzó la Reforma protestante y se rompió la unidad religiosa de Europa.", "pag": 18},
-    {"id": "8-0-05", "tipo": "opcion", "pregunta": "¿Qué fue el Concilio de Trento (desde 1545)?", "opciones": ["La respuesta de la Iglesia católica a la Reforma (Contrarreforma)", "Un tratado de paz entre España y Portugal", "La primera universidad de Europa", "Una batalla naval"], "correcta": 0, "explica": "Reafirmó la doctrina católica y reformó la disciplina del clero.", "pag": 18},
-    {"id": "8-0-06", "tipo": "opcion", "pregunta": "¿Qué propuso Copérnico, y defendió después Galileo?", "opciones": ["Que la Tierra gira alrededor del Sol (heliocentrismo)", "Que la Tierra es plana", "Que el Sol gira alrededor de la Tierra", "Que la Luna no existe"], "correcta": 0, "explica": "Fue parte de la revolución científica, basada en la observación y la experimentación.", "pag": 24},
-    {"id": "8-0-07", "tipo": "vf", "pregunta": "La revolución científica se basó en la observación, la experimentación y las matemáticas.", "correcta": true, "explica": "Newton publicó en 1687 sus Principia, con las leyes del movimiento y la gravitación.", "pag": 24},
-    {"id": "8-0-08", "tipo": "opcion", "pregunta": "¿Qué caracteriza al Estado moderno?", "opciones": ["La centralización del poder en el rey, con ejército, burocracia e impuestos", "El poder repartido entre muchos señores feudales", "La ausencia de impuestos", "Que lo gobierna el papa"], "correcta": 0, "explica": "Los reyes fortalecieron su poder frente a la nobleza.", "pag": 32},
-    {"id": "8-0-09", "tipo": "opcion", "pregunta": "¿Qué es el absolutismo?", "opciones": ["Un sistema en que el rey concentra todo el poder", "Un gobierno elegido por el pueblo", "Un sistema sin gobierno", "Una forma de comercio"], "correcta": 0, "explica": "Se justificaba con el origen divino del poder del rey.", "pag": 30},
-    {"id": "8-0-10", "tipo": "opcion", "pregunta": "¿Qué postulaba el mercantilismo?", "opciones": ["Que la riqueza de un país se mide por la cantidad de oro y plata que acumula", "Que el comercio debía prohibirse", "Que todos los bienes debían ser gratuitos", "Que la agricultura era lo único importante"], "correcta": 0, "explica": "Por eso los Estados buscaban vender más de lo que compraban y controlar colonias.", "pag": 44},
-    {"id": "8-0-11", "tipo": "vf", "pregunta": "La llegada de plata americana a Europa provocó un fuerte aumento de los precios.", "correcta": true, "explica": "Se conoce como la revolución de los precios.", "pag": 47},
-    {"id": "8-0-12", "tipo": "opcion", "pregunta": "¿Qué autor publicó Leviatán en 1651, defendiendo un Estado fuerte?", "opciones": ["Thomas Hobbes", "Martín Lutero", "Nicolás Maquiavelo", "Isaac Newton"], "correcta": 0, "explica": "Hobbes pensaba que sin un poder fuerte habría «guerra de todos contra todos».", "pag": 30}
+    {
+     "id": "8-0-01",
+     "tipo": "opcion",
+     "pregunta": "¿Qué ponía en el centro el humanismo?",
+     "opciones": [
+      "Al ser humano, sus capacidades y el estudio de los clásicos griegos y romanos",
+      "Solo a Dios, sin interés por lo humano",
+      "A la guerra como forma de vida",
+      "Al feudo y la vida rural"
+     ],
+     "correcta": 0,
+     "explica": "Los humanistas confiaban en la razón y en la educación del ser humano.",
+     "pag": 14
+    },
+    {
+     "id": "8-0-02",
+     "tipo": "opcion",
+     "pregunta": "¿Dónde comenzó el Renacimiento artístico?",
+     "opciones": [
+      "En las ciudades italianas, como Florencia",
+      "En Inglaterra",
+      "En el Imperio inca",
+      "En Escandinavia"
+     ],
+     "correcta": 0,
+     "explica": "Artistas como Leonardo da Vinci y Miguel Ángel rescataron el arte clásico.",
+     "pag": 16
+    },
+    {
+     "id": "8-0-03",
+     "tipo": "opcion",
+     "pregunta": "¿Qué invento de Gutenberg, hacia 1440, permitió difundir libros e ideas rápidamente?",
+     "opciones": [
+      "La imprenta de tipos móviles",
+      "El telescopio",
+      "La brújula",
+      "El papel"
+     ],
+     "correcta": 0,
+     "explica": "Antes, los libros se copiaban a mano y eran muy escasos.",
+     "pag": 20
+    },
+    {
+     "id": "8-0-04",
+     "tipo": "opcion",
+     "pregunta": "¿Qué hizo Martín Lutero en 1517?",
+     "opciones": [
+      "Dio a conocer sus 95 tesis criticando prácticas de la Iglesia",
+      "Inventó la imprenta",
+      "Llegó a América",
+      "Fundó la Compañía de Jesús"
+     ],
+     "correcta": 0,
+     "explica": "Así comenzó la Reforma protestante y se rompió la unidad religiosa de Europa.",
+     "pag": 18
+    },
+    {
+     "id": "8-0-05",
+     "tipo": "opcion",
+     "pregunta": "¿Qué fue el Concilio de Trento (desde 1545)?",
+     "opciones": [
+      "La respuesta de la Iglesia católica a la Reforma (Contrarreforma)",
+      "Un tratado de paz entre España y Portugal",
+      "La primera universidad de Europa",
+      "Una batalla naval"
+     ],
+     "correcta": 0,
+     "explica": "Reafirmó la doctrina católica y reformó la disciplina del clero.",
+     "pag": 18
+    },
+    {
+     "id": "8-0-06",
+     "tipo": "opcion",
+     "pregunta": "¿Qué propuso Copérnico, y defendió después Galileo?",
+     "opciones": [
+      "Que la Tierra gira alrededor del Sol (heliocentrismo)",
+      "Que la Tierra es plana",
+      "Que el Sol gira alrededor de la Tierra",
+      "Que la Luna no existe"
+     ],
+     "correcta": 0,
+     "explica": "Fue parte de la revolución científica, basada en la observación y la experimentación.",
+     "pag": 24
+    },
+    {
+     "id": "8-0-07",
+     "tipo": "vf",
+     "pregunta": "La revolución científica se basó en la observación, la experimentación y las matemáticas.",
+     "correcta": true,
+     "explica": "Newton publicó en 1687 sus Principia, con las leyes del movimiento y la gravitación.",
+     "pag": 24
+    },
+    {
+     "id": "8-0-08",
+     "tipo": "opcion",
+     "pregunta": "¿Qué caracteriza al Estado moderno?",
+     "opciones": [
+      "La centralización del poder en el rey, con ejército, burocracia e impuestos",
+      "El poder repartido entre muchos señores feudales",
+      "La ausencia de impuestos",
+      "Que lo gobierna el papa"
+     ],
+     "correcta": 0,
+     "explica": "Los reyes fortalecieron su poder frente a la nobleza.",
+     "pag": 32
+    },
+    {
+     "id": "8-0-09",
+     "tipo": "opcion",
+     "pregunta": "¿Qué es el absolutismo?",
+     "opciones": [
+      "Un sistema en que el rey concentra todo el poder",
+      "Un gobierno elegido por el pueblo",
+      "Un sistema sin gobierno",
+      "Una forma de comercio"
+     ],
+     "correcta": 0,
+     "explica": "Se justificaba con el origen divino del poder del rey.",
+     "pag": 30
+    },
+    {
+     "id": "8-0-10",
+     "tipo": "opcion",
+     "pregunta": "¿Qué postulaba el mercantilismo?",
+     "opciones": [
+      "Que la riqueza de un país se mide por la cantidad de oro y plata que acumula",
+      "Que el comercio debía prohibirse",
+      "Que todos los bienes debían ser gratuitos",
+      "Que la agricultura era lo único importante"
+     ],
+     "correcta": 0,
+     "explica": "Por eso los Estados buscaban vender más de lo que compraban y controlar colonias.",
+     "pag": 44
+    },
+    {
+     "id": "8-0-11",
+     "tipo": "vf",
+     "pregunta": "La llegada de plata americana a Europa provocó un fuerte aumento de los precios.",
+     "correcta": true,
+     "explica": "Se conoce como la revolución de los precios.",
+     "pag": 47
+    },
+    {
+     "id": "8-0-12",
+     "tipo": "opcion",
+     "pregunta": "¿Qué autor publicó Leviatán en 1651, defendiendo un Estado fuerte?",
+     "opciones": [
+      "Thomas Hobbes",
+      "Martín Lutero",
+      "Nicolás Maquiavelo",
+      "Isaac Newton"
+     ],
+     "correcta": 0,
+     "explica": "Hobbes pensaba que sin un poder fuerte habría «guerra de todos contra todos».",
+     "pag": 30
+    }
    ],
    "hitos": [
-    {"texto": "Gutenberg crea la imprenta de tipos móviles", "anio": 1440},
-    {"texto": "Colón llega a América", "anio": 1492},
-    {"texto": "Lutero da a conocer sus 95 tesis", "anio": 1517},
-    {"texto": "Copérnico publica su teoría heliocéntrica", "anio": 1543},
-    {"texto": "Inicio del Concilio de Trento", "anio": 1545},
-    {"texto": "Hobbes publica Leviatán", "anio": 1651},
-    {"texto": "Newton publica los Principia", "anio": 1687}
+    {
+     "texto": "Gutenberg crea la imprenta de tipos móviles",
+     "anio": 1440
+    },
+    {
+     "texto": "Colón llega a América",
+     "anio": 1492
+    },
+    {
+     "texto": "Lutero da a conocer sus 95 tesis",
+     "anio": 1517
+    },
+    {
+     "texto": "Copérnico publica su teoría heliocéntrica",
+     "anio": 1543
+    },
+    {
+     "texto": "Inicio del Concilio de Trento",
+     "anio": 1545
+    },
+    {
+     "texto": "Hobbes publica Leviatán",
+     "anio": 1651
+    },
+    {
+     "texto": "Newton publica los Principia",
+     "anio": 1687
+    }
    ],
    "secuencias": [],
    "conceptos": [
-    {"termino": "Humanismo", "definicion": "Corriente que pone al ser humano en el centro"},
-    {"termino": "Renacimiento", "definicion": "Renovación artística inspirada en la Antigüedad clásica"},
-    {"termino": "Reforma", "definicion": "División del cristianismo iniciada por Lutero"},
-    {"termino": "Contrarreforma", "definicion": "Respuesta de la Iglesia católica a la Reforma"},
-    {"termino": "Absolutismo", "definicion": "El rey concentra todo el poder"},
-    {"termino": "Mercantilismo", "definicion": "La riqueza se mide en oro y plata acumulados"},
-    {"termino": "Burocracia", "definicion": "Funcionarios que administran el Estado"}
+    {
+     "termino": "Humanismo",
+     "definicion": "Corriente que pone al ser humano en el centro"
+    },
+    {
+     "termino": "Renacimiento",
+     "definicion": "Renovación artística inspirada en la Antigüedad clásica"
+    },
+    {
+     "termino": "Reforma",
+     "definicion": "División del cristianismo iniciada por Lutero"
+    },
+    {
+     "termino": "Contrarreforma",
+     "definicion": "Respuesta de la Iglesia católica a la Reforma"
+    },
+    {
+     "termino": "Absolutismo",
+     "definicion": "El rey concentra todo el poder"
+    },
+    {
+     "termino": "Mercantilismo",
+     "definicion": "La riqueza se mide en oro y plata acumulados"
+    },
+    {
+     "termino": "Burocracia",
+     "definicion": "Funcionarios que administran el Estado"
+    }
+   ],
+   "causas": [
+    {
+     "causa": "Imprenta de tipos móviles (c. 1440)",
+     "consecuencia": "Los libros y las ideas se difunden rápido",
+     "explica": "Antes los libros se copiaban a mano."
+    },
+    {
+     "causa": "Lutero publica sus 95 tesis (1517)",
+     "consecuencia": "Reforma protestante",
+     "explica": "Se rompió la unidad religiosa de Europa."
+    },
+    {
+     "causa": "Expansión de la Reforma",
+     "consecuencia": "Concilio de Trento (Contrarreforma)",
+     "explica": "La Iglesia católica respondió y reformó su disciplina."
+    },
+    {
+     "causa": "Llegada masiva de plata americana",
+     "consecuencia": "Revolución de los precios",
+     "explica": "Al haber más metal, los precios subieron."
+    },
+    {
+     "causa": "Reyes buscan concentrar el poder",
+     "consecuencia": "Ejércitos profesionales y burocracia",
+     "explica": "Así nacen los Estados modernos."
+    }
+   ],
+   "clasificar": [
+    {
+     "titulo": "¿Medieval o moderno?",
+     "grupos": [
+      {
+       "nombre": "Medieval",
+       "items": [
+        "Feudos y vasallaje",
+        "Libros copiados a mano",
+        "Unidad religiosa católica"
+       ]
+      },
+      {
+       "nombre": "Moderno",
+       "items": [
+        "Imprenta",
+        "Estado centralizado",
+        "Revolución científica"
+       ]
+      }
+     ]
+    }
    ]
   },
   {
@@ -45,40 +281,285 @@
    "nombre": "Choque de dos mundos y Colonia",
    "texto": "Unidad 2 del texto · páginas 52 a 89",
    "preguntas": [
-    {"id": "8-1-01", "tipo": "opcion", "pregunta": "¿Qué mapa de 1507 usó por primera vez el nombre «América»?", "opciones": ["El mapamundi de Waldseemüller", "El mapa de Ptolomeo", "El mapa de Mercator", "El mapa de Juan de la Cosa"], "correcta": 0, "explica": "El nombre honraba a Américo Vespucio.", "pag": 58},
-    {"id": "8-1-02", "tipo": "opcion", "pregunta": "¿Qué debate se dio en España hacia 1550 sobre los pueblos indígenas?", "opciones": ["Si los indígenas debían ser tratados como personas libres o podían ser sometidos", "Si había que volver a Europa", "Si América era redonda", "Si había que dejar de comerciar con Asia"], "correcta": 0, "explica": "Bartolomé de las Casas defendió los derechos de los indígenas frente a Ginés de Sepúlveda.", "pag": 62},
-    {"id": "8-1-03", "tipo": "opcion", "pregunta": "¿Qué organismo en España se encargaba del gobierno de las colonias americanas?", "opciones": ["El Consejo de Indias", "El Cabildo de Santiago", "La Junta de Gobierno", "El Senado romano"], "correcta": 0, "explica": "La Casa de Contratación, en cambio, controlaba el comercio.", "pag": 64},
-    {"id": "8-1-04", "tipo": "opcion", "pregunta": "¿Qué institución de gobierno local representaba a los vecinos de cada ciudad?", "opciones": ["El cabildo", "El virreinato", "El Consejo de Indias", "La Real Audiencia"], "correcta": 0, "explica": "Fue clave en 1810, cuando un cabildo abierto formó la Primera Junta.", "pag": 64},
-    {"id": "8-1-05", "tipo": "opcion", "pregunta": "¿Qué fue la sociedad de castas?", "opciones": ["Una clasificación de las personas según su mezcla de orígenes", "Un sistema de votación", "Un tipo de feudo", "Una orden religiosa"], "correcta": 0, "explica": "Las pinturas de castas mostraban esas categorías y su jerarquía.", "pag": 68},
-    {"id": "8-1-06", "tipo": "opcion", "pregunta": "¿Qué es la transculturación?", "opciones": ["El intercambio y la mezcla entre culturas en contacto", "La desaparición de todas las culturas", "La copia exacta de una sola cultura", "El viaje de un lugar a otro"], "correcta": 0, "explica": "La Virgen de Guadalupe, con rasgos indígenas, es un ejemplo.", "pag": 70},
-    {"id": "8-1-07", "tipo": "vf", "pregunta": "En la batalla de Curalaba (1598) los mapuche derrotaron a los españoles.", "correcta": true, "explica": "Tras ella se perdieron las ciudades al sur del Biobío y fracasó la conquista de Arauco.", "pag": 76},
-    {"id": "8-1-08", "tipo": "opcion", "pregunta": "¿Qué era la hacienda colonial?", "opciones": ["Una gran propiedad rural, eje de la vida económica y social del campo", "La tesorería del rey", "Un barco mercante", "Una escuela jesuita"], "correcta": 0, "explica": "En ella vivían inquilinos que trabajaban para el patrón.", "pag": 82},
-    {"id": "8-1-09", "tipo": "opcion", "pregunta": "¿Qué fue el primer parlamento de Quilín (1641)?", "opciones": ["Un acuerdo de paz entre españoles y mapuche que reconoció la frontera del Biobío", "La primera sesión del Congreso", "Un juicio de la Inquisición", "La fundación de Concepción"], "correcta": 0, "explica": "Los parlamentos se repitieron hasta fines de la Colonia; uno de los últimos fue en Negrete, en 1803.", "pag": 80},
-    {"id": "8-1-10", "tipo": "opcion", "pregunta": "¿Qué rol tuvieron muchas mujeres en la sociedad colonial?", "opciones": ["Administraron bienes, trabajaron en oficios y sostuvieron hogares, aunque con derechos limitados", "Gobernaron todos los virreinatos", "No realizaron ninguna actividad", "Fueron las únicas en ir a la universidad"], "correcta": 0, "explica": "Su situación dependía mucho de su grupo social.", "pag": 72},
-    {"id": "8-1-11", "tipo": "vf", "pregunta": "La esclavitud indígena fue legal en Chile durante parte del siglo XVII.", "correcta": true, "explica": "Se legalizó en 1608 y se decretó su fin en 1683.", "pag": 66},
-    {"id": "8-1-12", "tipo": "opcion", "pregunta": "¿Qué fuerte del sur de Chile, hoy museo de sitio, formaba parte del sistema defensivo de Valdivia?", "opciones": ["El Castillo de Niebla", "El Fuerte Bulnes", "La Moneda", "El Fuerte Santa Lucía"], "correcta": 0, "explica": "Valdivia se fortificó para defender el Pacífico de corsarios y otras potencias.", "pag": 86}
+    {
+     "id": "8-1-01",
+     "tipo": "opcion",
+     "pregunta": "¿Qué mapa de 1507 usó por primera vez el nombre «América»?",
+     "opciones": [
+      "El mapamundi de Waldseemüller",
+      "El mapa de Ptolomeo",
+      "El mapa de Mercator",
+      "El mapa de Juan de la Cosa"
+     ],
+     "correcta": 0,
+     "explica": "El nombre honraba a Américo Vespucio.",
+     "pag": 58
+    },
+    {
+     "id": "8-1-02",
+     "tipo": "opcion",
+     "pregunta": "¿Qué debate se dio en España hacia 1550 sobre los pueblos indígenas?",
+     "opciones": [
+      "Si los indígenas debían ser tratados como personas libres o podían ser sometidos",
+      "Si había que volver a Europa",
+      "Si América era redonda",
+      "Si había que dejar de comerciar con Asia"
+     ],
+     "correcta": 0,
+     "explica": "Bartolomé de las Casas defendió los derechos de los indígenas frente a Ginés de Sepúlveda.",
+     "pag": 62
+    },
+    {
+     "id": "8-1-03",
+     "tipo": "opcion",
+     "pregunta": "¿Qué organismo en España se encargaba del gobierno de las colonias americanas?",
+     "opciones": [
+      "El Consejo de Indias",
+      "El Cabildo de Santiago",
+      "La Junta de Gobierno",
+      "El Senado romano"
+     ],
+     "correcta": 0,
+     "explica": "La Casa de Contratación, en cambio, controlaba el comercio.",
+     "pag": 64
+    },
+    {
+     "id": "8-1-04",
+     "tipo": "opcion",
+     "pregunta": "¿Qué institución de gobierno local representaba a los vecinos de cada ciudad?",
+     "opciones": [
+      "El cabildo",
+      "El virreinato",
+      "El Consejo de Indias",
+      "La Real Audiencia"
+     ],
+     "correcta": 0,
+     "explica": "Fue clave en 1810, cuando un cabildo abierto formó la Primera Junta.",
+     "pag": 64
+    },
+    {
+     "id": "8-1-05",
+     "tipo": "opcion",
+     "pregunta": "¿Qué fue la sociedad de castas?",
+     "opciones": [
+      "Una clasificación de las personas según su mezcla de orígenes",
+      "Un sistema de votación",
+      "Un tipo de feudo",
+      "Una orden religiosa"
+     ],
+     "correcta": 0,
+     "explica": "Las pinturas de castas mostraban esas categorías y su jerarquía.",
+     "pag": 68
+    },
+    {
+     "id": "8-1-06",
+     "tipo": "opcion",
+     "pregunta": "¿Qué es la transculturación?",
+     "opciones": [
+      "El intercambio y la mezcla entre culturas en contacto",
+      "La desaparición de todas las culturas",
+      "La copia exacta de una sola cultura",
+      "El viaje de un lugar a otro"
+     ],
+     "correcta": 0,
+     "explica": "La Virgen de Guadalupe, con rasgos indígenas, es un ejemplo.",
+     "pag": 70
+    },
+    {
+     "id": "8-1-07",
+     "tipo": "vf",
+     "pregunta": "En la batalla de Curalaba (1598) los mapuche derrotaron a los españoles.",
+     "correcta": true,
+     "explica": "Tras ella se perdieron las ciudades al sur del Biobío y fracasó la conquista de Arauco.",
+     "pag": 76
+    },
+    {
+     "id": "8-1-08",
+     "tipo": "opcion",
+     "pregunta": "¿Qué era la hacienda colonial?",
+     "opciones": [
+      "Una gran propiedad rural, eje de la vida económica y social del campo",
+      "La tesorería del rey",
+      "Un barco mercante",
+      "Una escuela jesuita"
+     ],
+     "correcta": 0,
+     "explica": "En ella vivían inquilinos que trabajaban para el patrón.",
+     "pag": 82
+    },
+    {
+     "id": "8-1-09",
+     "tipo": "opcion",
+     "pregunta": "¿Qué fue el primer parlamento de Quilín (1641)?",
+     "opciones": [
+      "Un acuerdo de paz entre españoles y mapuche que reconoció la frontera del Biobío",
+      "La primera sesión del Congreso",
+      "Un juicio de la Inquisición",
+      "La fundación de Concepción"
+     ],
+     "correcta": 0,
+     "explica": "Los parlamentos se repitieron hasta fines de la Colonia; uno de los últimos fue en Negrete, en 1803.",
+     "pag": 80
+    },
+    {
+     "id": "8-1-10",
+     "tipo": "opcion",
+     "pregunta": "¿Qué rol tuvieron muchas mujeres en la sociedad colonial?",
+     "opciones": [
+      "Administraron bienes, trabajaron en oficios y sostuvieron hogares, aunque con derechos limitados",
+      "Gobernaron todos los virreinatos",
+      "No realizaron ninguna actividad",
+      "Fueron las únicas en ir a la universidad"
+     ],
+     "correcta": 0,
+     "explica": "Su situación dependía mucho de su grupo social.",
+     "pag": 72
+    },
+    {
+     "id": "8-1-11",
+     "tipo": "vf",
+     "pregunta": "La esclavitud indígena fue legal en Chile durante parte del siglo XVII.",
+     "correcta": true,
+     "explica": "Se legalizó en 1608 y se decretó su fin en 1683.",
+     "pag": 66
+    },
+    {
+     "id": "8-1-12",
+     "tipo": "opcion",
+     "pregunta": "¿Qué fuerte del sur de Chile, hoy museo de sitio, formaba parte del sistema defensivo de Valdivia?",
+     "opciones": [
+      "El Castillo de Niebla",
+      "El Fuerte Bulnes",
+      "La Moneda",
+      "El Fuerte Santa Lucía"
+     ],
+     "correcta": 0,
+     "explica": "Valdivia se fortificó para defender el Pacífico de corsarios y otras potencias.",
+     "pag": 86
+    }
    ],
    "hitos": [
-    {"texto": "Colón llega a América", "anio": 1492},
-    {"texto": "Mapamundi de Waldseemüller", "anio": 1507},
-    {"texto": "Hernán Cortés inicia la conquista del Imperio azteca", "anio": 1519},
-    {"texto": "Pizarro inicia la conquista del Imperio inca", "anio": 1532},
-    {"texto": "Pedro de Valdivia funda Santiago", "anio": 1541},
-    {"texto": "Debate sobre la condición de los indígenas", "anio": 1550},
-    {"texto": "Batalla de Curalaba", "anio": 1598},
-    {"texto": "Se legaliza la esclavitud indígena en Chile", "anio": 1608},
-    {"texto": "Parlamento de Quilín", "anio": 1641},
-    {"texto": "Fin de la esclavitud indígena", "anio": 1683}
+    {
+     "texto": "Colón llega a América",
+     "anio": 1492
+    },
+    {
+     "texto": "Mapamundi de Waldseemüller",
+     "anio": 1507
+    },
+    {
+     "texto": "Hernán Cortés inicia la conquista del Imperio azteca",
+     "anio": 1519
+    },
+    {
+     "texto": "Pizarro inicia la conquista del Imperio inca",
+     "anio": 1532
+    },
+    {
+     "texto": "Pedro de Valdivia funda Santiago",
+     "anio": 1541
+    },
+    {
+     "texto": "Debate sobre la condición de los indígenas",
+     "anio": 1550
+    },
+    {
+     "texto": "Batalla de Curalaba",
+     "anio": 1598
+    },
+    {
+     "texto": "Se legaliza la esclavitud indígena en Chile",
+     "anio": 1608
+    },
+    {
+     "texto": "Parlamento de Quilín",
+     "anio": 1641
+    },
+    {
+     "texto": "Fin de la esclavitud indígena",
+     "anio": 1683
+    }
    ],
    "secuencias": [],
    "conceptos": [
-    {"termino": "Mestizaje", "definicion": "Mezcla biológica y cultural entre pueblos"},
-    {"termino": "Sociedad de castas", "definicion": "Jerarquía según la mezcla de orígenes"},
-    {"termino": "Transculturación", "definicion": "Intercambio y mezcla entre culturas en contacto"},
-    {"termino": "Cabildo", "definicion": "Gobierno local de una ciudad colonial"},
-    {"termino": "Hacienda", "definicion": "Gran propiedad rural colonial"},
-    {"termino": "Encomienda", "definicion": "Trabajo indígena entregado a un español"},
-    {"termino": "Evangelización", "definicion": "Difusión de la fe cristiana"}
+    {
+     "termino": "Mestizaje",
+     "definicion": "Mezcla biológica y cultural entre pueblos"
+    },
+    {
+     "termino": "Sociedad de castas",
+     "definicion": "Jerarquía según la mezcla de orígenes"
+    },
+    {
+     "termino": "Transculturación",
+     "definicion": "Intercambio y mezcla entre culturas en contacto"
+    },
+    {
+     "termino": "Cabildo",
+     "definicion": "Gobierno local de una ciudad colonial"
+    },
+    {
+     "termino": "Hacienda",
+     "definicion": "Gran propiedad rural colonial"
+    },
+    {
+     "termino": "Encomienda",
+     "definicion": "Trabajo indígena entregado a un español"
+    },
+    {
+     "termino": "Evangelización",
+     "definicion": "Difusión de la fe cristiana"
+    }
+   ],
+   "causas": [
+    {
+     "causa": "Debate sobre la condición de los indígenas",
+     "consecuencia": "Leyes que limitan los abusos",
+     "explica": "Bartolomé de las Casas denunció los maltratos."
+    },
+    {
+     "causa": "Fracaso de la conquista de Arauco",
+     "consecuencia": "Sociedad de frontera en el Biobío",
+     "explica": "Hubo guerra, comercio y mestizaje."
+    },
+    {
+     "causa": "Mezcla de orígenes en la Colonia",
+     "consecuencia": "Sociedad de castas",
+     "explica": "Se clasificaba a las personas según su origen."
+    },
+    {
+     "causa": "Evangelización y contacto entre culturas",
+     "consecuencia": "Transculturación",
+     "explica": "Se mezclaron creencias y tradiciones."
+    },
+    {
+     "causa": "Grandes propiedades rurales",
+     "consecuencia": "La hacienda organiza la vida del campo",
+     "explica": "En ella vivían inquilinos que trabajaban para el patrón."
+    }
+   ],
+   "clasificar": [
+    {
+     "titulo": "¿Institución en España o en América?",
+     "grupos": [
+      {
+       "nombre": "En España",
+       "items": [
+        "Consejo de Indias",
+        "Casa de Contratación",
+        "El rey y su corte"
+       ]
+      },
+      {
+       "nombre": "En América",
+       "items": [
+        "Virrey",
+        "Real Audiencia",
+        "Cabildo"
+       ]
+      }
+     ]
+    }
    ]
   },
   {
@@ -86,40 +567,290 @@
    "nombre": "Ilustración, revolución e independencia",
    "texto": "Unidad 3 del texto · páginas 90 a 131",
    "preguntas": [
-    {"id": "8-2-01", "tipo": "opcion", "pregunta": "¿En qué confiaban los pensadores de la Ilustración para mejorar la sociedad?", "opciones": ["En la razón", "En la tradición sin cuestionarla", "En la magia", "En el poder absoluto del rey"], "correcta": 0, "explica": "Por eso al siglo XVIII se le llama «Siglo de las Luces».", "pag": 92},
-    {"id": "8-2-02", "tipo": "opcion", "pregunta": "¿Qué propuso Montesquieu en El espíritu de las leyes (1748)?", "opciones": ["La separación de los poderes del Estado", "El poder absoluto del rey", "La abolición de todas las leyes", "La unión de la Iglesia y el Estado"], "correcta": 0, "explica": "Ejecutivo, Legislativo y Judicial deben estar separados para evitar abusos.", "pag": 98},
-    {"id": "8-2-03", "tipo": "opcion", "pregunta": "¿Qué idea defendió Rousseau en El contrato social (1762)?", "opciones": ["Que la soberanía reside en el pueblo", "Que el rey recibe el poder de Dios", "Que no deben existir leyes", "Que solo los nobles deben gobernar"], "correcta": 0, "explica": "Esta idea inspiró a las revoluciones y a las independencias americanas.", "pag": 100},
-    {"id": "8-2-04", "tipo": "opcion", "pregunta": "¿Qué país declaró su independencia en 1776, inspirado en ideas ilustradas?", "opciones": ["Estados Unidos", "Chile", "Francia", "México"], "correcta": 0, "explica": "Fue la primera colonia americana en independizarse.", "pag": 104},
-    {"id": "8-2-05", "tipo": "opcion", "pregunta": "¿Qué documento aprobó la Revolución francesa en 1789?", "opciones": ["La Declaración de los Derechos del Hombre y del Ciudadano", "La Constitución de 1833", "El Edicto de Milán", "Las 95 tesis"], "correcta": 0, "explica": "Proclamó la libertad y la igualdad ante la ley.", "pag": 108},
-    {"id": "8-2-06", "tipo": "vf", "pregunta": "En 1791 Olympe de Gouges escribió la Declaración de los Derechos de la Mujer y la Ciudadana.", "correcta": true, "explica": "Denunció que los derechos proclamados en 1789 excluían a las mujeres.", "pag": 110},
-    {"id": "8-2-07", "tipo": "opcion", "pregunta": "¿Qué ocurrió en 1808 que precipitó la independencia hispanoamericana?", "opciones": ["Napoleón capturó al rey Fernando VII", "Murió Napoleón", "Se firmó la independencia de Estados Unidos", "Comenzó la Guerra del Pacífico"], "correcta": 0, "explica": "Sin rey, en América se formaron juntas de gobierno.", "pag": 116},
-    {"id": "8-2-08", "tipo": "opcion", "pregunta": "¿Qué batalla de 1817 dio el triunfo a los patriotas en Chile?", "opciones": ["Chacabuco", "Rancagua", "Curalaba", "Ayacucho"], "correcta": 0, "explica": "El Ejército de los Andes venció tras cruzar la cordillera.", "pag": 120},
-    {"id": "8-2-09", "tipo": "opcion", "pregunta": "¿Qué batalla de 1824 consolidó el triunfo patriota en Sudamérica?", "opciones": ["Ayacucho", "Maipú", "Waterloo", "Chacabuco"], "correcta": 0, "explica": "Se libró en el Perú y puso fin al dominio español en el continente.", "pag": 118},
-    {"id": "8-2-10", "tipo": "vf", "pregunta": "La independencia trajo de inmediato igualdad plena para indígenas y sectores populares.", "correcta": false, "explica": "La igualdad ante la ley se proclamó, pero muchos grupos siguieron excluidos de la vida política.", "pag": 124},
-    {"id": "8-2-11", "tipo": "opcion", "pregunta": "¿Qué significa que la soberanía resida en el pueblo?", "opciones": ["Que el poder viene de la ciudadanía y no del rey", "Que el pueblo no puede votar", "Que el rey elige a los jueces", "Que el poder viene de la Iglesia"], "correcta": 0, "explica": "Es la base de las repúblicas americanas.", "pag": 122},
-    {"id": "8-2-12", "tipo": "opcion", "pregunta": "¿En qué año se firmó el Acta de Independencia de Chile?", "opciones": ["1818", "1810", "1814", "1833"], "correcta": 0, "explica": "Se proclamó el 12 de febrero de 1818, un año después de Chacabuco.", "pag": 120}
+    {
+     "id": "8-2-01",
+     "tipo": "opcion",
+     "pregunta": "¿En qué confiaban los pensadores de la Ilustración para mejorar la sociedad?",
+     "opciones": [
+      "En la razón",
+      "En la tradición sin cuestionarla",
+      "En la magia",
+      "En el poder absoluto del rey"
+     ],
+     "correcta": 0,
+     "explica": "Por eso al siglo XVIII se le llama «Siglo de las Luces».",
+     "pag": 92
+    },
+    {
+     "id": "8-2-02",
+     "tipo": "opcion",
+     "pregunta": "¿Qué propuso Montesquieu en El espíritu de las leyes (1748)?",
+     "opciones": [
+      "La separación de los poderes del Estado",
+      "El poder absoluto del rey",
+      "La abolición de todas las leyes",
+      "La unión de la Iglesia y el Estado"
+     ],
+     "correcta": 0,
+     "explica": "Ejecutivo, Legislativo y Judicial deben estar separados para evitar abusos.",
+     "pag": 98
+    },
+    {
+     "id": "8-2-03",
+     "tipo": "opcion",
+     "pregunta": "¿Qué idea defendió Rousseau en El contrato social (1762)?",
+     "opciones": [
+      "Que la soberanía reside en el pueblo",
+      "Que el rey recibe el poder de Dios",
+      "Que no deben existir leyes",
+      "Que solo los nobles deben gobernar"
+     ],
+     "correcta": 0,
+     "explica": "Esta idea inspiró a las revoluciones y a las independencias americanas.",
+     "pag": 100
+    },
+    {
+     "id": "8-2-04",
+     "tipo": "opcion",
+     "pregunta": "¿Qué país declaró su independencia en 1776, inspirado en ideas ilustradas?",
+     "opciones": [
+      "Estados Unidos",
+      "Chile",
+      "Francia",
+      "México"
+     ],
+     "correcta": 0,
+     "explica": "Fue la primera colonia americana en independizarse.",
+     "pag": 104
+    },
+    {
+     "id": "8-2-05",
+     "tipo": "opcion",
+     "pregunta": "¿Qué documento aprobó la Revolución francesa en 1789?",
+     "opciones": [
+      "La Declaración de los Derechos del Hombre y del Ciudadano",
+      "La Constitución de 1833",
+      "El Edicto de Milán",
+      "Las 95 tesis"
+     ],
+     "correcta": 0,
+     "explica": "Proclamó la libertad y la igualdad ante la ley.",
+     "pag": 108
+    },
+    {
+     "id": "8-2-06",
+     "tipo": "vf",
+     "pregunta": "En 1791 Olympe de Gouges escribió la Declaración de los Derechos de la Mujer y la Ciudadana.",
+     "correcta": true,
+     "explica": "Denunció que los derechos proclamados en 1789 excluían a las mujeres.",
+     "pag": 110
+    },
+    {
+     "id": "8-2-07",
+     "tipo": "opcion",
+     "pregunta": "¿Qué ocurrió en 1808 que precipitó la independencia hispanoamericana?",
+     "opciones": [
+      "Napoleón capturó al rey Fernando VII",
+      "Murió Napoleón",
+      "Se firmó la independencia de Estados Unidos",
+      "Comenzó la Guerra del Pacífico"
+     ],
+     "correcta": 0,
+     "explica": "Sin rey, en América se formaron juntas de gobierno.",
+     "pag": 116
+    },
+    {
+     "id": "8-2-08",
+     "tipo": "opcion",
+     "pregunta": "¿Qué batalla de 1817 dio el triunfo a los patriotas en Chile?",
+     "opciones": [
+      "Chacabuco",
+      "Rancagua",
+      "Curalaba",
+      "Ayacucho"
+     ],
+     "correcta": 0,
+     "explica": "El Ejército de los Andes venció tras cruzar la cordillera.",
+     "pag": 120
+    },
+    {
+     "id": "8-2-09",
+     "tipo": "opcion",
+     "pregunta": "¿Qué batalla de 1824 consolidó el triunfo patriota en Sudamérica?",
+     "opciones": [
+      "Ayacucho",
+      "Maipú",
+      "Waterloo",
+      "Chacabuco"
+     ],
+     "correcta": 0,
+     "explica": "Se libró en el Perú y puso fin al dominio español en el continente.",
+     "pag": 118
+    },
+    {
+     "id": "8-2-10",
+     "tipo": "vf",
+     "pregunta": "La independencia trajo de inmediato igualdad plena para indígenas y sectores populares.",
+     "correcta": false,
+     "explica": "La igualdad ante la ley se proclamó, pero muchos grupos siguieron excluidos de la vida política.",
+     "pag": 124
+    },
+    {
+     "id": "8-2-11",
+     "tipo": "opcion",
+     "pregunta": "¿Qué significa que la soberanía resida en el pueblo?",
+     "opciones": [
+      "Que el poder viene de la ciudadanía y no del rey",
+      "Que el pueblo no puede votar",
+      "Que el rey elige a los jueces",
+      "Que el poder viene de la Iglesia"
+     ],
+     "correcta": 0,
+     "explica": "Es la base de las repúblicas americanas.",
+     "pag": 122
+    },
+    {
+     "id": "8-2-12",
+     "tipo": "opcion",
+     "pregunta": "¿En qué año se firmó el Acta de Independencia de Chile?",
+     "opciones": [
+      "1818",
+      "1810",
+      "1814",
+      "1833"
+     ],
+     "correcta": 0,
+     "explica": "Se proclamó el 12 de febrero de 1818, un año después de Chacabuco.",
+     "pag": 120
+    }
    ],
    "hitos": [
-    {"texto": "Montesquieu publica El espíritu de las leyes", "anio": 1748},
-    {"texto": "Rousseau publica El contrato social", "anio": 1762},
-    {"texto": "Declaración de independencia de Estados Unidos", "anio": 1776},
-    {"texto": "Revolución francesa", "anio": 1789},
-    {"texto": "Declaración de los Derechos de la Mujer y la Ciudadana", "anio": 1791},
-    {"texto": "Napoleón captura a Fernando VII", "anio": 1808},
-    {"texto": "Primera Junta de Gobierno en Chile", "anio": 1810},
-    {"texto": "Batalla de Chacabuco", "anio": 1817},
-    {"texto": "Acta de Independencia de Chile", "anio": 1818},
-    {"texto": "Batalla de Ayacucho", "anio": 1824}
+    {
+     "texto": "Montesquieu publica El espíritu de las leyes",
+     "anio": 1748
+    },
+    {
+     "texto": "Rousseau publica El contrato social",
+     "anio": 1762
+    },
+    {
+     "texto": "Declaración de independencia de Estados Unidos",
+     "anio": 1776
+    },
+    {
+     "texto": "Revolución francesa",
+     "anio": 1789
+    },
+    {
+     "texto": "Declaración de los Derechos de la Mujer y la Ciudadana",
+     "anio": 1791
+    },
+    {
+     "texto": "Napoleón captura a Fernando VII",
+     "anio": 1808
+    },
+    {
+     "texto": "Primera Junta de Gobierno en Chile",
+     "anio": 1810
+    },
+    {
+     "texto": "Batalla de Chacabuco",
+     "anio": 1817
+    },
+    {
+     "texto": "Acta de Independencia de Chile",
+     "anio": 1818
+    },
+    {
+     "texto": "Batalla de Ayacucho",
+     "anio": 1824
+    }
    ],
    "secuencias": [],
    "conceptos": [
-    {"termino": "Ilustración", "definicion": "Movimiento que confía en la razón para mejorar la sociedad"},
-    {"termino": "Separación de poderes", "definicion": "Dividir el poder en Ejecutivo, Legislativo y Judicial"},
-    {"termino": "Soberanía popular", "definicion": "El poder reside en el pueblo"},
-    {"termino": "Constitucionalismo", "definicion": "Limitar el poder con una constitución escrita"},
-    {"termino": "Secularización", "definicion": "Separar lo religioso de la vida pública"},
-    {"termino": "Igualdad ante la ley", "definicion": "Las mismas leyes para todas las personas"},
-    {"termino": "República", "definicion": "Gobierno de autoridades elegidas, sin rey"}
+    {
+     "termino": "Ilustración",
+     "definicion": "Movimiento que confía en la razón para mejorar la sociedad"
+    },
+    {
+     "termino": "Separación de poderes",
+     "definicion": "Dividir el poder en Ejecutivo, Legislativo y Judicial"
+    },
+    {
+     "termino": "Soberanía popular",
+     "definicion": "El poder reside en el pueblo"
+    },
+    {
+     "termino": "Constitucionalismo",
+     "definicion": "Limitar el poder con una constitución escrita"
+    },
+    {
+     "termino": "Secularización",
+     "definicion": "Separar lo religioso de la vida pública"
+    },
+    {
+     "termino": "Igualdad ante la ley",
+     "definicion": "Las mismas leyes para todas las personas"
+    },
+    {
+     "termino": "República",
+     "definicion": "Gobierno de autoridades elegidas, sin rey"
+    }
+   ],
+   "causas": [
+    {
+     "causa": "Confianza en la razón (Ilustración)",
+     "consecuencia": "Críticas al poder absoluto del rey",
+     "explica": "Los ilustrados propusieron limitar el poder."
+    },
+    {
+     "causa": "Ideas de Montesquieu",
+     "consecuencia": "Separación de los poderes del Estado",
+     "explica": "Ejecutivo, Legislativo y Judicial separados."
+    },
+    {
+     "causa": "Ideas de soberanía popular",
+     "consecuencia": "Revoluciones e independencias",
+     "explica": "El poder debía venir del pueblo, no del rey."
+    },
+    {
+     "causa": "Captura de Fernando VII (1808)",
+     "consecuencia": "Juntas de gobierno en América",
+     "explica": "Se gobernó en nombre del rey ausente."
+    },
+    {
+     "causa": "Batalla de Ayacucho (1824)",
+     "consecuencia": "Fin del dominio español en Sudamérica",
+     "explica": "Consolidó el triunfo patriota."
+    }
+   ],
+   "clasificar": [
+    {
+     "titulo": "¿Qué propuso cada pensador?",
+     "grupos": [
+      {
+       "nombre": "Montesquieu",
+       "items": [
+        "Separación de poderes",
+        "El espíritu de las leyes"
+       ]
+      },
+      {
+       "nombre": "Rousseau",
+       "items": [
+        "Soberanía popular",
+        "El contrato social"
+       ]
+      },
+      {
+       "nombre": "Voltaire",
+       "items": [
+        "Tolerancia religiosa",
+        "Tratado sobre la tolerancia"
+       ]
+      }
+     ]
+    }
    ]
   },
   {
@@ -127,30 +858,247 @@
    "nombre": "Sociedad y territorio: la región",
    "texto": "Unidad 4 del texto · páginas 132 a 169",
    "preguntas": [
-    {"id": "8-3-01", "tipo": "opcion", "pregunta": "¿Qué es una región geográfica?", "opciones": ["Un área con características comunes que la distinguen de otras", "Cualquier ciudad grande", "Solo un país completo", "Una montaña muy alta"], "correcta": 0, "explica": "Esas características pueden ser naturales, culturales o administrativas.", "pag": 138},
-    {"id": "8-3-02", "tipo": "opcion", "pregunta": "La Amazonía es un ejemplo de región…", "opciones": ["natural", "político-administrativa", "urbana", "económica"], "correcta": 0, "explica": "Se define por su selva, su clima y su gran río, más allá de las fronteras de los países.", "pag": 140},
-    {"id": "8-3-03", "tipo": "opcion", "pregunta": "Mesoamérica o el mundo andino son ejemplos de regiones…", "opciones": ["culturales", "polares", "administrativas", "industriales"], "correcta": 0, "explica": "Las une una historia, lenguas y tradiciones compartidas.", "pag": 142},
-    {"id": "8-3-04", "tipo": "opcion", "pregunta": "¿Qué tipo de región son las 16 regiones de Chile?", "opciones": ["Político-administrativas", "Naturales", "Culturales", "Climáticas"], "correcta": 0, "explica": "Las define el Estado para gobernar y administrar el territorio.", "pag": 148},
-    {"id": "8-3-05", "tipo": "vf", "pregunta": "En Chile, gran parte de la población y la actividad económica se concentra en la Región Metropolitana.", "correcta": true, "explica": "Ese centralismo es uno de los desafíos del desarrollo regional.", "pag": 152},
-    {"id": "8-3-06", "tipo": "opcion", "pregunta": "¿Qué es la conectividad de una región?", "opciones": ["Lo fácil que es comunicarse y trasladarse hacia y desde ella", "La cantidad de árboles que tiene", "El número de habitantes", "Su altura sobre el nivel del mar"], "correcta": 0, "explica": "Las zonas aisladas, como algunas de Aysén, tienen menos acceso a bienes y servicios.", "pag": 158},
-    {"id": "8-3-07", "tipo": "opcion", "pregunta": "¿Por qué el acceso al agua es un desafío en varias regiones de Chile?", "opciones": ["Por la sequía, la sobreexplotación y la desigual distribución del agua", "Porque Chile no tiene ríos", "Porque está prohibido usarla", "Porque solo llueve en el desierto"], "correcta": 0, "explica": "El cambio climático ha intensificado la escasez hídrica.", "pag": 166},
-    {"id": "8-3-08", "tipo": "opcion", "pregunta": "¿Qué busca el desarrollo sostenible a nivel regional?", "opciones": ["Crecer económicamente cuidando el ambiente y el bienestar de las personas", "Producir más sin importar el ambiente", "Que todas las regiones produzcan lo mismo", "Detener toda actividad económica"], "correcta": 0, "explica": "Equilibra lo económico, lo social y lo ambiental.", "pag": 164},
-    {"id": "8-3-09", "tipo": "vf", "pregunta": "Todas las regiones de Chile tienen las mismas actividades productivas.", "correcta": false, "explica": "Hay diversidad productiva: minería, agricultura, pesca, turismo, forestal, entre otras.", "pag": 162},
-    {"id": "8-3-10", "tipo": "opcion", "pregunta": "¿Qué región de Chile concentra gran parte de la población aymara?", "opciones": ["Las regiones del extremo norte, como Arica y Parinacota y Tarapacá", "La Región de Magallanes", "La Región de Ñuble", "La Región de Los Ríos"], "correcta": 0, "explica": "Los pueblos originarios también ayudan a definir regiones culturales.", "pag": 146},
-    {"id": "8-3-11", "tipo": "opcion", "pregunta": "¿Qué indicador ayuda a comparar el desarrollo entre regiones?", "opciones": ["El acceso a salud, educación e ingresos de su población", "El color de sus banderas", "La cantidad de estatuas", "El nombre de sus capitales"], "correcta": 0, "explica": "Por ejemplo, el Índice de Desarrollo Humano combina salud, educación e ingresos.", "pag": 156}
+    {
+     "id": "8-3-01",
+     "tipo": "opcion",
+     "pregunta": "¿Qué es una región geográfica?",
+     "opciones": [
+      "Un área con características comunes que la distinguen de otras",
+      "Cualquier ciudad grande",
+      "Solo un país completo",
+      "Una montaña muy alta"
+     ],
+     "correcta": 0,
+     "explica": "Esas características pueden ser naturales, culturales o administrativas.",
+     "pag": 138
+    },
+    {
+     "id": "8-3-02",
+     "tipo": "opcion",
+     "pregunta": "La Amazonía es un ejemplo de región…",
+     "opciones": [
+      "natural",
+      "político-administrativa",
+      "urbana",
+      "económica"
+     ],
+     "correcta": 0,
+     "explica": "Se define por su selva, su clima y su gran río, más allá de las fronteras de los países.",
+     "pag": 140
+    },
+    {
+     "id": "8-3-03",
+     "tipo": "opcion",
+     "pregunta": "Mesoamérica o el mundo andino son ejemplos de regiones…",
+     "opciones": [
+      "culturales",
+      "polares",
+      "administrativas",
+      "industriales"
+     ],
+     "correcta": 0,
+     "explica": "Las une una historia, lenguas y tradiciones compartidas.",
+     "pag": 142
+    },
+    {
+     "id": "8-3-04",
+     "tipo": "opcion",
+     "pregunta": "¿Qué tipo de región son las 16 regiones de Chile?",
+     "opciones": [
+      "Político-administrativas",
+      "Naturales",
+      "Culturales",
+      "Climáticas"
+     ],
+     "correcta": 0,
+     "explica": "Las define el Estado para gobernar y administrar el territorio.",
+     "pag": 148
+    },
+    {
+     "id": "8-3-05",
+     "tipo": "vf",
+     "pregunta": "En Chile, gran parte de la población y la actividad económica se concentra en la Región Metropolitana.",
+     "correcta": true,
+     "explica": "Ese centralismo es uno de los desafíos del desarrollo regional.",
+     "pag": 152
+    },
+    {
+     "id": "8-3-06",
+     "tipo": "opcion",
+     "pregunta": "¿Qué es la conectividad de una región?",
+     "opciones": [
+      "Lo fácil que es comunicarse y trasladarse hacia y desde ella",
+      "La cantidad de árboles que tiene",
+      "El número de habitantes",
+      "Su altura sobre el nivel del mar"
+     ],
+     "correcta": 0,
+     "explica": "Las zonas aisladas, como algunas de Aysén, tienen menos acceso a bienes y servicios.",
+     "pag": 158
+    },
+    {
+     "id": "8-3-07",
+     "tipo": "opcion",
+     "pregunta": "¿Por qué el acceso al agua es un desafío en varias regiones de Chile?",
+     "opciones": [
+      "Por la sequía, la sobreexplotación y la desigual distribución del agua",
+      "Porque Chile no tiene ríos",
+      "Porque está prohibido usarla",
+      "Porque solo llueve en el desierto"
+     ],
+     "correcta": 0,
+     "explica": "El cambio climático ha intensificado la escasez hídrica.",
+     "pag": 166
+    },
+    {
+     "id": "8-3-08",
+     "tipo": "opcion",
+     "pregunta": "¿Qué busca el desarrollo sostenible a nivel regional?",
+     "opciones": [
+      "Crecer económicamente cuidando el ambiente y el bienestar de las personas",
+      "Producir más sin importar el ambiente",
+      "Que todas las regiones produzcan lo mismo",
+      "Detener toda actividad económica"
+     ],
+     "correcta": 0,
+     "explica": "Equilibra lo económico, lo social y lo ambiental.",
+     "pag": 164
+    },
+    {
+     "id": "8-3-09",
+     "tipo": "vf",
+     "pregunta": "Todas las regiones de Chile tienen las mismas actividades productivas.",
+     "correcta": false,
+     "explica": "Hay diversidad productiva: minería, agricultura, pesca, turismo, forestal, entre otras.",
+     "pag": 162
+    },
+    {
+     "id": "8-3-10",
+     "tipo": "opcion",
+     "pregunta": "¿Qué región de Chile concentra gran parte de la población aymara?",
+     "opciones": [
+      "Las regiones del extremo norte, como Arica y Parinacota y Tarapacá",
+      "La Región de Magallanes",
+      "La Región de Ñuble",
+      "La Región de Los Ríos"
+     ],
+     "correcta": 0,
+     "explica": "Los pueblos originarios también ayudan a definir regiones culturales.",
+     "pag": 146
+    },
+    {
+     "id": "8-3-11",
+     "tipo": "opcion",
+     "pregunta": "¿Qué indicador ayuda a comparar el desarrollo entre regiones?",
+     "opciones": [
+      "El acceso a salud, educación e ingresos de su población",
+      "El color de sus banderas",
+      "La cantidad de estatuas",
+      "El nombre de sus capitales"
+     ],
+     "correcta": 0,
+     "explica": "Por ejemplo, el Índice de Desarrollo Humano combina salud, educación e ingresos.",
+     "pag": 156
+    }
    ],
    "hitos": [],
    "secuencias": [
-    {"titulo": "Ordena estas regiones de Chile de norte a sur", "items": ["Arica y Parinacota", "Coquimbo", "Metropolitana", "Biobío", "Los Lagos", "Magallanes"]}
+    {
+     "titulo": "Ordena estas regiones de Chile de norte a sur",
+     "items": [
+      "Arica y Parinacota",
+      "Coquimbo",
+      "Metropolitana",
+      "Biobío",
+      "Los Lagos",
+      "Magallanes"
+     ]
+    }
    ],
    "conceptos": [
-    {"termino": "Región", "definicion": "Área con características comunes"},
-    {"termino": "Región natural", "definicion": "Se define por clima, relieve y vegetación"},
-    {"termino": "Región cultural", "definicion": "Se define por historia, lengua y tradiciones compartidas"},
-    {"termino": "Regionalización", "definicion": "División del país en regiones para administrarlo"},
-    {"termino": "Centralismo", "definicion": "Concentración del poder y los recursos en la capital"},
-    {"termino": "Conectividad", "definicion": "Facilidad para comunicarse y trasladarse"},
-    {"termino": "Desarrollo sostenible", "definicion": "Progreso que cuida el ambiente y a las personas"}
+    {
+     "termino": "Región",
+     "definicion": "Área con características comunes"
+    },
+    {
+     "termino": "Región natural",
+     "definicion": "Se define por clima, relieve y vegetación"
+    },
+    {
+     "termino": "Región cultural",
+     "definicion": "Se define por historia, lengua y tradiciones compartidas"
+    },
+    {
+     "termino": "Regionalización",
+     "definicion": "División del país en regiones para administrarlo"
+    },
+    {
+     "termino": "Centralismo",
+     "definicion": "Concentración del poder y los recursos en la capital"
+    },
+    {
+     "termino": "Conectividad",
+     "definicion": "Facilidad para comunicarse y trasladarse"
+    },
+    {
+     "termino": "Desarrollo sostenible",
+     "definicion": "Progreso que cuida el ambiente y a las personas"
+    }
+   ],
+   "causas": [
+    {
+     "causa": "Concentración de servicios en Santiago",
+     "consecuencia": "Centralismo",
+     "explica": "Muchas decisiones y recursos se concentran en la capital."
+    },
+    {
+     "causa": "Zonas aisladas, como algunas de Aysén",
+     "consecuencia": "Menos acceso a bienes y servicios",
+     "explica": "La baja conectividad encarece y dificulta el acceso."
+    },
+    {
+     "causa": "Sequía y sobreexplotación",
+     "consecuencia": "Escasez de agua en varias regiones",
+     "explica": "El cambio climático ha intensificado el problema."
+    },
+    {
+     "causa": "Recursos naturales distintos en cada región",
+     "consecuencia": "Diversidad productiva",
+     "explica": "Minería, agricultura, pesca o turismo según la región."
+    },
+    {
+     "causa": "Historia y tradiciones compartidas",
+     "consecuencia": "Regiones culturales como el mundo andino",
+     "explica": "Se definen por rasgos culturales comunes."
+    }
+   ],
+   "clasificar": [
+    {
+     "titulo": "¿Región natural, cultural o político-administrativa?",
+     "grupos": [
+      {
+       "nombre": "Natural",
+       "items": [
+        "Amazonía",
+        "Patagonia"
+       ]
+      },
+      {
+       "nombre": "Cultural",
+       "items": [
+        "Mesoamérica",
+        "Mundo andino"
+       ]
+      },
+      {
+       "nombre": "Político administrativa",
+       "items": [
+        "Región de Ñuble",
+        "Región Metropolitana"
+       ]
+      }
+     ]
+    }
    ]
   }
  ]

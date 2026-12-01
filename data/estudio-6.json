@@ -7,40 +7,296 @@
    "nombre": "Independencia de Chile y América",
    "texto": "Unidad 2, Lección 1 del texto · páginas 50 a 69",
    "preguntas": [
-    {"id": "6-0-01", "tipo": "opcion", "pregunta": "¿Qué hecho ocurrido en España en 1808 desencadenó la formación de juntas de gobierno en América?", "opciones": ["La prisión del rey Fernando VII por Napoleón", "La muerte de Cristóbal Colón", "La llegada de la imprenta a España", "La firma de la paz con los mapuche"], "correcta": 0, "explica": "Sin rey, los criollos formaron juntas para gobernar en su nombre, y eso abrió el camino a la independencia.", "pag": 58},
-    {"id": "6-0-02", "tipo": "opcion", "pregunta": "¿Cuál fue un antecedente interno de la independencia?", "opciones": ["El descontento de los criollos, que no accedían a los cargos más altos", "La independencia de Estados Unidos", "La Revolución francesa", "Las ideas de la Ilustración europea"], "correcta": 0, "explica": "Los antecedentes internos ocurrieron en América; los externos, como la Revolución francesa, vinieron de afuera.", "pag": 54},
-    {"id": "6-0-03", "tipo": "opcion", "pregunta": "¿Cuál fue un antecedente externo de la independencia?", "opciones": ["La independencia de Estados Unidos", "El monopolio comercial", "El aumento de la población criolla", "La rivalidad entre criollos y peninsulares"], "correcta": 0, "explica": "El ejemplo de Estados Unidos (1776) mostró que una colonia podía independizarse.", "pag": 56},
-    {"id": "6-0-04", "tipo": "opcion", "pregunta": "¿Cuándo se formó la Primera Junta Nacional de Gobierno en Chile?", "opciones": ["El 18 de septiembre de 1810", "El 12 de febrero de 1818", "El 5 de abril de 1818", "El 12 de octubre de 1492"], "correcta": 0, "explica": "Por eso celebramos las Fiestas Patrias el 18 de septiembre.", "pag": 62},
-    {"id": "6-0-05", "tipo": "opcion", "pregunta": "¿En qué orden se dividen las etapas del proceso de independencia de Chile?", "opciones": ["Patria Vieja, Reconquista, Patria Nueva", "Reconquista, Patria Vieja, Patria Nueva", "Patria Nueva, Patria Vieja, Reconquista", "Patria Vieja, Patria Nueva, Reconquista"], "correcta": 0, "explica": "Patria Vieja (1810-1814), Reconquista (1814-1817) y Patria Nueva (1817-1823).", "pag": 62},
-    {"id": "6-0-06", "tipo": "opcion", "pregunta": "¿Qué batalla de 1814 puso fin a la Patria Vieja?", "opciones": ["Rancagua", "Chacabuco", "Maipú", "Lircay"], "correcta": 0, "explica": "Tras la derrota patriota en Rancagua, los realistas recuperaron el control de Chile.", "pag": 62},
-    {"id": "6-0-07", "tipo": "opcion", "pregunta": "¿Qué ejército cruzó la cordillera de los Andes para liberar Chile en 1817?", "opciones": ["El Ejército de los Andes, dirigido por San Martín y O'Higgins", "El ejército realista de Osorio", "La escuadra de Lord Cochrane", "El ejército de Simón Bolívar"], "correcta": 0, "explica": "Desde Mendoza cruzaron los Andes y vencieron en Chacabuco, iniciando la Patria Nueva.", "pag": 62},
-    {"id": "6-0-08", "tipo": "opcion", "pregunta": "¿Qué batalla de 1818 aseguró la independencia de Chile?", "opciones": ["Maipú", "Rancagua", "Curalaba", "Chacabuco"], "correcta": 0, "explica": "En Maipú, el 5 de abril de 1818, los patriotas derrotaron al ejército realista.", "pag": 62},
-    {"id": "6-0-09", "tipo": "vf", "pregunta": "Durante la Reconquista se restableció el gobierno español en Chile.", "correcta": true, "explica": "Entre 1814 y 1817 gobernaron autoridades realistas, que persiguieron a los patriotas.", "pag": 62},
-    {"id": "6-0-10", "tipo": "opcion", "pregunta": "¿Quién asumió como Director Supremo de Chile tras la victoria de Chacabuco, en 1817?", "opciones": ["Bernardo O'Higgins", "José Miguel Carrera", "Manuel Rodríguez", "Diego Portales"], "correcta": 0, "explica": "O'Higgins gobernó entre 1817 y 1823 y proclamó la independencia en 1818.", "pag": 62},
-    {"id": "6-0-11", "tipo": "vf", "pregunta": "La independencia de Chile fue un proceso aislado, sin relación con el resto de América.", "correcta": false, "explica": "Fue parte de un proceso continental: la campaña libertadora siguió al Perú y terminó en 1824-1825.", "pag": 50},
-    {"id": "6-0-12", "tipo": "opcion", "pregunta": "¿Qué publicó Camilo Henríquez en 1812?", "opciones": ["La Aurora de Chile, el primer periódico del país", "La Constitución de 1833", "El Acta de Independencia", "El primer mapa de Chile"], "correcta": 0, "explica": "La Aurora de Chile difundió las ideas de libertad durante la Patria Vieja.", "pag": 62},
-    {"id": "6-0-13", "tipo": "opcion", "pregunta": "¿Quiénes eran los criollos?", "opciones": ["Hijos de españoles nacidos en América", "Españoles nacidos en España", "Indígenas que vivían en ciudades", "Comerciantes ingleses"], "correcta": 0, "explica": "Los criollos tenían riqueza, pero pocos cargos políticos: eso alimentó su descontento.", "pag": 54}
+    {
+     "id": "6-0-01",
+     "tipo": "opcion",
+     "pregunta": "¿Qué hecho ocurrido en España en 1808 desencadenó la formación de juntas de gobierno en América?",
+     "opciones": [
+      "La prisión del rey Fernando VII por Napoleón",
+      "La muerte de Cristóbal Colón",
+      "La llegada de la imprenta a España",
+      "La firma de la paz con los mapuche"
+     ],
+     "correcta": 0,
+     "explica": "Sin rey, los criollos formaron juntas para gobernar en su nombre, y eso abrió el camino a la independencia.",
+     "pag": 58
+    },
+    {
+     "id": "6-0-02",
+     "tipo": "opcion",
+     "pregunta": "¿Cuál fue un antecedente interno de la independencia?",
+     "opciones": [
+      "El descontento de los criollos, que no accedían a los cargos más altos",
+      "La independencia de Estados Unidos",
+      "La Revolución francesa",
+      "Las ideas de la Ilustración europea"
+     ],
+     "correcta": 0,
+     "explica": "Los antecedentes internos ocurrieron en América; los externos, como la Revolución francesa, vinieron de afuera.",
+     "pag": 54
+    },
+    {
+     "id": "6-0-03",
+     "tipo": "opcion",
+     "pregunta": "¿Cuál fue un antecedente externo de la independencia?",
+     "opciones": [
+      "La independencia de Estados Unidos",
+      "El monopolio comercial",
+      "El aumento de la población criolla",
+      "La rivalidad entre criollos y peninsulares"
+     ],
+     "correcta": 0,
+     "explica": "El ejemplo de Estados Unidos (1776) mostró que una colonia podía independizarse.",
+     "pag": 56
+    },
+    {
+     "id": "6-0-04",
+     "tipo": "opcion",
+     "pregunta": "¿Cuándo se formó la Primera Junta Nacional de Gobierno en Chile?",
+     "opciones": [
+      "El 18 de septiembre de 1810",
+      "El 12 de febrero de 1818",
+      "El 5 de abril de 1818",
+      "El 12 de octubre de 1492"
+     ],
+     "correcta": 0,
+     "explica": "Por eso celebramos las Fiestas Patrias el 18 de septiembre.",
+     "pag": 62
+    },
+    {
+     "id": "6-0-05",
+     "tipo": "opcion",
+     "pregunta": "¿En qué orden se dividen las etapas del proceso de independencia de Chile?",
+     "opciones": [
+      "Patria Vieja, Reconquista, Patria Nueva",
+      "Reconquista, Patria Vieja, Patria Nueva",
+      "Patria Nueva, Patria Vieja, Reconquista",
+      "Patria Vieja, Patria Nueva, Reconquista"
+     ],
+     "correcta": 0,
+     "explica": "Patria Vieja (1810-1814), Reconquista (1814-1817) y Patria Nueva (1817-1823).",
+     "pag": 62
+    },
+    {
+     "id": "6-0-06",
+     "tipo": "opcion",
+     "pregunta": "¿Qué batalla de 1814 puso fin a la Patria Vieja?",
+     "opciones": [
+      "Rancagua",
+      "Chacabuco",
+      "Maipú",
+      "Lircay"
+     ],
+     "correcta": 0,
+     "explica": "Tras la derrota patriota en Rancagua, los realistas recuperaron el control de Chile.",
+     "pag": 62
+    },
+    {
+     "id": "6-0-07",
+     "tipo": "opcion",
+     "pregunta": "¿Qué ejército cruzó la cordillera de los Andes para liberar Chile en 1817?",
+     "opciones": [
+      "El Ejército de los Andes, dirigido por San Martín y O'Higgins",
+      "El ejército realista de Osorio",
+      "La escuadra de Lord Cochrane",
+      "El ejército de Simón Bolívar"
+     ],
+     "correcta": 0,
+     "explica": "Desde Mendoza cruzaron los Andes y vencieron en Chacabuco, iniciando la Patria Nueva.",
+     "pag": 62
+    },
+    {
+     "id": "6-0-08",
+     "tipo": "opcion",
+     "pregunta": "¿Qué batalla de 1818 aseguró la independencia de Chile?",
+     "opciones": [
+      "Maipú",
+      "Rancagua",
+      "Curalaba",
+      "Chacabuco"
+     ],
+     "correcta": 0,
+     "explica": "En Maipú, el 5 de abril de 1818, los patriotas derrotaron al ejército realista.",
+     "pag": 62
+    },
+    {
+     "id": "6-0-09",
+     "tipo": "vf",
+     "pregunta": "Durante la Reconquista se restableció el gobierno español en Chile.",
+     "correcta": true,
+     "explica": "Entre 1814 y 1817 gobernaron autoridades realistas, que persiguieron a los patriotas.",
+     "pag": 62
+    },
+    {
+     "id": "6-0-10",
+     "tipo": "opcion",
+     "pregunta": "¿Quién asumió como Director Supremo de Chile tras la victoria de Chacabuco, en 1817?",
+     "opciones": [
+      "Bernardo O'Higgins",
+      "José Miguel Carrera",
+      "Manuel Rodríguez",
+      "Diego Portales"
+     ],
+     "correcta": 0,
+     "explica": "O'Higgins gobernó entre 1817 y 1823 y proclamó la independencia en 1818.",
+     "pag": 62
+    },
+    {
+     "id": "6-0-11",
+     "tipo": "vf",
+     "pregunta": "La independencia de Chile fue un proceso aislado, sin relación con el resto de América.",
+     "correcta": false,
+     "explica": "Fue parte de un proceso continental: la campaña libertadora siguió al Perú y terminó en 1824-1825.",
+     "pag": 50
+    },
+    {
+     "id": "6-0-12",
+     "tipo": "opcion",
+     "pregunta": "¿Qué publicó Camilo Henríquez en 1812?",
+     "opciones": [
+      "La Aurora de Chile, el primer periódico del país",
+      "La Constitución de 1833",
+      "El Acta de Independencia",
+      "El primer mapa de Chile"
+     ],
+     "correcta": 0,
+     "explica": "La Aurora de Chile difundió las ideas de libertad durante la Patria Vieja.",
+     "pag": 62
+    },
+    {
+     "id": "6-0-13",
+     "tipo": "opcion",
+     "pregunta": "¿Quiénes eran los criollos?",
+     "opciones": [
+      "Hijos de españoles nacidos en América",
+      "Españoles nacidos en España",
+      "Indígenas que vivían en ciudades",
+      "Comerciantes ingleses"
+     ],
+     "correcta": 0,
+     "explica": "Los criollos tenían riqueza, pero pocos cargos políticos: eso alimentó su descontento.",
+     "pag": 54
+    }
    ],
    "hitos": [
-    {"texto": "Independencia de Estados Unidos", "anio": 1776},
-    {"texto": "Revolución francesa", "anio": 1789},
-    {"texto": "Napoleón toma prisionero a Fernando VII", "anio": 1808},
-    {"texto": "Primera Junta Nacional de Gobierno en Chile", "anio": 1810},
-    {"texto": "Primer periódico: La Aurora de Chile", "anio": 1812},
-    {"texto": "Batalla de Rancagua", "anio": 1814},
-    {"texto": "Batalla de Chacabuco", "anio": 1817},
-    {"texto": "Proclamación de la independencia y batalla de Maipú", "anio": 1818}
+    {
+     "texto": "Independencia de Estados Unidos",
+     "anio": 1776
+    },
+    {
+     "texto": "Revolución francesa",
+     "anio": 1789
+    },
+    {
+     "texto": "Napoleón toma prisionero a Fernando VII",
+     "anio": 1808
+    },
+    {
+     "texto": "Primera Junta Nacional de Gobierno en Chile",
+     "anio": 1810
+    },
+    {
+     "texto": "Primer periódico: La Aurora de Chile",
+     "anio": 1812
+    },
+    {
+     "texto": "Batalla de Rancagua",
+     "anio": 1814
+    },
+    {
+     "texto": "Batalla de Chacabuco",
+     "anio": 1817
+    },
+    {
+     "texto": "Proclamación de la independencia y batalla de Maipú",
+     "anio": 1818
+    }
    ],
    "secuencias": [
-    {"titulo": "Ordena las etapas de la independencia de Chile", "items": ["Patria Vieja", "Reconquista", "Patria Nueva"]}
+    {
+     "titulo": "Ordena las etapas de la independencia de Chile",
+     "items": [
+      "Patria Vieja",
+      "Reconquista",
+      "Patria Nueva"
+     ]
+    }
    ],
    "conceptos": [
-    {"termino": "Criollo", "definicion": "Descendiente de españoles nacido en América"},
-    {"termino": "Junta de gobierno", "definicion": "Grupo que gobierna en nombre del rey ausente"},
-    {"termino": "Patriota", "definicion": "Partidario de la independencia"},
-    {"termino": "Realista", "definicion": "Partidario de seguir unidos al rey de España"},
-    {"termino": "Independencia", "definicion": "Cuando un país deja de depender de otro y se gobierna solo"},
-    {"termino": "Soberanía", "definicion": "El poder de un pueblo para decidir su propio gobierno"}
+    {
+     "termino": "Criollo",
+     "definicion": "Descendiente de españoles nacido en América"
+    },
+    {
+     "termino": "Junta de gobierno",
+     "definicion": "Grupo que gobierna en nombre del rey ausente"
+    },
+    {
+     "termino": "Patriota",
+     "definicion": "Partidario de la independencia"
+    },
+    {
+     "termino": "Realista",
+     "definicion": "Partidario de seguir unidos al rey de España"
+    },
+    {
+     "termino": "Independencia",
+     "definicion": "Cuando un país deja de depender de otro y se gobierna solo"
+    },
+    {
+     "termino": "Soberanía",
+     "definicion": "El poder de un pueblo para decidir su propio gobierno"
+    }
+   ],
+   "causas": [
+    {
+     "causa": "Napoleón toma prisionero a Fernando VII (1808)",
+     "consecuencia": "Se forman juntas de gobierno en América",
+     "explica": "Sin rey, los criollos decidieron gobernar en su nombre."
+    },
+    {
+     "causa": "Los criollos no accedían a los altos cargos",
+     "consecuencia": "Descontento criollo con España",
+     "explica": "Tenían riqueza, pero poco poder político."
+    },
+    {
+     "causa": "Ejemplo de la independencia de Estados Unidos",
+     "consecuencia": "Ideas de independencia en Hispanoamérica",
+     "explica": "Mostró que una colonia podía gobernarse sola."
+    },
+    {
+     "causa": "Derrota patriota en Rancagua (1814)",
+     "consecuencia": "Comienza la Reconquista",
+     "explica": "Las autoridades realistas volvieron a gobernar Chile."
+    },
+    {
+     "causa": "Triunfo en Chacabuco (1817)",
+     "consecuencia": "Comienza la Patria Nueva",
+     "explica": "El Ejército de los Andes derrotó a los realistas."
+    }
+   ],
+   "clasificar": [
+    {
+     "titulo": "¿Antecedente interno o externo de la independencia?",
+     "grupos": [
+      {
+       "nombre": "Interno",
+       "items": [
+        "Descontento de los criollos",
+        "Rivalidad criollos–peninsulares",
+        "Monopolio comercial"
+       ]
+      },
+      {
+       "nombre": "Externo",
+       "items": [
+        "Independencia de Estados Unidos",
+        "Revolución francesa",
+        "Invasión de Napoleón a España"
+       ]
+      }
+     ]
+    }
    ]
   },
   {
@@ -48,41 +304,301 @@
    "nombre": "La República en el siglo XIX",
    "texto": "Unidad 2, Lección 2 del texto · páginas 70 a 97",
    "preguntas": [
-    {"id": "6-1-01", "tipo": "opcion", "pregunta": "¿Cómo se llama el periodo de 1823 a 1830, cuando se ensayaron distintas formas de organizar el país?", "opciones": ["Organización de la República (ensayos constitucionales)", "Periodo parlamentario", "Patria Vieja", "Periodo liberal"], "correcta": 0, "explica": "Hubo varias constituciones (moralista, federal, liberal) y mucha inestabilidad.", "pag": 72},
-    {"id": "6-1-02", "tipo": "opcion", "pregunta": "¿Qué batalla de 1830 dio el triunfo a los conservadores?", "opciones": ["Lircay", "Maipú", "Rancagua", "Concón"], "correcta": 0, "explica": "Tras Lircay comenzó el periodo conservador, con un gobierno fuerte y centralizado.", "pag": 74},
-    {"id": "6-1-03", "tipo": "opcion", "pregunta": "¿Qué constitución organizó Chile durante casi un siglo desde 1833?", "opciones": ["La Constitución de 1833", "La Constitución de 1925", "La Constitución de 1980", "El Reglamento de 1812"], "correcta": 0, "explica": "Daba mucho poder al presidente; rigió, con reformas, hasta 1925.", "pag": 74},
-    {"id": "6-1-04", "tipo": "opcion", "pregunta": "¿Qué ministro es asociado al orden conservador y a un Estado fuerte e impersonal?", "opciones": ["Diego Portales", "Manuel Montt", "José Miguel Carrera", "Arturo Prat"], "correcta": 0, "explica": "Portales defendió un gobierno fuerte que impusiera el orden.", "pag": 74},
-    {"id": "6-1-05", "tipo": "opcion", "pregunta": "¿Qué buscaban las reformas liberales de la segunda mitad del siglo XIX?", "opciones": ["Limitar el poder del presidente y ampliar las libertades", "Volver a depender de España", "Prohibir la prensa", "Eliminar el Congreso"], "correcta": 0, "explica": "También impulsaron las leyes laicas, que separaron funciones del Estado y de la Iglesia.", "pag": 78},
-    {"id": "6-1-06", "tipo": "opcion", "pregunta": "¿Qué hicieron las leyes laicas?", "opciones": ["Traspasaron al Estado funciones que tenía la Iglesia, como el registro civil y los cementerios", "Prohibieron todas las religiones", "Obligaron a todos a ser católicos", "Eliminaron las escuelas"], "correcta": 0, "explica": "Desde entonces, nacimientos y matrimonios se inscriben en el Registro Civil.", "pag": 78},
-    {"id": "6-1-07", "tipo": "opcion", "pregunta": "¿Qué guerra (1879-1884) permitió a Chile incorporar Tarapacá y Antofagasta?", "opciones": ["La Guerra del Pacífico", "La Guerra de Arauco", "La Guerra contra la Confederación", "La Guerra civil de 1891"], "correcta": 0, "explica": "Chile se enfrentó a Perú y Bolivia y ganó territorios ricos en salitre.", "pag": 84},
-    {"id": "6-1-08", "tipo": "opcion", "pregunta": "¿En qué año se incorporó Rapa Nui a Chile?", "opciones": ["1888", "1810", "1541", "1925"], "correcta": 0, "explica": "Policarpo Toro firmó un acuerdo con jefes rapanui en 1888.", "pag": 84},
-    {"id": "6-1-09", "tipo": "opcion", "pregunta": "¿Con qué fuerte comenzó la ocupación chilena del estrecho de Magallanes, en 1843?", "opciones": ["Fuerte Bulnes", "Fuerte Niebla", "Fuerte Tucapel", "Fuerte Esmeralda"], "correcta": 0, "explica": "Luego se fundó Punta Arenas, puerto clave del estrecho.", "pag": 84},
-    {"id": "6-1-10", "tipo": "vf", "pregunta": "El Estado chileno colonizó Valdivia y Llanquihue con inmigrantes, sobre todo alemanes.", "correcta": true, "explica": "A mediados del siglo XIX llegaron colonos y se fundaron ciudades como Puerto Montt.", "pag": 84},
-    {"id": "6-1-11", "tipo": "vf", "pregunta": "La ocupación de la Araucanía fue pacífica y respetó todas las tierras mapuche.", "correcta": false, "explica": "Fue una ocupación militar (1861-1883) que redujo drásticamente las tierras mapuche.", "pag": 84},
-    {"id": "6-1-12", "tipo": "opcion", "pregunta": "¿Qué conflicto de 1891 enfrentó al presidente Balmaceda con el Congreso?", "opciones": ["La Guerra civil de 1891", "La Guerra del Pacífico", "La Reconquista", "La batalla de Lircay"], "correcta": 0, "explica": "Ganó el Congreso y comenzó el periodo parlamentario.", "pag": 94},
-    {"id": "6-1-13", "tipo": "opcion", "pregunta": "¿Qué riqueza natural impulsó la economía chilena tras la Guerra del Pacífico?", "opciones": ["El salitre", "El petróleo", "El oro de Valdivia", "El café"], "correcta": 0, "explica": "Los impuestos al salitre financiaron obras públicas, escuelas y ferrocarriles.", "pag": 84}
+    {
+     "id": "6-1-01",
+     "tipo": "opcion",
+     "pregunta": "¿Cómo se llama el periodo de 1823 a 1830, cuando se ensayaron distintas formas de organizar el país?",
+     "opciones": [
+      "Organización de la República (ensayos constitucionales)",
+      "Periodo parlamentario",
+      "Patria Vieja",
+      "Periodo liberal"
+     ],
+     "correcta": 0,
+     "explica": "Hubo varias constituciones (moralista, federal, liberal) y mucha inestabilidad.",
+     "pag": 72
+    },
+    {
+     "id": "6-1-02",
+     "tipo": "opcion",
+     "pregunta": "¿Qué batalla de 1830 dio el triunfo a los conservadores?",
+     "opciones": [
+      "Lircay",
+      "Maipú",
+      "Rancagua",
+      "Concón"
+     ],
+     "correcta": 0,
+     "explica": "Tras Lircay comenzó el periodo conservador, con un gobierno fuerte y centralizado.",
+     "pag": 74
+    },
+    {
+     "id": "6-1-03",
+     "tipo": "opcion",
+     "pregunta": "¿Qué constitución organizó Chile durante casi un siglo desde 1833?",
+     "opciones": [
+      "La Constitución de 1833",
+      "La Constitución de 1925",
+      "La Constitución de 1980",
+      "El Reglamento de 1812"
+     ],
+     "correcta": 0,
+     "explica": "Daba mucho poder al presidente; rigió, con reformas, hasta 1925.",
+     "pag": 74
+    },
+    {
+     "id": "6-1-04",
+     "tipo": "opcion",
+     "pregunta": "¿Qué ministro es asociado al orden conservador y a un Estado fuerte e impersonal?",
+     "opciones": [
+      "Diego Portales",
+      "Manuel Montt",
+      "José Miguel Carrera",
+      "Arturo Prat"
+     ],
+     "correcta": 0,
+     "explica": "Portales defendió un gobierno fuerte que impusiera el orden.",
+     "pag": 74
+    },
+    {
+     "id": "6-1-05",
+     "tipo": "opcion",
+     "pregunta": "¿Qué buscaban las reformas liberales de la segunda mitad del siglo XIX?",
+     "opciones": [
+      "Limitar el poder del presidente y ampliar las libertades",
+      "Volver a depender de España",
+      "Prohibir la prensa",
+      "Eliminar el Congreso"
+     ],
+     "correcta": 0,
+     "explica": "También impulsaron las leyes laicas, que separaron funciones del Estado y de la Iglesia.",
+     "pag": 78
+    },
+    {
+     "id": "6-1-06",
+     "tipo": "opcion",
+     "pregunta": "¿Qué hicieron las leyes laicas?",
+     "opciones": [
+      "Traspasaron al Estado funciones que tenía la Iglesia, como el registro civil y los cementerios",
+      "Prohibieron todas las religiones",
+      "Obligaron a todos a ser católicos",
+      "Eliminaron las escuelas"
+     ],
+     "correcta": 0,
+     "explica": "Desde entonces, nacimientos y matrimonios se inscriben en el Registro Civil.",
+     "pag": 78
+    },
+    {
+     "id": "6-1-07",
+     "tipo": "opcion",
+     "pregunta": "¿Qué guerra (1879-1884) permitió a Chile incorporar Tarapacá y Antofagasta?",
+     "opciones": [
+      "La Guerra del Pacífico",
+      "La Guerra de Arauco",
+      "La Guerra contra la Confederación",
+      "La Guerra civil de 1891"
+     ],
+     "correcta": 0,
+     "explica": "Chile se enfrentó a Perú y Bolivia y ganó territorios ricos en salitre.",
+     "pag": 84
+    },
+    {
+     "id": "6-1-08",
+     "tipo": "opcion",
+     "pregunta": "¿En qué año se incorporó Rapa Nui a Chile?",
+     "opciones": [
+      "1888",
+      "1810",
+      "1541",
+      "1925"
+     ],
+     "correcta": 0,
+     "explica": "Policarpo Toro firmó un acuerdo con jefes rapanui en 1888.",
+     "pag": 84
+    },
+    {
+     "id": "6-1-09",
+     "tipo": "opcion",
+     "pregunta": "¿Con qué fuerte comenzó la ocupación chilena del estrecho de Magallanes, en 1843?",
+     "opciones": [
+      "Fuerte Bulnes",
+      "Fuerte Niebla",
+      "Fuerte Tucapel",
+      "Fuerte Esmeralda"
+     ],
+     "correcta": 0,
+     "explica": "Luego se fundó Punta Arenas, puerto clave del estrecho.",
+     "pag": 84
+    },
+    {
+     "id": "6-1-10",
+     "tipo": "vf",
+     "pregunta": "El Estado chileno colonizó Valdivia y Llanquihue con inmigrantes, sobre todo alemanes.",
+     "correcta": true,
+     "explica": "A mediados del siglo XIX llegaron colonos y se fundaron ciudades como Puerto Montt.",
+     "pag": 84
+    },
+    {
+     "id": "6-1-11",
+     "tipo": "vf",
+     "pregunta": "La ocupación de la Araucanía fue pacífica y respetó todas las tierras mapuche.",
+     "correcta": false,
+     "explica": "Fue una ocupación militar (1861-1883) que redujo drásticamente las tierras mapuche.",
+     "pag": 84
+    },
+    {
+     "id": "6-1-12",
+     "tipo": "opcion",
+     "pregunta": "¿Qué conflicto de 1891 enfrentó al presidente Balmaceda con el Congreso?",
+     "opciones": [
+      "La Guerra civil de 1891",
+      "La Guerra del Pacífico",
+      "La Reconquista",
+      "La batalla de Lircay"
+     ],
+     "correcta": 0,
+     "explica": "Ganó el Congreso y comenzó el periodo parlamentario.",
+     "pag": 94
+    },
+    {
+     "id": "6-1-13",
+     "tipo": "opcion",
+     "pregunta": "¿Qué riqueza natural impulsó la economía chilena tras la Guerra del Pacífico?",
+     "opciones": [
+      "El salitre",
+      "El petróleo",
+      "El oro de Valdivia",
+      "El café"
+     ],
+     "correcta": 0,
+     "explica": "Los impuestos al salitre financiaron obras públicas, escuelas y ferrocarriles.",
+     "pag": 84
+    }
    ],
    "hitos": [
-    {"texto": "Constitución moralista", "anio": 1823},
-    {"texto": "Batalla de Lircay: triunfo conservador", "anio": 1830},
-    {"texto": "Se promulga la Constitución de 1833", "anio": 1833},
-    {"texto": "Fundación del Fuerte Bulnes", "anio": 1843},
-    {"texto": "Comienza la ocupación de la Araucanía", "anio": 1861},
-    {"texto": "Comienza la Guerra del Pacífico", "anio": 1879},
-    {"texto": "Tratado de límites con Argentina", "anio": 1881},
-    {"texto": "Incorporación de Rapa Nui", "anio": 1888},
-    {"texto": "Guerra civil de 1891", "anio": 1891}
+    {
+     "texto": "Constitución moralista",
+     "anio": 1823
+    },
+    {
+     "texto": "Batalla de Lircay: triunfo conservador",
+     "anio": 1830
+    },
+    {
+     "texto": "Se promulga la Constitución de 1833",
+     "anio": 1833
+    },
+    {
+     "texto": "Fundación del Fuerte Bulnes",
+     "anio": 1843
+    },
+    {
+     "texto": "Comienza la ocupación de la Araucanía",
+     "anio": 1861
+    },
+    {
+     "texto": "Comienza la Guerra del Pacífico",
+     "anio": 1879
+    },
+    {
+     "texto": "Tratado de límites con Argentina",
+     "anio": 1881
+    },
+    {
+     "texto": "Incorporación de Rapa Nui",
+     "anio": 1888
+    },
+    {
+     "texto": "Guerra civil de 1891",
+     "anio": 1891
+    }
    ],
    "secuencias": [
-    {"titulo": "Ordena los periodos de la República en el siglo XIX", "items": ["Organización de la República", "Periodo conservador", "Periodo liberal", "Periodo parlamentario"]}
+    {
+     "titulo": "Ordena los periodos de la República en el siglo XIX",
+     "items": [
+      "Organización de la República",
+      "Periodo conservador",
+      "Periodo liberal",
+      "Periodo parlamentario"
+     ]
+    }
    ],
    "conceptos": [
-    {"termino": "República", "definicion": "Gobierno con autoridades elegidas y poderes separados"},
-    {"termino": "Constitución", "definicion": "Ley fundamental que organiza el Estado"},
-    {"termino": "Conservador", "definicion": "Defendía el orden, un Ejecutivo fuerte y la Iglesia"},
-    {"termino": "Liberal", "definicion": "Defendía más libertades y limitar al presidente"},
-    {"termino": "Leyes laicas", "definicion": "Pasaron funciones de la Iglesia al Estado"},
-    {"termino": "Salitre", "definicion": "Mineral usado como fertilizante, gran riqueza del norte"}
+    {
+     "termino": "República",
+     "definicion": "Gobierno con autoridades elegidas y poderes separados"
+    },
+    {
+     "termino": "Constitución",
+     "definicion": "Ley fundamental que organiza el Estado"
+    },
+    {
+     "termino": "Conservador",
+     "definicion": "Defendía el orden, un Ejecutivo fuerte y la Iglesia"
+    },
+    {
+     "termino": "Liberal",
+     "definicion": "Defendía más libertades y limitar al presidente"
+    },
+    {
+     "termino": "Leyes laicas",
+     "definicion": "Pasaron funciones de la Iglesia al Estado"
+    },
+    {
+     "termino": "Salitre",
+     "definicion": "Mineral usado como fertilizante, gran riqueza del norte"
+    }
+   ],
+   "causas": [
+    {
+     "causa": "Triunfo conservador en Lircay (1830)",
+     "consecuencia": "Gobierno fuerte y Constitución de 1833",
+     "explica": "Se impuso un Ejecutivo con mucho poder."
+    },
+    {
+     "causa": "Guerra del Pacífico (1879-1884)",
+     "consecuencia": "Chile incorpora Tarapacá y Antofagasta",
+     "explica": "Ganó territorios ricos en salitre."
+    },
+    {
+     "causa": "Riqueza del salitre",
+     "consecuencia": "El Estado financia obras públicas y escuelas",
+     "explica": "Los impuestos al salitre aumentaron los ingresos del país."
+    },
+    {
+     "causa": "Leyes de colonización",
+     "consecuencia": "Inmigrantes alemanes en Valdivia y Llanquihue",
+     "explica": "El Estado buscó poblar el sur."
+    },
+    {
+     "causa": "Conflicto entre Balmaceda y el Congreso",
+     "consecuencia": "Guerra civil de 1891",
+     "explica": "Ganó el Congreso y comenzó el periodo parlamentario."
+    }
+   ],
+   "clasificar": [
+    {
+     "titulo": "¿Idea conservadora o liberal del siglo XIX?",
+     "grupos": [
+      {
+       "nombre": "Conservadora",
+       "items": [
+        "Presidente con mucho poder",
+        "Iglesia unida al Estado",
+        "Orden ante todo"
+       ]
+      },
+      {
+       "nombre": "Liberal",
+       "items": [
+        "Limitar el poder del presidente",
+        "Leyes laicas",
+        "Más libertades públicas"
+       ]
+      }
+     ]
+    }
    ]
   },
   {
@@ -90,41 +606,299 @@
    "nombre": "El siglo XX en Chile",
    "texto": "Unidad 3 del texto · páginas 98 a 145",
    "preguntas": [
-    {"id": "6-2-01", "tipo": "opcion", "pregunta": "¿Qué se llamó «cuestión social» a inicios del siglo XX?", "opciones": ["Los graves problemas de vivienda, salud y trabajo de los sectores populares", "Una fiesta del Centenario", "Un debate sobre el salitre en el Congreso", "Una ley que dio derechos a las mujeres"], "correcta": 0, "explica": "Conventillos, enfermedades y jornadas extenuantes motivaron el movimiento obrero.", "pag": 106},
-    {"id": "6-2-02", "tipo": "opcion", "pregunta": "¿Qué fue la matanza de la Escuela Santa María de Iquique (1907)?", "opciones": ["La represión de una huelga de trabajadores del salitre", "Una batalla de la Guerra del Pacífico", "Un terremoto en el norte", "La fundación de una universidad"], "correcta": 0, "explica": "Es uno de los hechos más trágicos del movimiento obrero chileno.", "pag": 106},
-    {"id": "6-2-03", "tipo": "opcion", "pregunta": "¿Qué estableció la Ley de Instrucción Primaria Obligatoria (1920)?", "opciones": ["Que niños y niñas debían asistir a la escuela primaria", "Que solo los hombres podían estudiar", "Que la universidad sería obligatoria", "Que se cerraban las escuelas públicas"], "correcta": 0, "explica": "Fue clave para la expansión de la educación pública.", "pag": 110},
-    {"id": "6-2-04", "tipo": "opcion", "pregunta": "¿Qué constitución reemplazó a la de 1833?", "opciones": ["La Constitución de 1925", "La Constitución de 1980", "La Constitución de 1828", "El Reglamento de 1812"], "correcta": 0, "explica": "Restableció un régimen presidencial y separó la Iglesia del Estado.", "pag": 118},
-    {"id": "6-2-05", "tipo": "opcion", "pregunta": "¿Desde qué año pudieron votar las mujeres en las elecciones presidenciales?", "opciones": ["1949", "1810", "1891", "1988"], "correcta": 0, "explica": "La ley de 1949 lo permitió; votaron por primera vez en una presidencial en 1952.", "pag": 118},
-    {"id": "6-2-06", "tipo": "vf", "pregunta": "Durante el siglo XX el derecho a voto se amplió a más grupos de la población.", "correcta": true, "explica": "Se sumaron las mujeres, se rebajó la edad a 18 años y votaron las personas analfabetas.", "pag": 118},
-    {"id": "6-2-07", "tipo": "opcion", "pregunta": "¿Qué presidente asumió en 1970 con el proyecto de una «vía chilena al socialismo»?", "opciones": ["Salvador Allende", "Eduardo Frei Montalva", "Jorge Alessandri", "Patricio Aylwin"], "correcta": 0, "explica": "Su gobierno nacionalizó el cobre en 1971 y enfrentó una fuerte polarización.", "pag": 124},
-    {"id": "6-2-08", "tipo": "opcion", "pregunta": "¿Qué ocurrió el 11 de septiembre de 1973?", "opciones": ["Un golpe de Estado que derrocó al gobierno de Allende", "El plebiscito que terminó la dictadura", "La promulgación de la Constitución de 1925", "La primera elección con voto femenino"], "correcta": 0, "explica": "Las Fuerzas Armadas tomaron el poder y se quebró la democracia.", "pag": 126},
-    {"id": "6-2-09", "tipo": "vf", "pregunta": "Durante la dictadura militar se violaron sistemáticamente los derechos humanos.", "correcta": true, "explica": "Los informes Rettig (1991) y Valech (2004) documentaron muertes, desapariciones y torturas.", "pag": 132},
-    {"id": "6-2-10", "tipo": "opcion", "pregunta": "¿Qué decidió el plebiscito de 1988?", "opciones": ["Que Pinochet no siguiera en el poder: ganó la opción «No»", "Que se aprobara la Constitución de 1925", "Que Chile entrara a la Guerra del Pacífico", "Que las mujeres pudieran votar"], "correcta": 0, "explica": "El triunfo del «No» llevó a elecciones libres en 1989.", "pag": 136},
-    {"id": "6-2-11", "tipo": "opcion", "pregunta": "¿Quién fue el primer presidente tras el retorno a la democracia, en 1990?", "opciones": ["Patricio Aylwin", "Salvador Allende", "Augusto Pinochet", "Eduardo Frei Montalva"], "correcta": 0, "explica": "Su gobierno inició la transición a la democracia.", "pag": 138},
-    {"id": "6-2-12", "tipo": "opcion", "pregunta": "¿Qué constitución se aprobó en 1980, durante la dictadura?", "opciones": ["La Constitución Política de 1980", "La Constitución de 1925", "La Constitución de 1833", "El Acta de Independencia"], "correcta": 0, "explica": "Se aprobó en un plebiscito sin registros electorales ni libertad de prensa; luego ha tenido muchas reformas.", "pag": 128},
-    {"id": "6-2-13", "tipo": "opcion", "pregunta": "¿Qué poeta chilena recibió el Premio Nobel de Literatura en 1945?", "opciones": ["Gabriela Mistral", "Violeta Parra", "Isabel Allende", "Marta Brunet"], "correcta": 0, "explica": "Fue además profesora rural y defensora de la educación. ¡Es la que da nombre a nuestra escuela!", "pag": 110}
+    {
+     "id": "6-2-01",
+     "tipo": "opcion",
+     "pregunta": "¿Qué se llamó «cuestión social» a inicios del siglo XX?",
+     "opciones": [
+      "Los graves problemas de vivienda, salud y trabajo de los sectores populares",
+      "Una fiesta del Centenario",
+      "Un debate sobre el salitre en el Congreso",
+      "Una ley que dio derechos a las mujeres"
+     ],
+     "correcta": 0,
+     "explica": "Conventillos, enfermedades y jornadas extenuantes motivaron el movimiento obrero.",
+     "pag": 106
+    },
+    {
+     "id": "6-2-02",
+     "tipo": "opcion",
+     "pregunta": "¿Qué fue la matanza de la Escuela Santa María de Iquique (1907)?",
+     "opciones": [
+      "La represión de una huelga de trabajadores del salitre",
+      "Una batalla de la Guerra del Pacífico",
+      "Un terremoto en el norte",
+      "La fundación de una universidad"
+     ],
+     "correcta": 0,
+     "explica": "Es uno de los hechos más trágicos del movimiento obrero chileno.",
+     "pag": 106
+    },
+    {
+     "id": "6-2-03",
+     "tipo": "opcion",
+     "pregunta": "¿Qué estableció la Ley de Instrucción Primaria Obligatoria (1920)?",
+     "opciones": [
+      "Que niños y niñas debían asistir a la escuela primaria",
+      "Que solo los hombres podían estudiar",
+      "Que la universidad sería obligatoria",
+      "Que se cerraban las escuelas públicas"
+     ],
+     "correcta": 0,
+     "explica": "Fue clave para la expansión de la educación pública.",
+     "pag": 110
+    },
+    {
+     "id": "6-2-04",
+     "tipo": "opcion",
+     "pregunta": "¿Qué constitución reemplazó a la de 1833?",
+     "opciones": [
+      "La Constitución de 1925",
+      "La Constitución de 1980",
+      "La Constitución de 1828",
+      "El Reglamento de 1812"
+     ],
+     "correcta": 0,
+     "explica": "Restableció un régimen presidencial y separó la Iglesia del Estado.",
+     "pag": 118
+    },
+    {
+     "id": "6-2-05",
+     "tipo": "opcion",
+     "pregunta": "¿Desde qué año pudieron votar las mujeres en las elecciones presidenciales?",
+     "opciones": [
+      "1949",
+      "1810",
+      "1891",
+      "1988"
+     ],
+     "correcta": 0,
+     "explica": "La ley de 1949 lo permitió; votaron por primera vez en una presidencial en 1952.",
+     "pag": 118
+    },
+    {
+     "id": "6-2-06",
+     "tipo": "vf",
+     "pregunta": "Durante el siglo XX el derecho a voto se amplió a más grupos de la población.",
+     "correcta": true,
+     "explica": "Se sumaron las mujeres, se rebajó la edad a 18 años y votaron las personas analfabetas.",
+     "pag": 118
+    },
+    {
+     "id": "6-2-07",
+     "tipo": "opcion",
+     "pregunta": "¿Qué presidente asumió en 1970 con el proyecto de una «vía chilena al socialismo»?",
+     "opciones": [
+      "Salvador Allende",
+      "Eduardo Frei Montalva",
+      "Jorge Alessandri",
+      "Patricio Aylwin"
+     ],
+     "correcta": 0,
+     "explica": "Su gobierno nacionalizó el cobre en 1971 y enfrentó una fuerte polarización.",
+     "pag": 124
+    },
+    {
+     "id": "6-2-08",
+     "tipo": "opcion",
+     "pregunta": "¿Qué ocurrió el 11 de septiembre de 1973?",
+     "opciones": [
+      "Un golpe de Estado que derrocó al gobierno de Allende",
+      "El plebiscito que terminó la dictadura",
+      "La promulgación de la Constitución de 1925",
+      "La primera elección con voto femenino"
+     ],
+     "correcta": 0,
+     "explica": "Las Fuerzas Armadas tomaron el poder y se quebró la democracia.",
+     "pag": 126
+    },
+    {
+     "id": "6-2-09",
+     "tipo": "vf",
+     "pregunta": "Durante la dictadura militar se violaron sistemáticamente los derechos humanos.",
+     "correcta": true,
+     "explica": "Los informes Rettig (1991) y Valech (2004) documentaron muertes, desapariciones y torturas.",
+     "pag": 132
+    },
+    {
+     "id": "6-2-10",
+     "tipo": "opcion",
+     "pregunta": "¿Qué decidió el plebiscito de 1988?",
+     "opciones": [
+      "Que Pinochet no siguiera en el poder: ganó la opción «No»",
+      "Que se aprobara la Constitución de 1925",
+      "Que Chile entrara a la Guerra del Pacífico",
+      "Que las mujeres pudieran votar"
+     ],
+     "correcta": 0,
+     "explica": "El triunfo del «No» llevó a elecciones libres en 1989.",
+     "pag": 136
+    },
+    {
+     "id": "6-2-11",
+     "tipo": "opcion",
+     "pregunta": "¿Quién fue el primer presidente tras el retorno a la democracia, en 1990?",
+     "opciones": [
+      "Patricio Aylwin",
+      "Salvador Allende",
+      "Augusto Pinochet",
+      "Eduardo Frei Montalva"
+     ],
+     "correcta": 0,
+     "explica": "Su gobierno inició la transición a la democracia.",
+     "pag": 138
+    },
+    {
+     "id": "6-2-12",
+     "tipo": "opcion",
+     "pregunta": "¿Qué constitución se aprobó en 1980, durante la dictadura?",
+     "opciones": [
+      "La Constitución Política de 1980",
+      "La Constitución de 1925",
+      "La Constitución de 1833",
+      "El Acta de Independencia"
+     ],
+     "correcta": 0,
+     "explica": "Se aprobó en un plebiscito sin registros electorales ni libertad de prensa; luego ha tenido muchas reformas.",
+     "pag": 128
+    },
+    {
+     "id": "6-2-13",
+     "tipo": "opcion",
+     "pregunta": "¿Qué poeta chilena recibió el Premio Nobel de Literatura en 1945?",
+     "opciones": [
+      "Gabriela Mistral",
+      "Violeta Parra",
+      "Isabel Allende",
+      "Marta Brunet"
+     ],
+     "correcta": 0,
+     "explica": "Fue además profesora rural y defensora de la educación. ¡Es la que da nombre a nuestra escuela!",
+     "pag": 110
+    }
    ],
    "hitos": [
-    {"texto": "Matanza de la Escuela Santa María de Iquique", "anio": 1907},
-    {"texto": "Ley de Instrucción Primaria Obligatoria", "anio": 1920},
-    {"texto": "Constitución de 1925", "anio": 1925},
-    {"texto": "Gabriela Mistral recibe el Nobel de Literatura", "anio": 1945},
-    {"texto": "Ley de voto femenino en elecciones presidenciales", "anio": 1949},
-    {"texto": "Salvador Allende asume la presidencia", "anio": 1970},
-    {"texto": "Golpe de Estado", "anio": 1973},
-    {"texto": "Constitución de 1980", "anio": 1980},
-    {"texto": "Plebiscito: triunfa el «No»", "anio": 1988},
-    {"texto": "Patricio Aylwin asume: retorno a la democracia", "anio": 1990}
+    {
+     "texto": "Matanza de la Escuela Santa María de Iquique",
+     "anio": 1907
+    },
+    {
+     "texto": "Ley de Instrucción Primaria Obligatoria",
+     "anio": 1920
+    },
+    {
+     "texto": "Constitución de 1925",
+     "anio": 1925
+    },
+    {
+     "texto": "Gabriela Mistral recibe el Nobel de Literatura",
+     "anio": 1945
+    },
+    {
+     "texto": "Ley de voto femenino en elecciones presidenciales",
+     "anio": 1949
+    },
+    {
+     "texto": "Salvador Allende asume la presidencia",
+     "anio": 1970
+    },
+    {
+     "texto": "Golpe de Estado",
+     "anio": 1973
+    },
+    {
+     "texto": "Constitución de 1980",
+     "anio": 1980
+    },
+    {
+     "texto": "Plebiscito: triunfa el «No»",
+     "anio": 1988
+    },
+    {
+     "texto": "Patricio Aylwin asume: retorno a la democracia",
+     "anio": 1990
+    }
    ],
    "secuencias": [],
    "conceptos": [
-    {"termino": "Cuestión social", "definicion": "Problemas de vida y trabajo de los sectores populares hacia 1900"},
-    {"termino": "Movimiento obrero", "definicion": "Organización de trabajadores para defender sus derechos"},
-    {"termino": "Sufragio", "definicion": "Derecho a votar en elecciones"},
-    {"termino": "Golpe de Estado", "definicion": "Toma del poder por la fuerza, fuera de la ley"},
-    {"termino": "Dictadura", "definicion": "Gobierno sin elecciones libres que concentra el poder"},
-    {"termino": "Plebiscito", "definicion": "Votación para que la ciudadanía decida una pregunta"},
-    {"termino": "Transición", "definicion": "Paso de la dictadura a la democracia"}
+    {
+     "termino": "Cuestión social",
+     "definicion": "Problemas de vida y trabajo de los sectores populares hacia 1900"
+    },
+    {
+     "termino": "Movimiento obrero",
+     "definicion": "Organización de trabajadores para defender sus derechos"
+    },
+    {
+     "termino": "Sufragio",
+     "definicion": "Derecho a votar en elecciones"
+    },
+    {
+     "termino": "Golpe de Estado",
+     "definicion": "Toma del poder por la fuerza, fuera de la ley"
+    },
+    {
+     "termino": "Dictadura",
+     "definicion": "Gobierno sin elecciones libres que concentra el poder"
+    },
+    {
+     "termino": "Plebiscito",
+     "definicion": "Votación para que la ciudadanía decida una pregunta"
+    },
+    {
+     "termino": "Transición",
+     "definicion": "Paso de la dictadura a la democracia"
+    }
+   ],
+   "causas": [
+    {
+     "causa": "Malas condiciones de vida y trabajo hacia 1900",
+     "consecuencia": "Cuestión social y movimiento obrero",
+     "explica": "Los trabajadores se organizaron para exigir derechos."
+    },
+    {
+     "causa": "Ley de Instrucción Primaria Obligatoria (1920)",
+     "consecuencia": "Más niños y niñas en la escuela",
+     "explica": "Expandió la educación pública."
+    },
+    {
+     "causa": "Lucha de las organizaciones de mujeres",
+     "consecuencia": "Voto femenino en presidenciales (1949)",
+     "explica": "La participación de las mujeres se amplió."
+    },
+    {
+     "causa": "Fuerte polarización política",
+     "consecuencia": "Golpe de Estado de 1973",
+     "explica": "La crisis terminó con el quiebre de la democracia."
+    },
+    {
+     "causa": "Triunfo del «No» en el plebiscito (1988)",
+     "consecuencia": "Retorno a la democracia (1990)",
+     "explica": "Hubo elecciones libres y asumió Patricio Aylwin."
+    }
+   ],
+   "clasificar": [
+    {
+     "titulo": "¿Ocurrió en democracia o durante la dictadura?",
+     "grupos": [
+      {
+       "nombre": "Democracia",
+       "items": [
+        "Voto femenino en presidenciales",
+        "Elección de Allende (1970)",
+        "Gobierno de Aylwin (1990)"
+       ]
+      },
+      {
+       "nombre": "Dictadura",
+       "items": [
+        "Constitución de 1980",
+        "Restricciones a la prensa y a los partidos",
+        "Plebiscito de 1988"
+       ]
+      }
+     ]
+    }
    ]
   },
   {
@@ -132,33 +906,282 @@
    "nombre": "Chile: regiones y democracia",
    "texto": "Unidades 1 y 4 del texto · páginas 6 a 45 y 146 a 189",
    "preguntas": [
-    {"id": "6-3-01", "tipo": "opcion", "pregunta": "¿Cuál es la ley más importante de Chile, que organiza el Estado y protege los derechos?", "opciones": ["La Constitución Política de la República", "El Código del Trabajo", "El reglamento del colegio", "La ordenanza municipal"], "correcta": 0, "explica": "Todas las demás leyes deben respetar la Constitución.", "pag": 14},
-    {"id": "6-3-02", "tipo": "opcion", "pregunta": "¿Qué poder del Estado se encarga de hacer las leyes?", "opciones": ["El Poder Legislativo (el Congreso Nacional)", "El Poder Ejecutivo", "El Poder Judicial", "La municipalidad"], "correcta": 0, "explica": "El Congreso está formado por el Senado y la Cámara de Diputadas y Diputados.", "pag": 16},
-    {"id": "6-3-03", "tipo": "opcion", "pregunta": "¿Quién encabeza el Poder Ejecutivo en Chile?", "opciones": ["El presidente o la presidenta de la República", "El presidente del Senado", "La Corte Suprema", "El alcalde de Santiago"], "correcta": 0, "explica": "Gobierna y administra el Estado durante cuatro años.", "pag": 16},
-    {"id": "6-3-04", "tipo": "opcion", "pregunta": "¿Qué poder del Estado resuelve los conflictos aplicando las leyes?", "opciones": ["El Poder Judicial", "El Poder Legislativo", "El Poder Ejecutivo", "El Servicio Electoral"], "correcta": 0, "explica": "Lo forman los tribunales de justicia, con la Corte Suprema a la cabeza.", "pag": 16},
-    {"id": "6-3-05", "tipo": "vf", "pregunta": "Separar los poderes del Estado sirve para que nadie concentre todo el poder.", "correcta": true, "explica": "Cada poder controla a los otros: eso protege la democracia y los derechos.", "pag": 16},
-    {"id": "6-3-06", "tipo": "opcion", "pregunta": "¿Cuál de estos cargos se elige por votación popular?", "opciones": ["Alcalde o alcaldesa", "Ministro de Educación", "Juez de la Corte Suprema", "Director de un hospital"], "correcta": 0, "explica": "También se eligen presidente, senadores, diputados, concejales y gobernadores regionales.", "pag": 18},
-    {"id": "6-3-07", "tipo": "opcion", "pregunta": "¿Desde qué edad se puede votar en Chile?", "opciones": ["Desde los 18 años", "Desde los 14 años", "Desde los 21 años", "Desde los 25 años"], "correcta": 0, "explica": "Desde los 18 años se es ciudadano o ciudadana con derecho a sufragio.", "pag": 18},
-    {"id": "6-3-08", "tipo": "vf", "pregunta": "Los derechos fundamentales son universales: pertenecen a todas las personas.", "correcta": true, "explica": "Se basan en la dignidad humana y el Estado debe protegerlos.", "pag": 28},
-    {"id": "6-3-09", "tipo": "opcion", "pregunta": "¿En cuántas regiones se divide administrativamente Chile?", "opciones": ["16", "12", "10", "20"], "correcta": 0, "explica": "La más nueva es la Región de Ñuble, creada en 2018.", "pag": 172},
-    {"id": "6-3-10", "tipo": "opcion", "pregunta": "¿Qué ambiente natural tiene escasas lluvias y grandes diferencias de temperatura entre el día y la noche?", "opciones": ["El desértico", "El lluvioso", "El mediterráneo", "El polar"], "correcta": 0, "explica": "Es propio del norte de Chile, donde está el desierto de Atacama.", "pag": 158},
-    {"id": "6-3-11", "tipo": "opcion", "pregunta": "¿Qué ambiente natural, propio de la zona central, tiene veranos secos e inviernos lluviosos?", "opciones": ["El mediterráneo", "El altiplánico", "El patagónico", "El polar"], "correcta": 0, "explica": "Su clima favorece la agricultura, como frutales y viñas.", "pag": 158},
-    {"id": "6-3-12", "tipo": "opcion", "pregunta": "¿Qué ambiente natural se encuentra en las alturas del norte, sobre los 3.500 metros?", "opciones": ["El altiplánico", "El costero", "El lluvioso", "El mediterráneo"], "correcta": 0, "explica": "Allí viven pueblos como aymara y quechua, que crían llamas y alpacas.", "pag": 158},
-    {"id": "6-3-13", "tipo": "vf", "pregunta": "Las regiones de Chile tienen distintas actividades económicas según sus recursos.", "correcta": true, "explica": "Por ejemplo: minería en el norte, agricultura en el centro, forestal y salmonicultura en el sur.", "pag": 180},
-    {"id": "6-3-14", "tipo": "opcion", "pregunta": "¿Cuál es una forma de participación ciudadana?", "opciones": ["Votar, integrar una junta de vecinos o participar en un centro de estudiantes", "No informarse de lo que ocurre", "Dejar que otros decidan siempre", "Evitar opinar en el curso"], "correcta": 0, "explica": "La democracia necesita que las personas participen.", "pag": 20}
+    {
+     "id": "6-3-01",
+     "tipo": "opcion",
+     "pregunta": "¿Cuál es la ley más importante de Chile, que organiza el Estado y protege los derechos?",
+     "opciones": [
+      "La Constitución Política de la República",
+      "El Código del Trabajo",
+      "El reglamento del colegio",
+      "La ordenanza municipal"
+     ],
+     "correcta": 0,
+     "explica": "Todas las demás leyes deben respetar la Constitución.",
+     "pag": 14
+    },
+    {
+     "id": "6-3-02",
+     "tipo": "opcion",
+     "pregunta": "¿Qué poder del Estado se encarga de hacer las leyes?",
+     "opciones": [
+      "El Poder Legislativo (el Congreso Nacional)",
+      "El Poder Ejecutivo",
+      "El Poder Judicial",
+      "La municipalidad"
+     ],
+     "correcta": 0,
+     "explica": "El Congreso está formado por el Senado y la Cámara de Diputadas y Diputados.",
+     "pag": 16
+    },
+    {
+     "id": "6-3-03",
+     "tipo": "opcion",
+     "pregunta": "¿Quién encabeza el Poder Ejecutivo en Chile?",
+     "opciones": [
+      "El presidente o la presidenta de la República",
+      "El presidente del Senado",
+      "La Corte Suprema",
+      "El alcalde de Santiago"
+     ],
+     "correcta": 0,
+     "explica": "Gobierna y administra el Estado durante cuatro años.",
+     "pag": 16
+    },
+    {
+     "id": "6-3-04",
+     "tipo": "opcion",
+     "pregunta": "¿Qué poder del Estado resuelve los conflictos aplicando las leyes?",
+     "opciones": [
+      "El Poder Judicial",
+      "El Poder Legislativo",
+      "El Poder Ejecutivo",
+      "El Servicio Electoral"
+     ],
+     "correcta": 0,
+     "explica": "Lo forman los tribunales de justicia, con la Corte Suprema a la cabeza.",
+     "pag": 16
+    },
+    {
+     "id": "6-3-05",
+     "tipo": "vf",
+     "pregunta": "Separar los poderes del Estado sirve para que nadie concentre todo el poder.",
+     "correcta": true,
+     "explica": "Cada poder controla a los otros: eso protege la democracia y los derechos.",
+     "pag": 16
+    },
+    {
+     "id": "6-3-06",
+     "tipo": "opcion",
+     "pregunta": "¿Cuál de estos cargos se elige por votación popular?",
+     "opciones": [
+      "Alcalde o alcaldesa",
+      "Ministro de Educación",
+      "Juez de la Corte Suprema",
+      "Director de un hospital"
+     ],
+     "correcta": 0,
+     "explica": "También se eligen presidente, senadores, diputados, concejales y gobernadores regionales.",
+     "pag": 18
+    },
+    {
+     "id": "6-3-07",
+     "tipo": "opcion",
+     "pregunta": "¿Desde qué edad se puede votar en Chile?",
+     "opciones": [
+      "Desde los 18 años",
+      "Desde los 14 años",
+      "Desde los 21 años",
+      "Desde los 25 años"
+     ],
+     "correcta": 0,
+     "explica": "Desde los 18 años se es ciudadano o ciudadana con derecho a sufragio.",
+     "pag": 18
+    },
+    {
+     "id": "6-3-08",
+     "tipo": "vf",
+     "pregunta": "Los derechos fundamentales son universales: pertenecen a todas las personas.",
+     "correcta": true,
+     "explica": "Se basan en la dignidad humana y el Estado debe protegerlos.",
+     "pag": 28
+    },
+    {
+     "id": "6-3-09",
+     "tipo": "opcion",
+     "pregunta": "¿En cuántas regiones se divide administrativamente Chile?",
+     "opciones": [
+      "16",
+      "12",
+      "10",
+      "20"
+     ],
+     "correcta": 0,
+     "explica": "La más nueva es la Región de Ñuble, creada en 2018.",
+     "pag": 172
+    },
+    {
+     "id": "6-3-10",
+     "tipo": "opcion",
+     "pregunta": "¿Qué ambiente natural tiene escasas lluvias y grandes diferencias de temperatura entre el día y la noche?",
+     "opciones": [
+      "El desértico",
+      "El lluvioso",
+      "El mediterráneo",
+      "El polar"
+     ],
+     "correcta": 0,
+     "explica": "Es propio del norte de Chile, donde está el desierto de Atacama.",
+     "pag": 158
+    },
+    {
+     "id": "6-3-11",
+     "tipo": "opcion",
+     "pregunta": "¿Qué ambiente natural, propio de la zona central, tiene veranos secos e inviernos lluviosos?",
+     "opciones": [
+      "El mediterráneo",
+      "El altiplánico",
+      "El patagónico",
+      "El polar"
+     ],
+     "correcta": 0,
+     "explica": "Su clima favorece la agricultura, como frutales y viñas.",
+     "pag": 158
+    },
+    {
+     "id": "6-3-12",
+     "tipo": "opcion",
+     "pregunta": "¿Qué ambiente natural se encuentra en las alturas del norte, sobre los 3.500 metros?",
+     "opciones": [
+      "El altiplánico",
+      "El costero",
+      "El lluvioso",
+      "El mediterráneo"
+     ],
+     "correcta": 0,
+     "explica": "Allí viven pueblos como aymara y quechua, que crían llamas y alpacas.",
+     "pag": 158
+    },
+    {
+     "id": "6-3-13",
+     "tipo": "vf",
+     "pregunta": "Las regiones de Chile tienen distintas actividades económicas según sus recursos.",
+     "correcta": true,
+     "explica": "Por ejemplo: minería en el norte, agricultura en el centro, forestal y salmonicultura en el sur.",
+     "pag": 180
+    },
+    {
+     "id": "6-3-14",
+     "tipo": "opcion",
+     "pregunta": "¿Cuál es una forma de participación ciudadana?",
+     "opciones": [
+      "Votar, integrar una junta de vecinos o participar en un centro de estudiantes",
+      "No informarse de lo que ocurre",
+      "Dejar que otros decidan siempre",
+      "Evitar opinar en el curso"
+     ],
+     "correcta": 0,
+     "explica": "La democracia necesita que las personas participen.",
+     "pag": 20
+    }
    ],
    "hitos": [],
    "secuencias": [
-    {"titulo": "Ordena estos ambientes naturales de norte a sur", "items": ["Desértico", "Mediterráneo", "Lluvioso", "Patagónico", "Polar"]}
+    {
+     "titulo": "Ordena estos ambientes naturales de norte a sur",
+     "items": [
+      "Desértico",
+      "Mediterráneo",
+      "Lluvioso",
+      "Patagónico",
+      "Polar"
+     ]
+    }
    ],
    "conceptos": [
-    {"termino": "Democracia", "definicion": "Gobierno en que la ciudadanía elige a sus autoridades"},
-    {"termino": "Poder Legislativo", "definicion": "Hace las leyes: el Congreso Nacional"},
-    {"termino": "Poder Ejecutivo", "definicion": "Gobierna y administra: la Presidencia"},
-    {"termino": "Poder Judicial", "definicion": "Aplica las leyes y resuelve conflictos: los tribunales"},
-    {"termino": "Región", "definicion": "División del territorio con su propio gobierno regional"},
-    {"termino": "Ambiente natural", "definicion": "Área con clima, relieve y vegetación que le dan unidad"},
-    {"termino": "Ciudadanía", "definicion": "Personas con derechos políticos, como votar"}
+    {
+     "termino": "Democracia",
+     "definicion": "Gobierno en que la ciudadanía elige a sus autoridades"
+    },
+    {
+     "termino": "Poder Legislativo",
+     "definicion": "Hace las leyes: el Congreso Nacional"
+    },
+    {
+     "termino": "Poder Ejecutivo",
+     "definicion": "Gobierna y administra: la Presidencia"
+    },
+    {
+     "termino": "Poder Judicial",
+     "definicion": "Aplica las leyes y resuelve conflictos: los tribunales"
+    },
+    {
+     "termino": "Región",
+     "definicion": "División del territorio con su propio gobierno regional"
+    },
+    {
+     "termino": "Ambiente natural",
+     "definicion": "Área con clima, relieve y vegetación que le dan unidad"
+    },
+    {
+     "termino": "Ciudadanía",
+     "definicion": "Personas con derechos políticos, como votar"
+    }
+   ],
+   "causas": [
+    {
+     "causa": "Separar los poderes del Estado",
+     "consecuencia": "Nadie concentra todo el poder",
+     "explica": "Cada poder controla a los otros."
+    },
+    {
+     "causa": "Cumplir 18 años",
+     "consecuencia": "Derecho a votar",
+     "explica": "Se adquiere la ciudadanía con derechos políticos."
+    },
+    {
+     "causa": "Clima desértico del norte",
+     "consecuencia": "Minería como actividad principal",
+     "explica": "Hay grandes yacimientos y poca agricultura."
+    },
+    {
+     "causa": "Clima mediterráneo de la zona central",
+     "consecuencia": "Agricultura de frutales y viñas",
+     "explica": "Veranos secos e inviernos lluviosos favorecen cultivos."
+    },
+    {
+     "causa": "Gran altura del altiplano",
+     "consecuencia": "Crianza de llamas y alpacas",
+     "explica": "Los pueblos andinos se adaptaron a ese ambiente."
+    }
+   ],
+   "clasificar": [
+    {
+     "titulo": "¿A qué poder del Estado corresponde?",
+     "grupos": [
+      {
+       "nombre": "Ejecutivo",
+       "items": [
+        "Presidenta o presidente",
+        "Ministros"
+       ]
+      },
+      {
+       "nombre": "Legislativo",
+       "items": [
+        "Senado",
+        "Cámara de Diputadas y Diputados"
+       ]
+      },
+      {
+       "nombre": "Judicial",
+       "items": [
+        "Corte Suprema",
+        "Tribunales de justicia"
+       ]
+      }
+     ]
+    }
    ]
   }
  ]

@@ -58,7 +58,7 @@ export async function bitacoraEstudio(zona) {
   // Resumen del curso
   const r = resumenCurso(est.sesiones, cursoSel, u.unidad, u);
   const cuenta = { logrado: 0, medio: 0, porLograr: 0 };
-  r.estudiantes.forEach(e => { cuenta[e.nivel.id]++; });
+  r.estudiantes.forEach(e => { if (e.nivel) cuenta[e.nivel.id]++; });
   const sec = h('section', 'bitacora');
   sec.appendChild(h('h2', '', `${esc(cursoSel)} · ${esc(u.nombre)}`));
   if (r.estudiantes.length) {
@@ -66,6 +66,13 @@ export async function bitacoraEstudio(zona) {
       `<b>${r.estudiantes.length}</b> estudiantes con sesiones · <span class="logrado">Logrado ${cuenta.logrado}</span> · <span class="medio">Medianamente logrado ${cuenta.medio}</span> · <span class="porLograr">Por lograr ${cuenta.porLograr}</span>`));
   }
   sec.appendChild(h('p', 'consejo-docente', esc(r.consejo)));
+
+  if (r.minijuegos.length) {
+    sec.appendChild(h('h2', '', 'Minijuegos para reforzar'));
+    const ul = h('ul', 'preguntas-dificiles');
+    for (const m of r.minijuegos) ul.appendChild(h('li', '', `<b>${m.logro}%</b> ${esc(m.nombre)} <small>(${m.veces} ${m.veces === 1 ? 'vez' : 'veces'})</small>`));
+    sec.appendChild(ul);
+  }
 
   if (r.preguntasDificiles.length) {
     sec.appendChild(h('h2', '', 'Preguntas con menor logro'));
@@ -77,11 +84,12 @@ export async function bitacoraEstudio(zona) {
   if (r.estudiantes.length) {
     sec.appendChild(h('h2', '', 'Por número de lista'));
     const t = h('table', 'tabla tabla-bitacora');
-    t.innerHTML = '<thead><tr><th>N.º</th><th>Intentos</th><th>Último</th><th>Mejor</th><th>Nivel</th><th>Última vez</th><th></th></tr></thead>';
+    t.innerHTML = '<thead><tr><th>N.º</th><th>Evaluaciones</th><th>Último</th><th>Mejor</th><th>Nivel</th><th>Minijuegos</th><th>Última vez</th><th></th></tr></thead>';
     const tb = h('tbody');
     for (const e of r.estudiantes) {
-      const tr = h('tr', `nivel-${e.nivel.id}`, `<td><b>${e.n}</b></td><td>${e.intentos}</td><td>${e.ultimo}%</td><td>${e.mejor}%</td><td class="nivel">${esc(e.nivel.nombre)}</td><td>${fechaCorta(e.fecha)}</td>`);
+      const tr = h('tr', e.nivel ? `nivel-${e.nivel.id}` : 'sin-evaluacion', `<td><b>${e.n}</b></td><td>${e.intentos}</td><td>${e.ultimo === null ? '—' : `${e.ultimo}%`}</td><td>${e.mejor === null ? '—' : `${e.mejor}%`}</td><td class="nivel">${e.nivel ? esc(e.nivel.nombre) : 'Sin evaluación'}</td><td>${e.minijuegos}</td><td>${fechaCorta(e.fecha)}</td>`);
       const td = h('td');
+      if (!e.sesion) { tr.appendChild(td); tb.appendChild(tr); continue; }
       const ver = boton('Detalle', 'enlace-chico', () => {
         const abierta = tr.nextSibling && tr.nextSibling.classList && tr.nextSibling.classList.contains('detalle-estudiante');
         if (abierta) { tr.parentNode.removeChild(tr.nextSibling); return; }
@@ -94,7 +102,8 @@ export async function bitacoraEstudio(zona) {
         const c = h('td', '', `<p>${esc(desafios.join(' · '))}</p>` +
           (f.repasar.length ? `<p>Falló: ${f.repasar.map(x => `<span class="pag">p. ${x.pag}</span> ${esc(x.tema)}`).join('<br>')}</p>` : '') +
           `<p class="consejo-docente">${esc(f.consejo)}</p>`);
-        c.colSpan = 6;
+        if (e.practicas.length) c.insertAdjacentHTML('beforeend', `<p>Minijuegos: ${e.practicas.map(p => `${esc({ causas: 'Causa y consecuencia', antesDespues: '¿Antes o después?', clasificar: 'Clasificar', linea: 'Línea de tiempo', conceptos: 'Conceptos', orden: 'Ordenar' }[p.juego] || p.juego)} ${p.ok}/${p.total}`).join(' · ')}</p>`);
+        c.colSpan = 7;
         fila.appendChild(c);
         tr.parentNode.insertBefore(fila, tr.nextSibling);
       });
