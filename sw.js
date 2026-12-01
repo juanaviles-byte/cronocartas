@@ -1,7 +1,7 @@
 // Service worker de Cronocartas: guarda la app en la tablet para jugar sin internet.
 // Al publicar una mejora, sube VERSION y agrega aquí los archivos nuevos
 // (la prueba tests/sw.test.js avisa si falta alguno).
-const VERSION = 'cc-v113';
+const VERSION = 'cc-v114';
 const ARCHIVOS = [
   "./",
   "audio/ambientes/CC-5-U1-007.ogg",
@@ -597,7 +597,7 @@ const HUELLAS = {
   "audio/sfx/efectos.ogg": "ee25ceb61328",
   "audio/sfx/motivos.ogg": "e3acbd654157",
   "audio/tema/inicio.ogg": "d2c8c512d3d7",
-  "css/estilos.css": "d0b538dc5695",
+  "css/estilos.css": "7cd28ea29fac",
   "css/fuentes/oc-asgard.woff": "dabaf160b192",
   "css/fuentes/oc-cristiana.woff": "9c753a35a7e0",
   "css/fuentes/oc-india.woff": "ec2fb3d54329",
@@ -623,7 +623,7 @@ const HUELLAS = {
   "data/mazo-6.json": "791854f78e79",
   "data/mazo-7.json": "bf5872ae13b6",
   "data/mazo-8.json": "ce90cec3a5ed",
-  "data/novedades.json": "6ffbed91c3db",
+  "data/novedades.json": "ac7b71bd6279",
   "data/sfx.json": "56b7daa3e26b",
   "data/tableros.json": "d182f09106b7",
   "data/voces.json": "65d8f313a1b8",
@@ -1029,7 +1029,7 @@ const HUELLAS = {
   "js/ui/dorsos.js": "32363c3d09f8",
   "js/ui/editor.js": "efdd01cbbe7b",
   "js/ui/efectos.js": "7b9323a4375a",
-  "js/ui/estudio.js": "542ba5fbcfe2",
+  "js/ui/estudio.js": "5b49ff1e68f5",
   "js/ui/guia.js": "eb8c203818aa",
   "js/ui/invocacion-dimension.js": "7bf26afa3a57",
   "js/ui/invocacion-motivo.js": "208441c6bbab",

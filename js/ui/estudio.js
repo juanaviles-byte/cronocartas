@@ -32,12 +32,25 @@ export function cargarBanco(nivel) {
 const NOMBRE_DESAFIO = { preguntas: 'Preguntas', linea: 'Línea de tiempo', conceptos: 'Conceptos', orden: 'Ordenar', segunda: 'Segunda oportunidad' };
 
 export async function vistaEstudio({ volver }) {
-  const v = h('div', 'pantalla estudio');
-  const cab = h('header', 'estudio-cab');
+  const v = h('div', 'pantalla estudio forjada');
+  const cab = h('header', 'forjada-cabecera');
+  const titulos = h('div', 'forjada-titulos');
   const titulo = h('h1', '', 'Modo estudio');
-  cab.append(volver, titulo);
+  const quienCab = h('p', 'quien-cab', '');
+  titulos.append(volver, titulo, quienCab);
+  const logo = h('img', 'forjada-logo');
+  logo.src = 'img/logo.webp'; logo.alt = ''; logo.width = 1400; logo.height = 973;
+  cab.append(titulos, logo);
   const cuerpo = h('main', 'estudio-cuerpo');
   v.append(cab, cuerpo);
+  const quien = texto => { quienCab.textContent = texto || ''; };
+  // Cada pantalla va en un panel con el marco del tema, como en Nueva partida.
+  const panel = (cls, titulo2, ...nodos) => {
+    const g = h('section', `grupo ${cls || ''}`);
+    if (titulo2) g.appendChild(h('h2', '', titulo2));
+    nodos.forEach(n => g.appendChild(n));
+    return g;
+  };
 
   const poner = (...nodos) => {
     vaciar(cuerpo);
@@ -49,29 +62,32 @@ export async function vistaEstudio({ volver }) {
   // ---- 1. Curso ----
   function pasoCurso() {
     const est = leerEstudio();
-    titulo.textContent = 'Modo estudio';
-    const grilla = h('div', 'estudio-cursos');
-    for (const c of cursosDe(est)) grilla.appendChild(boton(esc(c.id), 'boton-secundario grande', () => { sonidos.toque(); pasoNumero(c); }));
-    poner(h('p', 'estudio-intro', 'Repasa una unidad con preguntas y desafíos cortos. Tus resultados le llegan a tu profesor o profesora.'),
-      h('h2', '', '¿En qué curso estás?'), grilla);
+    quien('');
+    const grilla = h('div', 'opciones cursos estudio-cursos');
+    for (const c of cursosDe(est)) {
+      const nivel = nivelDeCurso(c.id);
+      grilla.appendChild(boton(`<b>${esc(c.id)}</b><span>${nivel}° básico</span>`, `opcion curso-${nivel}`, () => { sonidos.toque(); pasoNumero(c); }));
+    }
+    poner(panel('', '¿En qué curso estás?',
+      h('p', 'estudio-intro', 'Repasa una unidad con preguntas y desafíos cortos. Tus resultados le llegan a tu profesor o profesora.'), grilla));
   }
 
   // ---- 2. Número de lista ----
   function pasoNumero(curso) {
-    titulo.textContent = curso.id;
+    quien(curso.id);
     const grilla = h('div', 'estudio-numeros');
     for (let n = 1; n <= (curso.estudiantes || 40); n++) {
-      grilla.appendChild(boton(String(n), 'numero-lista', () => { sonidos.toque(); pasoConfirmar(curso, n); }));
+      grilla.appendChild(boton(`<b>${n}</b>`, 'opcion numero-lista', () => { sonidos.toque(); pasoConfirmar(curso, n); }));
     }
-    poner(h('h2', '', 'Toca tu número de lista'), grilla, boton('Cambiar de curso', 'enlace', pasoCurso));
+    poner(panel('', `${esc(curso.id)} · Toca tu número de lista`, grilla, boton('Cambiar de curso', 'enlace', pasoCurso)));
   }
 
   // ---- 3. ¿Eres tú? ----
   function pasoConfirmar(curso, n) {
-    const caja = h('div', 'estudio-confirmar');
-    caja.innerHTML = `<p class="quien"><span>N.º</span> ${n} <small>${esc(curso.id)}</small></p><p>¿Eres tú?</p>`;
-    const si = boton('Sí, soy yo', 'boton-principal grande', () => { sonidos.confirmar(); pasoUnidad({ curso: curso.id, n }); });
-    const no = boton('No, cambiar número', 'boton-secundario grande', () => pasoNumero(curso));
+    const caja = panel('estudio-confirmar', '');
+    caja.insertAdjacentHTML('beforeend', `<p class="quien"><span>N.º</span>${n}<small>${esc(curso.id)}</small></p><p class="pregunta-quien">¿Eres tú?</p>`);
+    const si = boton('Sí, soy yo', 'boton-forjado', () => { sonidos.confirmar(); pasoUnidad({ curso: curso.id, n }); });
+    const no = boton('<b>No, cambiar número</b>', 'opcion', () => pasoNumero(curso));
     const fila = h('div', 'fila-botones');
     fila.append(no, si);
     caja.appendChild(fila);
@@ -79,20 +95,23 @@ export async function vistaEstudio({ volver }) {
     si.focus();
   }
 
+  const ponerQuien = q => quien(`N.º ${q.n} · ${q.curso}`);
+
   // ---- 4. Unidad ----
   async function pasoUnidad(quien) {
     const nivel = nivelDeCurso(quien.curso);
     const banco = await cargarBanco(nivel);
     const est = leerEstudio();
     const fija = est.ajustes.unidadFija && est.ajustes.unidadFija[quien.curso];
-    titulo.textContent = `N.º ${quien.n} · ${quien.curso}`;
+    ponerQuien(quien);
     if (Number.isInteger(fija) && banco.unidades[fija]) { sesion(quien, banco.unidades[fija]); return; }
     const lista = h('div', 'estudio-unidades');
     for (const u of banco.unidades) {
-      const b = boton(`<b>${esc(u.nombre)}</b><span>${esc(u.texto)}</span>`, 'ficha-unidad', () => { sonidos.toque(); sesion(quien, u); });
+      const b = boton(`<b>U${u.unidad + 1} · ${esc(u.nombre)}</b><small>${esc(u.texto)}</small>`, 'opcion-tablero', () => { sonidos.toque(); sesion(quien, u); });
+      b.style.backgroundImage = `url("img/tableros/T-${nivel}-${u.unidad + 1}.jpg")`;
       lista.appendChild(b);
     }
-    poner(h('h2', '', '¿Qué unidad vas a estudiar?'), lista, boton('No soy yo: volver', 'enlace', pasoCurso));
+    poner(panel('', '¿Qué unidad vas a estudiar?', lista, boton('No soy yo: volver', 'enlace', pasoCurso)));
   }
 
   // ---- 5. La sesión ----
@@ -131,11 +150,13 @@ export async function vistaEstudio({ volver }) {
 
   // Barra de pasos arriba de cada desafío.
   function encabezado(pasos, actual, unidad) {
-    const marco = h('section', 'desafio');
+    const marco = h('section', 'grupo desafio');
     const barra = h('ol', 'pasos-estudio');
     barra.setAttribute('aria-label', `Paso ${actual + 1} de ${pasos.length}`);
     pasos.forEach((p, i) => barra.appendChild(h('li', i < actual ? 'hecho' : i === actual ? 'actual' : '', esc(NOMBRE_DESAFIO[p]))));
-    marco.append(h('p', 'unidad-estudio', esc(unidad)), barra);
+    const arriba = h('div', 'desafio-arriba');
+    arriba.append(barra, h('p', 'unidad-estudio', esc(unidad)));
+    marco.appendChild(arriba);
     poner(marco);
     return marco;
   }
@@ -157,7 +178,7 @@ export async function vistaEstudio({ volver }) {
         const valores = q.tipo === 'vf' ? [true, false] : q.orden;
         const botones = valores.map(val => {
           const texto = q.tipo === 'vf' ? (val ? 'Verdadero' : 'Falso') : q.opciones[val];
-          const b = boton(esc(texto), 'opcion-estudio', () => responder(val, b));
+          const b = boton(`<b>${esc(texto)}</b>`, 'opcion opcion-estudio', () => responder(val, b));
           b.dataset.valor = String(val);
           return b;
         });
@@ -176,7 +197,7 @@ export async function vistaEstudio({ volver }) {
           retro.className = `retro-estudio ${bien ? 'bien' : 'mal'}`;
           retro.innerHTML = `<b>${bien ? '¡Correcto!' : 'No es correcto.'}</b> ${esc(q.explica)} <span class="pag">Texto, p. ${q.pag}</span>`;
           const ultima = i === lista.length - 1;
-          const sig = boton(ultima ? 'Continuar' : 'Siguiente', 'boton-principal', () => {
+          const sig = boton(ultima ? 'Continuar' : 'Siguiente', 'boton-forjado', () => {
             if (ultima) listo({ ok, total: lista.length, detalle });
             else { i++; mostrar(); }
           });
@@ -197,7 +218,7 @@ export async function vistaEstudio({ volver }) {
       const ranuras = h('ol', 'ranuras');
       const puestos = correcto.map(() => null);
       const fichas = h('div', 'fichas-orden');
-      const revisar = boton('Revisar', 'boton-principal', null);
+      const revisar = boton('Revisar', 'boton-forjado', null);
       revisar.disabled = true;
       const lis = correcto.map((_, k) => {
         const li = h('li', 'ranura vacia');
@@ -215,7 +236,7 @@ export async function vistaEstudio({ volver }) {
       });
       const fichasPorTexto = new Map();
       for (const it of items) {
-        const f = boton(esc(it), 'ficha-orden', () => {
+        const f = boton(`<b>${esc(it)}</b>`, 'opcion ficha-orden', () => {
           const k = puestos.indexOf(null);
           if (k < 0) return;
           sonidos.toque();
@@ -229,7 +250,7 @@ export async function vistaEstudio({ volver }) {
       function pintar() {
         lis.forEach((li, k) => {
           const lleno = puestos[k] !== null;
-          li.className = `ranura${lleno ? '' : ' vacia'}`;
+          li.className = `ranura${lleno ? ' llena' : ' vacia'}`;
           li.querySelector('.txt').textContent = lleno ? puestos[k] : k === 0 ? extremos[0] : k === correcto.length - 1 ? extremos[1] : '';
         });
         revisar.disabled = puestos.indexOf(null) >= 0;
@@ -247,7 +268,7 @@ export async function vistaEstudio({ volver }) {
         retro.innerHTML = r.ok === r.total
           ? '<b>¡Perfecto!</b> Todo en su lugar.'
           : `<b>${r.ok} de ${r.total} en su lugar.</b> El orden correcto es: ${correcto.map(x => esc(x) + (etiqueta ? ` (${esc(etiqueta(x))})` : '')).join(' → ')}.`;
-        retro.appendChild(boton('Continuar', 'boton-principal', () => listo(r)));
+        retro.appendChild(boton('Continuar', 'boton-forjado', () => listo(r)));
         revisar.replaceWith(retro);
         verAbajo(retro);
       };
@@ -266,12 +287,12 @@ export async function vistaEstudio({ volver }) {
       cols.append(izq, der);
       const asign = {};
       let elegido = null;
-      const revisar = boton('Revisar', 'boton-principal', null);
+      const revisar = boton('Revisar', 'boton-forjado', null);
       revisar.disabled = true;
       const bTer = new Map(), bDef = new Map();
       const numero = t => d.pares.findIndex(p => p.termino === t) + 1;
       for (const p of d.pares) {
-        const b = boton(`<span class="marca"></span>${esc(p.termino)}`, 'concepto', () => {
+        const b = boton(`<i class="marca"></i><b>${esc(p.termino)}</b>`, 'opcion concepto', () => {
           if (revisar.dataset.hecho) return;
           sonidos.toque();
           if (asign[p.termino]) { delete asign[p.termino]; elegido = null; }
@@ -282,7 +303,7 @@ export async function vistaEstudio({ volver }) {
         izq.appendChild(b);
       }
       for (const def of d.definiciones) {
-        const b = boton(`<span class="marca"></span>${esc(def)}`, 'definicion', () => {
+        const b = boton(`<i class="marca"></i><b>${esc(def)}</b>`, 'opcion definicion', () => {
           if (revisar.dataset.hecho || !elegido) return;
           sonidos.toque();
           for (const t of Object.keys(asign)) if (asign[t] === def) delete asign[t];
@@ -321,7 +342,7 @@ export async function vistaEstudio({ volver }) {
         for (const b of bDef.values()) b.disabled = true;
         const retro = h('div', `retro-estudio ${r.ok === r.total ? 'bien' : 'mal'}`);
         retro.innerHTML = r.ok === r.total ? '<b>¡Perfecto!</b> Todos los conceptos bien unidos.' : `<b>${r.ok} de ${r.total} bien unidos.</b> Bajo cada concepto con error está su definición correcta.`;
-        retro.appendChild(boton('Continuar', 'boton-principal', () => listo(r)));
+        retro.appendChild(boton('Continuar', 'boton-forjado', () => listo(r)));
         revisar.replaceWith(retro);
         verAbajo(retro);
       };
@@ -336,7 +357,7 @@ export async function vistaEstudio({ volver }) {
     const nuevo = registrarSesion(est, { curso: quien.curso, n: quien.n, unidad: u.unidad, resultado });
     const g = almacen.guardar(CLAVES.estudio, nuevo);
     const f = retroalimentacion(resultado, u);
-    const caja = h('section', `resultado-estudio nivel-${f.nivel.id}`);
+    const caja = h('section', `grupo resultado-estudio nivel-${f.nivel.id}`);
     caja.innerHTML = `
       <p class="unidad-estudio">${esc(u.nombre)}</p>
       <div class="logro"><b>${f.pct}%</b><span>${esc(f.nivel.nombre)}</span></div>
@@ -346,15 +367,15 @@ export async function vistaEstudio({ volver }) {
       <p class="consejo">${esc(f.consejo)}</p>
       ${g.ok ? '' : '<p class="aviso-error">No se pudo guardar el resultado en esta tablet (memoria llena o bloqueada). Avísale a tu profesor o profesora.</p>'}`;
     const fila = h('div', 'fila-botones');
-    const otraVez = boton('Repetir la unidad', 'boton-secundario grande', () => sesion(quien, u));
-    const siguiente = boton('Terminé: que pase el siguiente', 'boton-principal grande', () => {
+    const otraVez = boton('<b>Repetir la unidad</b>', 'opcion', () => sesion(quien, u));
+    const siguiente = boton('Terminé: que pase el siguiente', 'boton-forjado', () => {
       sonidos.toque();
       const c = cursosDe(leerEstudio()).find(x => x.id === quien.curso);
       if (c) pasoNumero(c); else pasoCurso();
     });
     fila.append(otraVez, siguiente);
     caja.appendChild(fila);
-    titulo.textContent = `N.º ${quien.n} · ${quien.curso}`;
+    ponerQuien(quien);
     poner(caja);
   }
 
