@@ -537,3 +537,12 @@ En el modo libre, con «Línea de tiempo y mapa» encendida, los Personajes, Aco
 Los mapas están dibujados por código con datos de Natural Earth (dominio público), así que no hay que generar nada.
 
 El diseño está en `docs/superpowers/specs/2026-11-25-minijuego-geografia-design.md`.
+
+## 9. Para el próximo chat: cortar los narradores ON01–ON07 (estado al 1 de diciembre)
+
+- Llegaron ON01, ON02, ON03 (usar la versión «ON03_NARRACION», 63 s), ON04, ON05, ON06 y ON07. **ON08 es de la versión antigua (8 bloques) y no se usa.**
+- No se pudieron cortar por silencios: las pausas entre párrafos se parecen a las pausas dramáticas dentro de un párrafo.
+- Plan: con la instalación de paquetes activada, instalar un transcriptor (por ejemplo `faster-whisper` o `openai-whisper`, modelo small, en español), transcribir con marcas de tiempo por palabra y cortar cada bloque en sus 7 párrafos según `narrador.json` (5 protagonistas, el Lugar y el relato).
+- Guardar cada bloque como `audio/narrador/ON0X.ogg` (opus 40 kbps, mono, como N01–N21) y registrar los tramos en `data/voces.json → narrador[OC-0NN]`.
+- Hay que volver a adjuntar los 7 WAV en ese chat: los archivos subidos no pasan de un chat a otro.
+- De paso, transcribir `audio/cronista/cronista.ogg` para confirmar que cada tramo de La Cronista calza con su frase (en C04 venía una toma doble; se usó la primera).
