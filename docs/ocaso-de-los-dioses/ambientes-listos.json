@@ -1,0 +1,56 @@
+{
+ "nota": "Ambientes del Ocaso ya convertidos en audio/ambientes/. Pasan a data/ambientes.json cuando sus Lugares tengan escenario en data/escenarios.json.",
+ "ambientes": {
+  "OC-044": {
+   "ruta": "audio/ambientes/OC-044.ogg",
+   "licencia": "Pixabay",
+   "titulo": "Música (Pixabay, id 140781)",
+   "autor": "Samuel F. Johanns",
+   "url": "https://pixabay.com/es/users/samuelfjohanns-1207793/"
+  },
+  "OC-045": {
+   "ruta": "audio/ambientes/OC-045.ogg",
+   "licencia": "Pixabay",
+   "titulo": "Música (Pixabay, id 502005)",
+   "autor": "Ievgen Poltavskyi",
+   "url": "https://pixabay.com/es/users/hitslab-47305729/"
+  },
+  "OC-046": {
+   "ruta": "audio/ambientes/OC-046.ogg",
+   "licencia": "Pixabay",
+   "titulo": "Música (Pixabay, id 488832)",
+   "autor": "Iuvenis",
+   "url": "https://pixabay.com/es/users/iuvenis-48164725/"
+  },
+  "OC-047": {
+   "ruta": "audio/ambientes/OC-047.ogg",
+   "licencia": "Pixabay",
+   "titulo": "Música (Pixabay, id 398720)",
+   "autor": "Reggie Bigz",
+   "url": "https://pixabay.com/es/users/big_reggie-13173409/"
+  },
+  "OC-048": {
+   "ruta": "audio/ambientes/OC-048.ogg",
+   "licencia": "Pixabay",
+   "titulo": "Música (Pixabay, id 636008)",
+   "autor": "Ievgen Poltavskyi",
+   "url": "https://pixabay.com/es/users/hitslab-47305729/"
+  },
+  "OC-049": {
+   "ruta": "audio/ambientes/OC-049.ogg",
+   "licencia": "Pixabay",
+   "titulo": "Música (Pixabay, id 247345)",
+   "autor": "ET11LX",
+   "url": "https://pixabay.com/es/users/et11lx-21708189/"
+  },
+  "OC-OE00": {
+   "ruta": "audio/ambientes/OC-OE00.ogg",
+   "licencia": "CC BY-NC",
+   "version": "4.0",
+   "titulo": "Vestigium",
+   "autor": "Vrymaa",
+   "url": "https://freesound.org/s/722402/",
+   "nota": "fondo general (js/colecciones.js)"
+  }
+ }
+}

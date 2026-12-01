@@ -60,6 +60,9 @@ export function situacionDeEvento(ev, j) {
   if (ev.tipo === 'conexion' && ev.jugador === j) return dice('conexion', 'celebra', `¡Una <b>conexión</b> causa → consecuencia! ${esc(ev.texto || '')} Por entender cómo se relacionan los hechos, tu activo gana +1 de Saber.`);
   if (ev.tipo === 'hito' && ev.jugador === j) return dice('hito', 'celebra', '¡Ganaste un <b>Hito</b> por derrotar a un Protagonista rival! Los Hitos son los puntos: el primero en reunir los necesarios gana.');
   if (ev.tipo === 'ubicar' && ev.jugador === j && ev.correcto) return dice('ubicar-bien', 'celebra', '¡Muy bien ubicada en tu línea de tiempo! Ordenar los hechos en el tiempo es pensar como historiador.');
+  // El Ocaso de los Dioses: el ciclo de día y noche cambia qué cartas pegan más fuerte.
+  if (ev.tipo === 'ciclo' && ev.a === 'noche') return dice('ciclo-noche', 'atenta', '¡Cae la noche! Mientras dure, las cartas de <b>sombra</b> hacen +10 de daño.');
+  if (ev.tipo === 'ciclo' && ev.a === 'dia') return dice('ciclo-dia', 'celebra', '¡Llega el día! Ahora son las cartas de <b>luz</b> las que hacen +10 de daño.');
   if (ev.tipo === 'caida' && ev.jugador === j) return dice('caida', 'atenta', 'Perdiste un Protagonista y el rival gana un Hito. Elige bien quién sigue: busca a quien tenga ventaja.');
   return null;
 }

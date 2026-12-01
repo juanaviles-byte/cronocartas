@@ -67,3 +67,8 @@ test('en la línea de tiempo la pista no revela la respuesta', () => {
   assert.ok(!p.texto.includes('1817'), p.texto);
   assert.match(p.texto, /Cabildo/);
 });
+
+test('La Cronista anuncia el ciclo de día y noche del Ocaso', () => {
+  assert.equal(situacionDeEvento({ tipo: 'ciclo', a: 'noche' }, 'A').clave, 'ciclo-noche');
+  assert.equal(situacionDeEvento({ tipo: 'ciclo', a: 'dia' }, 'B').clave, 'ciclo-dia');
+});

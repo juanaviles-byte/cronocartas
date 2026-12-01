@@ -51,6 +51,8 @@ export const COLECCIONES = [
     archivo: 'data/exp-ocaso-de-los-dioses.json',
     fondo: 'img/escenarios/OC-OE00.webp',
     dorso: 'img/dorsos/OC-general.webp',
+    ambiente: 'audio/ambientes/OC-OE00.ogg',   // «Vestigium» (Vrymaa, CC BY-NC 4.0): reemplazar antes de vender el juego
+    tema: 'audio/tema/ocaso.ogg',              // «Ignis» (Scott Buckley, CC BY 4.0): por conectar cuando la expansión salga del modo oculto
     etiquetaDato: 'De dónde viene',
     ciclo: true,      // día y noche: la luz pega +10 de día y la sombra de noche (lo activa el motor al ver cartas con aspecto)
     oculta: true,     // fuera de los menús hasta que su arte esté en img/ (sw.js exige caché de todo img/)

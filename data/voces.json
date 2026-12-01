@@ -1187,125 +1187,135 @@
   }
  },
  "cronista": {
-  "saber": {
+  "prep-activo": {
    "ruta": "audio/cronista/cronista.ogg",
    "desde": 0.0,
-   "hasta": 7.8075
-  },
-  "primer-turno": {
-   "ruta": "audio/cronista/cronista.ogg",
-   "desde": 8.0575,
-   "hasta": 15.7471
-  },
-  "desventaja": {
-   "ruta": "audio/cronista/cronista.ogg",
-   "desde": 15.9971,
-   "hasta": 23.5399
-  },
-  "ventaja": {
-   "ruta": "audio/cronista/cronista.ogg",
-   "desde": 23.7899,
-   "hasta": 29.6649
-  },
-  "evolucion": {
-   "ruta": "audio/cronista/cronista.ogg",
-   "desde": 29.9149,
-   "hasta": 38.2856
-  },
-  "personaje": {
-   "ruta": "audio/cronista/cronista.ogg",
-   "desde": 38.5356,
-   "hasta": 47.141
-  },
-  "lugar": {
-   "ruta": "audio/cronista/cronista.ogg",
-   "desde": 47.391,
-   "hasta": 55.4796
-  },
-  "aula": {
-   "ruta": "audio/cronista/cronista.ogg",
-   "desde": 55.7296,
-   "hasta": 63.587
-  },
-  "peligro": {
-   "ruta": "audio/cronista/cronista.ogg",
-   "desde": 63.837,
-   "hasta": 70.3784
-  },
-  "accion": {
-   "ruta": "audio/cronista/cronista.ogg",
-   "desde": 70.6284,
-   "hasta": 77.9658
-  },
-  "conexion": {
-   "ruta": "audio/cronista/cronista.ogg",
-   "desde": 78.2158,
-   "hasta": 86.8031
-  },
-  "hito": {
-   "ruta": "audio/cronista/cronista.ogg",
-   "desde": 87.0531,
-   "hasta": 95.5665
-  },
-  "ubicar-bien": {
-   "ruta": "audio/cronista/cronista.ogg",
-   "desde": 95.8165,
-   "hasta": 103.0378
-  },
-  "caida": {
-   "ruta": "audio/cronista/cronista.ogg",
-   "desde": 103.2878,
-   "hasta": 110.6728
-  },
-  "pista": {
-   "ruta": "audio/cronista/cronista.ogg",
-   "desde": 110.9228,
-   "hasta": 114.0151
-  },
-  "pista-ubicar": {
-   "ruta": "audio/cronista/cronista.ogg",
-   "desde": 114.2651,
-   "hasta": 119.2392
-  },
-  "pista-rival": {
-   "ruta": "audio/cronista/cronista.ogg",
-   "desde": 119.4892,
-   "hasta": 123.6319
-  },
-  "tut-jugar": {
-   "ruta": "audio/cronista/cronista.ogg",
-   "desde": 123.8819,
-   "hasta": 128.3567
-  },
-  "tut-fin": {
-   "ruta": "audio/cronista/cronista.ogg",
-   "desde": 128.6067,
-   "hasta": 135.5459
-  },
-  "tut-rival": {
-   "ruta": "audio/cronista/cronista.ogg",
-   "desde": 135.7959,
-   "hasta": 138.4007
+   "hasta": 7.7
   },
   "prep-reserva": {
    "ruta": "audio/cronista/cronista.ogg",
-   "desde": 138.6507,
-   "hasta": 145.7243
+   "desde": 7.95,
+   "hasta": 16.05
   },
   "promover": {
    "ruta": "audio/cronista/cronista.ogg",
-   "desde": 145.9743,
-   "hasta": 152.9772
+   "desde": 16.3,
+   "hasta": 24.6
   },
   "ubicar": {
    "ruta": "audio/cronista/cronista.ogg",
-   "desde": 153.2272,
-   "hasta": 162.9045
+   "desde": 24.85,
+   "hasta": 34.07
   },
-  "prep-activo": {
+  "saber": {
    "ruta": "audio/cronista/cronista.ogg",
-   "desde": 163.1545,
-   "hasta": 170.7752
+   "desde": 34.32,
+   "hasta": 43.62
+  },
+  "primer-turno": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 43.87,
+   "hasta": 52.57
+  },
+  "desventaja": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 52.82,
+   "hasta": 59.52
+  },
+  "ventaja": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 59.77,
+   "hasta": 65.77
+  },
+  "evolucion": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 66.02,
+   "hasta": 73.82
+  },
+  "personaje": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 74.07,
+   "hasta": 81.47
+  },
+  "lugar": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 81.72,
+   "hasta": 88.82
+  },
+  "aula": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 89.07,
+   "hasta": 96.27
+  },
+  "peligro": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 96.52,
+   "hasta": 103.02
+  },
+  "accion": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 103.27,
+   "hasta": 111.97
+  },
+  "conexion": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 112.22,
+   "hasta": 121.92
+  },
+  "hito": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 122.17,
+   "hasta": 130.77
+  },
+  "ubicar-bien": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 131.02,
+   "hasta": 137.72
+  },
+  "caida": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 137.97,
+   "hasta": 147.67
+  },
+  "pista": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 147.92,
+   "hasta": 152.12
+  },
+  "pista-ubicar": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 152.37,
+   "hasta": 156.27
+  },
+  "pista-rival": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 156.52,
+   "hasta": 160.92
+  },
+  "tut-jugar": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 161.17,
+   "hasta": 166.77
+  },
+  "tut-fin": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 167.02,
+   "hasta": 175.62
+  },
+  "tut-rival": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 175.87,
+   "hasta": 178.67
+  },
+  "ciclo-noche": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 178.92,
+   "hasta": 184.32
+  },
+  "ciclo-dia": {
+   "ruta": "audio/cronista/cronista.ogg",
+   "desde": 184.57,
+   "hasta": 189.6
   }
  },
  "personajes": {
