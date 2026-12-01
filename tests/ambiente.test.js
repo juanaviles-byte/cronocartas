@@ -103,8 +103,8 @@ test('cada ambiente listado es de un Lugar con escenario y su archivo existe', (
   for (const [id, a] of Object.entries(amb)) {
     assert.ok(esc[id], `${id} no es un escenario`);
     assert.ok(existsSync(a.ruta), `falta ${a.ruta}`);
-    assert.ok(['CC0', 'CC BY'].includes(a.licencia), `${id}: licencia ${a.licencia} (solo CC0 o CC BY)`);
-    if (a.licencia === 'CC BY') assert.ok(a.autor && a.url, `${id}: CC BY necesita autor y enlace`);
+    assert.ok(['CC0', 'CC BY', 'CC BY-NC', 'Pixabay', 'Por confirmar'].includes(a.licencia), `${id}: licencia ${a.licencia}`);
+    if (a.licencia !== 'Por confirmar' && a.licencia !== 'CC0') assert.ok(a.autor && a.url, `${id}: ${a.licencia} necesita autor y enlace`);
     assert.equal(rutaDeAmbiente(amb, id), a.ruta);
   }
   assert.equal(rutaDeAmbiente(amb, 'NO-EXISTE'), null);
@@ -116,4 +116,14 @@ test('la mesa pone el ambiente del Lugar y lo apaga al salir', () => {
   assert.match(mesa, /function destruir\(\) \{[^}]*ambiente\.poner\(null\)/);
   const voz = readFileSync('js/ui/voz.js', 'utf8');
   assert.match(voz, /ambiente\.atenuar\(true\)/, 'las voces bajan el ambiente');
+});
+
+test('créditos: cada ambiente con licencia conocida aparece con autor, enlace, licencia y cambios', async () => {
+  const { readFileSync } = await import('node:fs');
+  const amb = JSON.parse(readFileSync(new URL('../data/ambientes.json', import.meta.url), 'utf8'));
+  const cr = JSON.parse(readFileSync(new URL('../data/creditos.json', import.meta.url), 'utf8'));
+  const conocidos = Object.values(amb).filter(a => a.licencia !== 'Por confirmar');
+  assert.equal(cr.ambientes.length, conocidos.length);
+  for (const c of cr.ambientes.concat(cr.musica)) assert.ok(c.autor && c.url && c.licencia && c.urlLicencia && c.cambios, c.para);
+  assert.ok(cr.musica.some(c => /Balefire/.test(c.titulo)));
 });

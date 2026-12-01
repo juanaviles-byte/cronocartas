@@ -1,86 +1,147 @@
 {
  "CC-5-U1-007": {
   "ruta": "audio/ambientes/CC-5-U1-007.ogg",
-  "licencia": "CC0"
+  "licencia": "CC BY",
+  "version": "4.0",
+  "titulo": "20080421.docks.flac",
+  "autor": "dobroide",
+  "url": "https://freesound.org/s/52405/"
  },
  "CC-5-U3-006": {
   "ruta": "audio/ambientes/CC-5-U3-006.ogg",
-  "licencia": "CC0"
- },
- "CC-5-U4-006": {
-  "ruta": "audio/ambientes/CC-5-U4-006.ogg",
-  "licencia": "CC0"
- },
- "CC-6-U1-007": {
-  "ruta": "audio/ambientes/CC-6-U1-007.ogg",
-  "licencia": "CC0"
- },
- "CC-6-U2-007": {
-  "ruta": "audio/ambientes/CC-6-U2-007.ogg",
-  "licencia": "CC0"
- },
- "CC-6-U4-006": {
-  "ruta": "audio/ambientes/CC-6-U4-006.ogg",
-  "licencia": "CC0"
- },
- "CC-7-U1-006": {
-  "ruta": "audio/ambientes/CC-7-U1-006.ogg",
-  "licencia": "CC0"
- },
- "CC-7-U2-007": {
-  "ruta": "audio/ambientes/CC-7-U2-007.ogg",
-  "licencia": "CC0"
- },
- "CC-7-U4-007": {
-  "ruta": "audio/ambientes/CC-7-U4-007.ogg",
-  "licencia": "CC0"
- },
- "CC-7-U4-010": {
-  "ruta": "audio/ambientes/CC-7-U4-010.ogg",
-  "licencia": "CC0"
- },
- "CC-8-U1-009": {
-  "ruta": "audio/ambientes/CC-8-U1-009.ogg",
-  "licencia": "CC0"
- },
- "CC-8-U2-007": {
-  "ruta": "audio/ambientes/CC-8-U2-007.ogg",
-  "licencia": "CC0"
- },
- "CC-8-U3-007": {
-  "ruta": "audio/ambientes/CC-8-U3-007.ogg",
-  "licencia": "CC0"
- },
- "CC-8-U4-005": {
-  "ruta": "audio/ambientes/CC-8-U4-005.ogg",
-  "licencia": "CC0"
- },
- "FM-037": {
-  "ruta": "audio/ambientes/FM-037.ogg",
-  "licencia": "CC0"
- },
- "FM-038": {
-  "ruta": "audio/ambientes/FM-038.ogg",
-  "licencia": "CC0"
- },
- "FM-039": {
-  "ruta": "audio/ambientes/FM-039.ogg",
-  "licencia": "CC0"
- },
- "FM-040": {
-  "ruta": "audio/ambientes/FM-040.ogg",
-  "licencia": "CC0"
+  "licencia": "CC0",
+  "titulo": "Wind, winter, strong, trees, cold, 08",
+  "autor": "TRP",
+  "url": "https://freesound.org/s/575245/"
  },
  "CC-5-U3-007": {
   "ruta": "audio/ambientes/FM-039.ogg",
-  "licencia": "CC0"
+  "licencia": "Pixabay",
+  "titulo": "Efecto de sonido (Pixabay, id 482890)",
+  "autor": "DRAGON-STUDIO",
+  "url": "https://pixabay.com/es/users/dragon-studio-38165424/"
+ },
+ "CC-5-U4-006": {
+  "ruta": "audio/ambientes/CC-5-U4-006.ogg",
+  "licencia": "CC BY",
+  "version": "4.0",
+  "titulo": "Vozes crianças brincando no pátio da escola",
+  "autor": "mateusrameh",
+  "url": "https://freesound.org/s/829382/"
+ },
+ "CC-6-U1-007": {
+  "ruta": "audio/ambientes/CC-6-U1-007.ogg",
+  "licencia": "CC BY",
+  "version": "4.0",
+  "titulo": "WINDDsgn_Mountain Wind With Gusts And Drafts.Artificial 1_EM",
+  "autor": "newlocknew",
+  "url": "https://freesound.org/s/760726/"
+ },
+ "CC-6-U2-007": {
+  "ruta": "audio/ambientes/CC-6-U2-007.ogg",
+  "licencia": "Por confirmar"
+ },
+ "CC-6-U4-006": {
+  "ruta": "audio/ambientes/CC-6-U4-006.ogg",
+  "licencia": "CC BY-NC",
+  "version": "4.0",
+  "titulo": "Murillo Square. City of La Paz, Bolivia",
+  "autor": "divulgacionyestudiosmusicales",
+  "url": "https://freesound.org/s/755527/"
+ },
+ "CC-7-U1-006": {
+  "ruta": "audio/ambientes/CC-7-U1-006.ogg",
+  "licencia": "CC BY",
+  "version": "4.0",
+  "titulo": "Village Bokhoven Maas river 949PM 220522_0369",
+  "autor": "klankbeeld",
+  "url": "https://freesound.org/s/717131/"
  },
  "CC-7-U1-008": {
   "ruta": "audio/ambientes/CC-7-U1-008.ogg",
-  "licencia": "CC0"
+  "licencia": "Por confirmar"
+ },
+ "CC-7-U2-007": {
+  "ruta": "audio/ambientes/CC-7-U2-007.ogg",
+  "licencia": "CC BY",
+  "version": "4.0",
+  "titulo": "Ocean waves hitting bow of moving boat.",
+  "autor": "byjoshberry",
+  "url": "https://freesound.org/s/435668/"
  },
  "CC-7-U3-012": {
   "ruta": "audio/ambientes/CC-7-U3-012.ogg",
-  "licencia": "CC0"
+  "licencia": "Por confirmar"
+ },
+ "CC-7-U4-007": {
+  "ruta": "audio/ambientes/CC-7-U4-007.ogg",
+  "licencia": "CC0",
+  "titulo": "Morning in Tingo, Peru, rooster",
+  "autor": "VMan533",
+  "url": "https://freesound.org/s/477339/"
+ },
+ "CC-7-U4-010": {
+  "ruta": "audio/ambientes/CC-7-U4-010.ogg",
+  "licencia": "CC0",
+  "titulo": "Water_Lapping_River",
+  "autor": "ceich93",
+  "url": "https://freesound.org/s/318064/"
+ },
+ "CC-8-U1-009": {
+  "ruta": "audio/ambientes/CC-8-U1-009.ogg",
+  "licencia": "Pixabay",
+  "titulo": "Música (Pixabay, id 544021)",
+  "autor": "omar sahel",
+  "url": "https://pixabay.com/es/users/djovan-36764943/"
+ },
+ "CC-8-U2-007": {
+  "ruta": "audio/ambientes/CC-8-U2-007.ogg",
+  "licencia": "CC0",
+  "titulo": "Deep Ocean Rumble – Dark Sea Ambience",
+  "autor": "bassimat",
+  "url": "https://freesound.org/s/867644/"
+ },
+ "CC-8-U3-007": {
+  "ruta": "audio/ambientes/CC-8-U3-007.ogg",
+  "licencia": "Pixabay",
+  "titulo": "Efecto de sonido (Pixabay, id 31310)",
+  "autor": "freesound_community",
+  "url": "https://pixabay.com/es/users/freesound_community-46691455/"
+ },
+ "CC-8-U4-005": {
+  "ruta": "audio/ambientes/CC-8-U4-005.ogg",
+  "licencia": "Pixabay",
+  "titulo": "Efecto de sonido (Pixabay, id 20359)",
+  "autor": "freesound_community",
+  "url": "https://pixabay.com/es/users/freesound_community-46691455/"
+ },
+ "FM-037": {
+  "ruta": "audio/ambientes/FM-037.ogg",
+  "licencia": "CC BY",
+  "version": "3.0",
+  "titulo": "Amb.Exterior estero y pajaros",
+  "autor": "fritzsound",
+  "url": "https://freesound.org/s/56407/"
+ },
+ "FM-038": {
+  "ruta": "audio/ambientes/FM-038.ogg",
+  "licencia": "Pixabay",
+  "titulo": "Efecto de sonido (Pixabay, id 26712)",
+  "autor": "freesound_community",
+  "url": "https://pixabay.com/es/users/freesound_community-46691455/"
+ },
+ "FM-039": {
+  "ruta": "audio/ambientes/FM-039.ogg",
+  "licencia": "Pixabay",
+  "titulo": "Efecto de sonido (Pixabay, id 482890)",
+  "autor": "DRAGON-STUDIO",
+  "url": "https://pixabay.com/es/users/dragon-studio-38165424/"
+ },
+ "FM-040": {
+  "ruta": "audio/ambientes/FM-040.ogg",
+  "licencia": "Pixabay",
+  "titulo": "Efecto de sonido (Pixabay, id 147876)",
+  "autor": "Sven Smythe",
+  "url": "https://pixabay.com/es/users/campootoot-35481478/"
  }
 }

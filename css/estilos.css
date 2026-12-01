@@ -2304,3 +2304,11 @@ details.paso > summary { cursor: pointer; min-height: 44px; display: flex; align
 
 .tabla-bitacora .sin-evaluacion .nivel { color: var(--tenue); }
 .titulo-col { margin: 0 0 2px; font-family: var(--serif); font-size: .9rem; font-weight: 700; color: rgba(247,239,220,.7); }
+/* Créditos */
+.creditos .cabecera-creditos { display: flex; align-items: center; }
+.creditos .cabecera-creditos .volver { margin-right: 16px; }
+.lista-creditos { list-style: none; padding: 0; margin: 0 0 18px; }
+.credito { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.08); line-height: 1.45; }
+.credito b { display: block; }
+.credito span { color: var(--tenue); font-size: .92rem; }
+.credito a { color: var(--acento); }
