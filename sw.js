@@ -1,7 +1,7 @@
 // Service worker de Cronocartas: guarda la app en la tablet para jugar sin internet.
 // Al publicar una mejora, sube VERSION y agrega aquí los archivos nuevos
 // (la prueba tests/sw.test.js avisa si falta alguno).
-const VERSION = 'cc-v117';
+const VERSION = 'cc-v118';
 const ARCHIVOS = [
   "./",
   "audio/ambientes/CC-5-U1-007.ogg",
@@ -540,12 +540,12 @@ const HUELLAS = {
   "audio/ambientes/CC-5-U3-006.ogg": "3becd7c7be3d",
   "audio/ambientes/CC-5-U4-006.ogg": "f0c13b942465",
   "audio/ambientes/CC-6-U1-007.ogg": "d0470fccbfc7",
-  "audio/ambientes/CC-6-U2-007.ogg": "279cf216819c",
+  "audio/ambientes/CC-6-U2-007.ogg": "f1add2d9b8b8",
   "audio/ambientes/CC-6-U4-006.ogg": "3e0f50b108db",
   "audio/ambientes/CC-7-U1-006.ogg": "3b894efdfe7a",
   "audio/ambientes/CC-7-U1-008.ogg": "2c3275ec1258",
   "audio/ambientes/CC-7-U2-007.ogg": "b6ad6ff9af6a",
-  "audio/ambientes/CC-7-U3-012.ogg": "acbc817378d6",
+  "audio/ambientes/CC-7-U3-012.ogg": "c968342faa65",
   "audio/ambientes/CC-7-U4-007.ogg": "5cd18dae62dc",
   "audio/ambientes/CC-7-U4-010.ogg": "0e3e5f6d6205",
   "audio/ambientes/CC-8-U1-009.ogg": "274527b7c116",
@@ -624,10 +624,10 @@ const HUELLAS = {
   "css/fuentes/oc-olimpo.woff": "9ab08e162682",
   "css/fuentes/oc-quinto-sol.woff": "bc961567e765",
   "css/fuentes/oc-yokai.woff": "d27a643117a3",
-  "data/ambientes.json": "605301359232",
+  "data/ambientes.json": "6fac5cc12cff",
   "data/arte.json": "6d56ff970f5e",
   "data/aula.json": "fc7ae5835722",
-  "data/creditos.json": "06efc932f535",
+  "data/creditos.json": "b616c65343c4",
   "data/dorsos.json": "d3ddee56110d",
   "data/duelos.json": "cfac1926b7e9",
   "data/epocas.json": "77553582d691",

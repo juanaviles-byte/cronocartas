@@ -165,5 +165,25 @@
   "licencia": "CC BY",
   "version": "4.0",
   "uso": "audio/tema/ocaso.ogg (tema del Ocaso)"
+ },
+ "E05": {
+  "titulo": "Schelde river ambiance 11.15 AM 220905_0526",
+  "autor": "klankbeeld",
+  "url": "https://freesound.org/s/681829/",
+  "licencia": "CC BY",
+  "version": "4.0"
+ },
+ "E16": {
+  "titulo": "Efecto de sonido (Pixabay, id 169888)",
+  "autor": "Angel Chacón",
+  "url": "https://pixabay.com/es/users/chakong-39837526/",
+  "licencia": "Pixabay",
+  "nota": "falta el archivo correcto: el E16.wav recibido es igual a E08"
+ },
+ "E17": {
+  "titulo": "Efecto de sonido (Pixabay, id 67728)",
+  "autor": "freesound_community",
+  "url": "https://pixabay.com/es/users/freesound_community-46691455/",
+  "licencia": "Pixabay"
  }
 }
