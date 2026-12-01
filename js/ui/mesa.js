@@ -1289,6 +1289,7 @@ export async function montarMesa(contenedor, opciones) {
       if (ev.tipo === 'evolucion') registrar(`<b>${esc(ev.de.nombre)}</b> evoluciona en <b>${esc(ev.a.nombre)}</b>`);
       if (ev.tipo === 'efecto' && !eventos.some(x => x.tipo === 'revelar' || x.tipo === 'conexion')) registrar(`${nombres[ev.jugador]}: <b>${esc(ev.carta.nombre)}</b>`);
       if (ev.tipo === 'lugar') { registrar(`Nuevo lugar: <b>${esc(ev.carta.nombre)}</b>`); }
+      if (ev.tipo === 'lugarQuitado') registrar(`${nombres[ev.jugador]} quitó el Lugar <b>${esc(ev.carta.nombre)}</b>`);
       if (ev.tipo === 'efecto') {   // el sonido de lo que hace la carta
         const tipos = (Array.isArray(ev.carta.efecto) ? ev.carta.efecto : [ev.carta.efecto]).filter(Boolean).map(x => x.tipo);
         if (tipos.some(x => x === 'curar' || x === 'curarTodos')) { sonidos.curar(); efectoVisible('curar', ev.jugador, tipos.includes('curarTodos')); }

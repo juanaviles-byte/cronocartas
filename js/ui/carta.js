@@ -140,6 +140,16 @@ function clasesColeccion(c) {
 // Clases de tamaño según el largo del texto: así nada se monta sobre nada.
 // Las letras de cada arquetipo de la expansión son más anchas o más angostas: el largo se corrige.
 const ANCHO_ARQ = { cristiana: 1.3, yokai: 1.2, nilo: 1.2, 'quinto-sol': 1.1, india: 1.1 };
+// Estados de un Protagonista en la mesa (escudo, daño extra, debilitado): apilados para que ninguno tape a otro.
+function sellosDe(inst) {
+  if (!inst) return '';
+  const s = [];
+  if (inst.protegido) s.push(`<div class="sello">${inst.protegido === true ? 'Protegido' : `Escudo ${esc(inst.protegido)}`}</div>`);
+  if (inst.bonus) s.push(`<div class="sello sello-bonus" title="Su próxima acción hace más daño">+${esc(inst.bonus)} de daño</div>`);
+  if (inst.debil) s.push(`<div class="sello sello-debil" title="Su próximo ataque hace menos daño">−${esc(inst.debil)}</div>`);
+  return s.length ? `<div class="sellos">${s.join('')}</div>` : '';
+}
+
 const claseNombre = (n, arq) => { const l = n.length * (ANCHO_ARQ[arq] || 1); return l <= 14 ? 'n1' : l <= 20 ? 'n2' : l <= 26 ? 'n3' : 'n4'; };
 const claseCategoria = t => (t.length <= 10 ? 'k1' : 'k2');
 const fraseDe = c => c.frase || (c.dato && c.dato.length > 80 ? c.dato.slice(0, 77).replace(/\s+\S*$/, '') + '…' : c.dato || '');
@@ -164,9 +174,7 @@ export function renderCarta(carta, { tamano = 'normal', instancia = null, unidad
       ${esProt ? `<div class="m-res${instancia && instancia.danio ? ' herido' : ''}">${esc(vida)}</div>` : ''}
       ${carta.evolucionaDe ? '<div class="etapa">2</div>' : ''}
       ${esProt && instancia ? `<div class="mini-saber${instancia.saber ? '' : ' cero'}" title="Saber"><span class="pip"></span><b>${esc(instancia.saber)}</b></div>` : ''}
-      ${instancia && instancia.protegido ? `<div class="sello">${instancia.protegido === true ? 'Protegido' : `Escudo ${esc(instancia.protegido)}`}</div>` : ''}
-      ${instancia && instancia.bonus ? `<div class="sello">+${esc(instancia.bonus)}</div>` : ''}
-      ${instancia && instancia.debil ? `<div class="sello sello-debil" title="Su próximo ataque hace menos daño">−${esc(instancia.debil)}</div>` : ''}
+      ${sellosDe(instancia)}
       <div class="m-banda">
         ${carta.habilidad ? '<span class="m-hab" title="Tiene habilidad">◆</span>' : ''}
         <span class="m-nombre">${esc(carta.nombre)}</span>

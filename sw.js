@@ -1,7 +1,7 @@
 // Service worker de Cronocartas: guarda la app en la tablet para jugar sin internet.
 // Al publicar una mejora, sube VERSION y agrega aquí los archivos nuevos
 // (la prueba tests/sw.test.js avisa si falta alguno).
-const VERSION = 'cc-v111';
+const VERSION = 'cc-v112';
 const ARCHIVOS = [
   "./",
   "audio/ambientes/CC-5-U1-007.ogg",
@@ -590,7 +590,7 @@ const HUELLAS = {
   "audio/sfx/efectos.ogg": "ee25ceb61328",
   "audio/sfx/motivos.ogg": "e3acbd654157",
   "audio/tema/inicio.ogg": "d2c8c512d3d7",
-  "css/estilos.css": "a75c400ccd01",
+  "css/estilos.css": "8b630b2c3155",
   "css/fuentes/oc-asgard.woff": "dabaf160b192",
   "css/fuentes/oc-cristiana.woff": "9c753a35a7e0",
   "css/fuentes/oc-india.woff": "ec2fb3d54329",
@@ -993,7 +993,7 @@ const HUELLAS = {
   "js/mazos.js": "a918d4e673e3",
   "js/moneda.js": "9a99f5134574",
   "js/motivos.js": "c2223547f425",
-  "js/motor.js": "52f1ecc3c2ee",
+  "js/motor.js": "7abb0f108d21",
   "js/novedades.js": "b20b2c2f8797",
   "js/pin.js": "5827e158c752",
   "js/rendimiento.js": "b0e6af5309f8",
@@ -1007,7 +1007,7 @@ const HUELLAS = {
   "js/ui/arte.js": "5499a160edcf",
   "js/ui/banco.js": "73df652d2bdf",
   "js/ui/burbuja.js": "0a7143ac6ed0",
-  "js/ui/carta.js": "ec1dc13a7112",
+  "js/ui/carta.js": "2323d2ac4a53",
   "js/ui/confirmar.js": "3014d88399ba",
   "js/ui/datos.js": "bff1d9d77672",
   "js/ui/director.js": "74ca55789b88",
@@ -1019,7 +1019,7 @@ const HUELLAS = {
   "js/ui/guia.js": "eb8c203818aa",
   "js/ui/invocacion-dimension.js": "7bf26afa3a57",
   "js/ui/invocacion-motivo.js": "208441c6bbab",
-  "js/ui/mesa.js": "33de2f5e57a3",
+  "js/ui/mesa.js": "0305a26f1c42",
   "js/ui/novedades.js": "61f16e2f62a5",
   "js/ui/repaso.js": "951601cefd6c",
   "js/ui/sonido.js": "0a4e419d5937",

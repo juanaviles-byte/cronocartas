@@ -4,7 +4,7 @@ import { jugadasValidas, danioDeAccion } from '../js/motor.js';
 import { validarCarta } from '../js/mazos.js';
 import { elegirJugada } from '../js/ia.js';
 import { textoEfecto } from '../js/ui/carta.js';
-import { prot, aula, lugar, mesa, jugar } from './ayudas.js';
+import { prot, aula, acont, lugar, mesa, jugar } from './ayudas.js';
 
 // Rework de equilibrio: «proteger» con n es un escudo (el próximo ataque hace n menos), y un efecto puede traer
 // un respaldo que se aplica cuando el efecto principal no se puede (así ninguna carta queda muerta en la mano).
@@ -108,4 +108,33 @@ test('quitar el Lugar y mover Saber siguen en el juego, y nunca dejan la carta m
     assert.ok(con.length > 0, `${t} desapareció`);
     for (const c of con) assert.ok([].concat(c.efecto).some(x => x.tipo === t && x.respaldo), `${c.nombre}: ${t} sin respaldo`);
   }
+});
+
+test('dos escudos seguidos se suman: 30 + 30 absorben 60 del próximo ataque', () => {
+  const p30 = () => acont({ tipo: 'proteger', n: 30 });
+  let e = mesa({ activoA: prot('Politica'), activoB: prot('Cultura'), manoA: [p30(), p30()] });
+  e.jugadores.A.saberPendiente = 0;
+  e = jugar(e, { tipo: 'jugar', uid: e.jugadores.A.mano[0].uid }).estado;
+  e = jugar(e, { tipo: 'jugar', uid: e.jugadores.A.mano[0].uid }).estado;
+  assert.equal(e.jugadores.A.activo.protegido, 60);
+});
+
+test('un escudo no rebaja una protección total', () => {
+  let e = mesa({ activoA: prot('Politica'), activoB: prot('Cultura'), manoA: [acont({ tipo: 'proteger' }), acont({ tipo: 'proteger', n: 30 })] });
+  e.jugadores.A.saberPendiente = 0;
+  e = jugar(e, { tipo: 'jugar', uid: e.jugadores.A.mano[0].uid }).estado;
+  e = jugar(e, { tipo: 'jugar', uid: e.jugadores.A.mano[0].uid }).estado;
+  assert.equal(e.jugadores.A.activo.protegido, true);
+});
+
+test('quitar el Lugar avisa con un evento (Martín Lutero)', () => {
+  const l = lugar({ tipo: 'bonusDimension', dimension: 'Cultura', n: 10 });
+  const e = mesa({ activoA: prot('Politica'), activoB: prot('Cultura'), manoA: [acont({ tipo: 'anularLugar', respaldo: { tipo: 'robar', n: 1 } })] });
+  e.lugar = { uid: 'Lx', carta: l, duenio: 'B' };
+  e.jugadores.A.saberPendiente = 0;
+  const r = jugar(e, { tipo: 'jugar', uid: e.jugadores.A.mano[0].uid });
+  const ev = r.eventos.find(x => x.tipo === 'lugarQuitado');
+  assert.ok(ev, 'sin evento lugarQuitado');
+  assert.equal(ev.carta.id, l.id);
+  assert.equal(r.estado.lugar, null);
 });

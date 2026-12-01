@@ -450,12 +450,17 @@ function aplicarEfecto(e, j, ef, ev, eleccion) {
     case 'robar': robar(yo, ef.n); break;
     case 'robarPorReserva': robar(yo, yo.reserva.length); break;
     case 'curar': yo.activo.danio = Math.max(0, yo.activo.danio - ef.n); break;
-    case 'proteger': yo.activo.protegido = ef.n ? ef.n : true; break;   // con n, escudo: el próximo ataque hace n menos
+    case 'proteger': {   // con n, escudo: el próximo ataque hace n menos; los escudos se suman, y nada rebaja una protección total
+      const p = yo.activo.protegido;
+      yo.activo.protegido = !ef.n || p === true ? true : (p || 0) + ef.n;
+      break;
+    }
     case 'bonusDanio': yo.activo.bonus += ef.n; break;
     case 'anularLugar': {
       const l = e.lugar;
       e.jugadores[l.duenio || j].descarte.push({ uid: l.uid, carta: l.carta });
       e.lugar = null;
+      ev.push({ tipo: 'lugarQuitado', jugador: j, carta: l.carta });
       break;
     }
     case 'moverSaber': {

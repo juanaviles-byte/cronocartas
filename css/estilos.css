@@ -2099,3 +2099,8 @@ section.ventajas h3 { margin: 10px 0 0; text-align: center; color: #E9C46A; font
   section.ventajas h3 { grid-column: 1 / -1; }
   section.ventajas .rueda-ventajas { width: min(40vh, 250px); height: min(40vh, 250px); }
 }
+
+/* Sellos de estado apilados (antes el escudo y el +daño se dibujaban uno encima del otro). */
+.carta-mini .sellos { position: absolute; bottom: calc(var(--ch) * .345); left: .35em; right: .35em; display: flex; flex-direction: column-reverse; gap: .15em; z-index: 3; }
+.carta-mini .sellos .sello { position: static; }
+.carta-mini .sellos .sello-bonus { background: rgba(214,94,60,.95); color: #fff; }
