@@ -1,0 +1,171 @@
+{
+ "curso": 7,
+ "fuente": "Texto del Estudiante · Historia, Geografía y Ciencias Sociales 7° básico (Mineduc)",
+ "unidades": [
+  {
+   "unidad": 0,
+   "nombre": "Primeras sociedades y civilizaciones",
+   "texto": "Unidad 1 del texto · páginas 6 a 45",
+   "preguntas": [
+    {"id": "7-0-01", "tipo": "opcion", "pregunta": "¿Por qué se dice que la agricultura fue «revolucionaria»?", "opciones": ["Porque transformó la forma de vivir: permitió el sedentarismo, las aldeas y la acumulación de alimentos", "Porque fue inventada en un solo día", "Porque terminó con todas las guerras", "Porque reemplazó a la escritura"], "correcta": 0, "explica": "Una revolución es un cambio profundo en la estructura de una sociedad.", "pag": 8},
+    {"id": "7-0-02", "tipo": "opcion", "pregunta": "¿Cómo vivían los grupos humanos del Paleolítico?", "opciones": ["Como nómades que cazaban, pescaban y recolectaban", "En grandes ciudades amuralladas", "Como agricultores sedentarios", "En reinos con reyes y escritura"], "correcta": 0, "explica": "Se desplazaban siguiendo a los animales y los frutos de cada estación.", "pag": 14},
+    {"id": "7-0-03", "tipo": "opcion", "pregunta": "¿Qué cambio marca el inicio del Neolítico?", "opciones": ["El desarrollo de la agricultura y la domesticación de animales", "La invención de la imprenta", "La caída del Imperio romano", "La llegada de los europeos a América"], "correcta": 0, "explica": "Comenzó hace unos 12.000 años en distintas partes del mundo.", "pag": 16},
+    {"id": "7-0-04", "tipo": "vf", "pregunta": "La agricultura surgió en un solo lugar del mundo y desde ahí se difundió a todos los demás.", "correcta": false, "explica": "Surgió de forma independiente en varios lugares, como el Creciente Fértil, China y América.", "pag": 18},
+    {"id": "7-0-05", "tipo": "opcion", "pregunta": "¿Qué permitió la acumulación de excedentes de alimentos?", "opciones": ["El comercio y que algunas personas se dedicaran a otros oficios", "Que todos volvieran a ser nómades", "Que desapareciera la ganadería", "Que no hubiera más diferencias sociales"], "correcta": 0, "explica": "Con excedentes surgieron artesanos, comerciantes y también desigualdades.", "pag": 22},
+    {"id": "7-0-06", "tipo": "opcion", "pregunta": "¿Qué es la trashumancia, que practican algunos pueblos originarios?", "opciones": ["Mover el ganado entre zonas según la estación del año", "Vivir siempre en la misma ciudad", "Comerciar solo por mar", "Construir pirámides"], "correcta": 0, "explica": "Por ejemplo, pastores que suben a la cordillera en verano y bajan en invierno.", "pag": 24},
+    {"id": "7-0-07", "tipo": "opcion", "pregunta": "¿Qué tienen en común las primeras civilizaciones?", "opciones": ["Ciudades, escritura o contabilidad, gobierno organizado y sociedad jerarquizada", "Que todas surgieron en Europa", "Que no conocían la agricultura", "Que eran grupos nómades"], "correcta": 0, "explica": "Una civilización es una sociedad compleja organizada en torno a ciudades.", "pag": 28},
+    {"id": "7-0-08", "tipo": "opcion", "pregunta": "¿Junto a qué ríos surgió la civilización de Mesopotamia?", "opciones": ["El Tigris y el Éufrates", "El Nilo y el Jordán", "El Amarillo y el Azul", "El Indo y el Ganges"], "correcta": 0, "explica": "Mesopotamia significa «tierra entre ríos».", "pag": 30},
+    {"id": "7-0-09", "tipo": "opcion", "pregunta": "¿Junto a qué río se desarrolló la civilización egipcia?", "opciones": ["El Nilo", "El Tigris", "El Amazonas", "El Danubio"], "correcta": 0, "explica": "Las crecidas del Nilo fertilizaban la tierra para cultivar.", "pag": 30},
+    {"id": "7-0-10", "tipo": "opcion", "pregunta": "¿Dónde aparecen los primeros registros de escritura, hacia el 3400 a.C.?", "opciones": ["En Mesopotamia", "En Grecia", "En Roma", "En Mesoamérica"], "correcta": 0, "explica": "La escritura cuneiforme nació para llevar cuentas de bienes y tributos.", "pag": 38},
+    {"id": "7-0-11", "tipo": "vf", "pregunta": "En las primeras civilizaciones la religión servía también para justificar el poder de los gobernantes.", "correcta": true, "explica": "Muchos reyes se presentaban como elegidos o descendientes de los dioses, como el faraón.", "pag": 40},
+    {"id": "7-0-12", "tipo": "opcion", "pregunta": "¿Cuál fue una de las primeras civilizaciones de América, hacia el 1500 a.C.?", "opciones": ["La olmeca", "La romana", "La egipcia", "La griega"], "correcta": 0, "explica": "Los olmecas se desarrollaron en el golfo de México.", "pag": 30},
+    {"id": "7-0-13", "tipo": "opcion", "pregunta": "¿Qué es una fuente histórica?", "opciones": ["Cualquier huella del pasado que nos permite conocerlo", "Solo los libros escritos por historiadores", "Una fuente de agua antigua", "Un mapa actual"], "correcta": 0, "explica": "Pueden ser escritas, materiales (objetos, construcciones), orales o visuales.", "pag": 12}
+   ],
+   "hitos": [
+    {"texto": "Aparece la especie Homo sapiens", "anio": -200000},
+    {"texto": "Primeros registros de actividad agrícola", "anio": -10000},
+    {"texto": "Primeros registros agrícolas en América", "anio": -8000},
+    {"texto": "Primeros registros de escritura en Mesopotamia", "anio": -3400},
+    {"texto": "Inicios de las civilizaciones egipcia y china", "anio": -3000},
+    {"texto": "Inicios de la civilización olmeca", "anio": -1500}
+   ],
+   "secuencias": [
+    {"titulo": "Ordena estos cambios en el tiempo", "items": ["Vida nómade de cazadores y recolectores", "Domesticación de plantas y animales", "Aldeas sedentarias", "Primeras ciudades", "Escritura y Estados organizados"]}
+   ],
+   "conceptos": [
+    {"termino": "Nomadismo", "definicion": "Vivir desplazándose de un lugar a otro"},
+    {"termino": "Sedentarización", "definicion": "Establecerse de forma permanente en un lugar"},
+    {"termino": "Revolución neolítica", "definicion": "Paso a la agricultura y la ganadería"},
+    {"termino": "Excedente", "definicion": "Lo que se produce más allá de lo que se consume"},
+    {"termino": "Civilización", "definicion": "Sociedad compleja con ciudades, escritura y gobierno"},
+    {"termino": "Sociedad estratificada", "definicion": "Sociedad dividida en grupos jerarquizados"},
+    {"termino": "Fuente histórica", "definicion": "Huella del pasado que sirve para estudiarlo"}
+   ]
+  },
+  {
+   "unidad": 1,
+   "nombre": "La Antigüedad clásica",
+   "texto": "Unidad 2 del texto · páginas 46 a 87",
+   "preguntas": [
+    {"id": "7-1-01", "tipo": "opcion", "pregunta": "¿Qué era una polis griega?", "opciones": ["Una ciudad-Estado con gobierno y leyes propias", "Un imperio que gobernaba toda Grecia", "Un templo dedicado a Zeus", "Un barco de guerra"], "correcta": 0, "explica": "Atenas y Esparta eran polis independientes entre sí.", "pag": 52},
+    {"id": "7-1-02", "tipo": "opcion", "pregunta": "¿Qué significa la palabra «democracia»?", "opciones": ["Gobierno del pueblo", "Gobierno de uno solo", "Gobierno de los más ricos", "Gobierno de los sacerdotes"], "correcta": 0, "explica": "Viene del griego demos (pueblo) y kratos (poder).", "pag": 50},
+    {"id": "7-1-03", "tipo": "opcion", "pregunta": "¿Qué reforma de 508 a.C. estableció las bases de la democracia ateniense?", "opciones": ["La de Clístenes", "La de Augusto", "La de Carlomagno", "La de Constantino"], "correcta": 0, "explica": "Antes, Solón (594 a.C.) había creado las primeras instituciones democráticas.", "pag": 54},
+    {"id": "7-1-04", "tipo": "opcion", "pregunta": "¿Quiénes podían participar en la Asamblea de Atenas?", "opciones": ["Solo los hombres adultos nacidos de padres atenienses", "Todas las personas que vivían en Atenas", "Hombres, mujeres y esclavos", "Solo los extranjeros ricos"], "correcta": 0, "explica": "Mujeres, esclavos y metecos (extranjeros) estaban excluidos.", "pag": 56},
+    {"id": "7-1-05", "tipo": "vf", "pregunta": "La democracia ateniense era directa: los ciudadanos votaban personalmente las decisiones.", "correcta": true, "explica": "Hoy la mayoría de las democracias son representativas: elegimos a quienes deciden.", "pag": 62},
+    {"id": "7-1-06", "tipo": "opcion", "pregunta": "¿Qué hecho de 404 a.C. marcó el declive de la democracia ateniense?", "opciones": ["La derrota de Atenas ante Esparta", "La fundación de Roma", "El Edicto de Milán", "La conquista de Egipto"], "correcta": 0, "explica": "Fue el final de la guerra del Peloponeso.", "pag": 60},
+    {"id": "7-1-07", "tipo": "opcion", "pregunta": "¿En qué orden se sucedieron las formas de gobierno de Roma?", "opciones": ["Monarquía, República, Imperio", "República, Monarquía, Imperio", "Imperio, República, Monarquía", "Monarquía, Imperio, República"], "correcta": 0, "explica": "La República comenzó en 509 a.C. y el Imperio en 27 a.C., con Augusto.", "pag": 66},
+    {"id": "7-1-08", "tipo": "opcion", "pregunta": "¿Quiénes gobernaban la República romana?", "opciones": ["Dos cónsules elegidos cada año, junto al Senado", "Un rey vitalicio", "Un emperador con todo el poder", "Los sacerdotes del templo"], "correcta": 0, "explica": "El poder se repartía entre varias instituciones para evitar que uno solo lo concentrara.", "pag": 66},
+    {"id": "7-1-09", "tipo": "opcion", "pregunta": "¿Quién fue el primer emperador de Roma, en el 27 a.C.?", "opciones": ["Augusto", "Julio César", "Constantino", "Rómulo"], "correcta": 0, "explica": "Julio César fue asesinado en el 44 a.C.; su sucesor Octavio tomó el título de Augusto.", "pag": 68},
+    {"id": "7-1-10", "tipo": "opcion", "pregunta": "¿Qué fue la romanización?", "opciones": ["La difusión de la lengua, las leyes y las costumbres romanas en los territorios conquistados", "La destrucción de la ciudad de Roma", "El abandono del latín", "La división de Roma en ciudades-Estado"], "correcta": 0, "explica": "Por eso el español, el francés y el italiano vienen del latín.", "pag": 70},
+    {"id": "7-1-11", "tipo": "opcion", "pregunta": "¿Cuál es un legado de Roma presente en Chile hoy?", "opciones": ["El derecho: muchas de nuestras leyes se basan en el derecho romano", "Las pirámides escalonadas", "La escritura cuneiforme", "El sistema de castas"], "correcta": 0, "explica": "El Código Civil chileno, de Andrés Bello, se inspira en el derecho romano.", "pag": 74},
+    {"id": "7-1-12", "tipo": "opcion", "pregunta": "¿Qué estableció el Edicto de Milán (313 d.C.)?", "opciones": ["La tolerancia hacia los cristianos", "La prohibición del cristianismo", "La división del Imperio en dos", "La fundación de Constantinopla"], "correcta": 0, "explica": "En el 380 d.C., con el Edicto de Tesalónica, el cristianismo pasó a ser la religión oficial.", "pag": 82},
+    {"id": "7-1-13", "tipo": "vf", "pregunta": "La esclavitud era parte importante de la economía del Imperio romano.", "correcta": true, "explica": "Muchas personas esclavizadas eran prisioneros de guerra.", "pag": 80},
+    {"id": "7-1-14", "tipo": "opcion", "pregunta": "¿En qué año se fija tradicionalmente la caída del Imperio romano de Occidente?", "opciones": ["476 d.C.", "753 a.C.", "1453 d.C.", "27 a.C."], "correcta": 0, "explica": "Esa fecha marca también el inicio de la Edad Media.", "pag": 84}
+   ],
+   "hitos": [
+    {"texto": "Fundación tradicional de Roma", "anio": -753},
+    {"texto": "Reformas de Solón en Atenas", "anio": -594},
+    {"texto": "Inicio de la República romana", "anio": -509},
+    {"texto": "Reforma de Clístenes: democracia ateniense", "anio": -508},
+    {"texto": "Derrota de Atenas ante Esparta", "anio": -404},
+    {"texto": "Grecia pasa a dominio romano", "anio": -146},
+    {"texto": "Augusto se convierte en emperador", "anio": -27},
+    {"texto": "Edicto de Caracalla: ciudadanía para casi todos", "anio": 212},
+    {"texto": "Edicto de Milán: tolerancia a los cristianos", "anio": 313},
+    {"texto": "Caída del Imperio romano de Occidente", "anio": 476}
+   ],
+   "secuencias": [
+    {"titulo": "Ordena las etapas de la historia de Roma", "items": ["Monarquía", "República", "Imperio", "Caída del Imperio de Occidente"]}
+   ],
+   "conceptos": [
+    {"termino": "Polis", "definicion": "Ciudad-Estado griega con gobierno propio"},
+    {"termino": "Democracia", "definicion": "Gobierno en que decide la ciudadanía"},
+    {"termino": "Ciudadano", "definicion": "Miembro de la comunidad con derechos políticos"},
+    {"termino": "República", "definicion": "Poder repartido en varias instituciones elegidas"},
+    {"termino": "Imperio", "definicion": "Estado que domina un territorio muy extenso y a otros pueblos"},
+    {"termino": "Romanización", "definicion": "Adopción de la cultura romana por los pueblos conquistados"},
+    {"termino": "Derecho", "definicion": "Conjunto de normas que regula la convivencia"}
+   ]
+  },
+  {
+   "unidad": 2,
+   "nombre": "La Edad Media",
+   "texto": "Unidad 3 del texto · páginas 88 a 127",
+   "preguntas": [
+    {"id": "7-2-01", "tipo": "opcion", "pregunta": "¿Entre qué siglos se ubica la Edad Media?", "opciones": ["Entre los siglos V y XV", "Entre los siglos I y V", "Entre los siglos XVI y XVIII", "Entre los siglos XIX y XX"], "correcta": 0, "explica": "Va de la caída de Roma (476) a fines del siglo XV.", "pag": 90},
+    {"id": "7-2-02", "tipo": "opcion", "pregunta": "¿Qué tres tradiciones confluyeron en la Europa medieval?", "opciones": ["La romana, la germana y la cristiana", "La egipcia, la china y la maya", "La inca, la azteca y la maya", "La griega, la persa y la india"], "correcta": 0, "explica": "De esa mezcla nació la civilización europea.", "pag": 92},
+    {"id": "7-2-03", "tipo": "opcion", "pregunta": "¿Quién fue coronado emperador en el año 800 y unificó gran parte de Europa occidental?", "opciones": ["Carlomagno", "Augusto", "Napoleón", "Constantino"], "correcta": 0, "explica": "Su imperio se dividió tras su muerte y se fortaleció el feudalismo.", "pag": 98},
+    {"id": "7-2-04", "tipo": "opcion", "pregunta": "¿En qué se basaba el feudalismo?", "opciones": ["En lazos de fidelidad: el vasallo servía a su señor a cambio de protección y tierras", "En elecciones democráticas", "En el comercio por mar", "En la igualdad entre todas las personas"], "correcta": 0, "explica": "El señor entregaba un feudo y el vasallo le juraba fidelidad y ayuda militar.", "pag": 100},
+    {"id": "7-2-05", "tipo": "opcion", "pregunta": "¿Quiénes trabajaban la tierra en el feudo y debían entregar parte de su producción al señor?", "opciones": ["Los campesinos y siervos", "Los nobles", "Los obispos", "Los comerciantes"], "correcta": 0, "explica": "Los siervos estaban ligados a la tierra y no podían dejarla libremente.", "pag": 100},
+    {"id": "7-2-06", "tipo": "vf", "pregunta": "La Iglesia católica fue una institución que unía a Europa en la Edad Media.", "correcta": true, "explica": "Organizaba la vida religiosa, la educación y conservaba saberes en los monasterios.", "pag": 102},
+    {"id": "7-2-07", "tipo": "opcion", "pregunta": "¿Qué ocurrió en 1095?", "opciones": ["El papa Urbano II convocó la Primera Cruzada", "Cayó Constantinopla", "Colón llegó a América", "Cayó el Imperio romano"], "correcta": 0, "explica": "Las cruzadas fueron expediciones militares cristianas hacia el Cercano Oriente.", "pag": 116},
+    {"id": "7-2-08", "tipo": "opcion", "pregunta": "¿Qué cambios hicieron crecer la población en la Plena Edad Media?", "opciones": ["Innovaciones agrícolas como el arado pesado y la rotación de cultivos", "La llegada de la imprenta", "La industria a vapor", "El descubrimiento de América"], "correcta": 0, "explica": "Con más alimentos creció la población y renacieron el comercio y las ciudades.", "pag": 112},
+    {"id": "7-2-09", "tipo": "opcion", "pregunta": "¿Qué eran los gremios medievales?", "opciones": ["Asociaciones de personas del mismo oficio en las ciudades", "Ejércitos de caballeros", "Monasterios de monjas", "Escuelas para campesinos"], "correcta": 0, "explica": "Regulaban precios, calidad y la formación de aprendices.", "pag": 120},
+    {"id": "7-2-10", "tipo": "opcion", "pregunta": "¿Qué institución educativa nació en la Edad Media y sigue existiendo hoy?", "opciones": ["La universidad", "La escuela pública obligatoria", "El liceo técnico", "El jardín infantil"], "correcta": 0, "explica": "La Universidad de Bolonia, del siglo XII, se considera la primera.", "pag": 122},
+    {"id": "7-2-11", "tipo": "vf", "pregunta": "La Edad Media fue una época en que no hubo ningún avance ni cambio.", "correcta": false, "explica": "Hubo innovaciones agrícolas, renacimiento urbano, universidades y una gran riqueza cultural.", "pag": 124},
+    {"id": "7-2-12", "tipo": "opcion", "pregunta": "¿Qué hecho de 1453 se usa a menudo para marcar el fin de la Edad Media?", "opciones": ["La toma de Constantinopla por los turcos otomanos", "La coronación de Carlomagno", "La Primera Cruzada", "La caída de Roma"], "correcta": 0, "explica": "Otro hito de cierre es la llegada de Colón a América en 1492.", "pag": 126},
+    {"id": "7-2-13", "tipo": "opcion", "pregunta": "¿Qué era una economía autárquica, como la del feudo?", "opciones": ["Una economía que producía casi todo lo que consumía, con poco comercio", "Una economía basada en exportar a otros continentes", "Una economía con bancos y monedas en todas partes", "Una economía industrial"], "correcta": 0, "explica": "En la Alta Edad Media el comercio y las ciudades decayeron.", "pag": 100}
+   ],
+   "hitos": [
+    {"texto": "Caída del Imperio romano de Occidente", "anio": 476},
+    {"texto": "Carlomagno es coronado emperador", "anio": 800},
+    {"texto": "Auge del feudalismo", "anio": 900},
+    {"texto": "Gregorio VII: el papa sobre reyes y emperadores", "anio": 1075},
+    {"texto": "Primera Cruzada", "anio": 1095},
+    {"texto": "Los turcos toman Constantinopla", "anio": 1453},
+    {"texto": "Colón llega a América", "anio": 1492}
+   ],
+   "secuencias": [
+    {"titulo": "Ordena las etapas de la Edad Media", "items": ["Alta Edad Media", "Plena Edad Media", "Baja Edad Media"]}
+   ],
+   "conceptos": [
+    {"termino": "Feudalismo", "definicion": "Sistema basado en lazos entre señores, vasallos y campesinos"},
+    {"termino": "Vasallaje", "definicion": "Juramento de fidelidad a un señor a cambio de protección"},
+    {"termino": "Feudo", "definicion": "Tierra que el señor entregaba a su vasallo"},
+    {"termino": "Siervo", "definicion": "Campesino ligado a la tierra del señor"},
+    {"termino": "Gremio", "definicion": "Asociación de artesanos del mismo oficio"},
+    {"termino": "Burgo", "definicion": "Ciudad medieval donde vivían comerciantes y artesanos"},
+    {"termino": "Cruzadas", "definicion": "Expediciones militares cristianas al Cercano Oriente"}
+   ]
+  },
+  {
+   "unidad": 3,
+   "nombre": "Civilizaciones americanas",
+   "texto": "Unidad 4 del texto · páginas 128 a 165",
+   "preguntas": [
+    {"id": "7-3-01", "tipo": "opcion", "pregunta": "¿Cómo se organizaban políticamente los mayas?", "opciones": ["En ciudades independientes, cada una con su propio señor", "En un solo imperio centralizado", "En una república con Senado", "En feudos gobernados por un rey europeo"], "correcta": 0, "explica": "Ciudades como Tikal, Palenque y Copán eran rivales y aliadas entre sí.", "pag": 132},
+    {"id": "7-3-02", "tipo": "opcion", "pregunta": "¿Dónde y cuándo fundaron los aztecas su capital Tenochtitlan?", "opciones": ["En una isla del lago Texcoco, en 1325", "En la cordillera de los Andes, en 1438", "En la península de Yucatán, en 250", "En el río Biobío, en 1541"], "correcta": 0, "explica": "Sobre esa ciudad se levanta hoy Ciudad de México.", "pag": 134},
+    {"id": "7-3-03", "tipo": "opcion", "pregunta": "¿Qué eran las chinampas de los aztecas?", "opciones": ["Huertos artificiales construidos sobre el agua de los lagos", "Templos con forma de pirámide", "Caminos de piedra en la montaña", "Barcos de guerra"], "correcta": 0, "explica": "Permitían cultivar en una zona lacustre y alimentar a una gran ciudad.", "pag": 136},
+    {"id": "7-3-04", "tipo": "opcion", "pregunta": "¿Qué técnica agrícola usaban los incas para cultivar en las laderas de los cerros?", "opciones": ["Andenes o terrazas", "Chinampas", "Milpas sobre el lago", "Invernaderos de vidrio"], "correcta": 0, "explica": "Los andenes evitaban la erosión y aprovechaban distintos pisos ecológicos.", "pag": 144},
+    {"id": "7-3-05", "tipo": "opcion", "pregunta": "¿Cómo se llamaba el Imperio inca?", "opciones": ["Tahuantinsuyo", "Tenochtitlan", "Mesoamérica", "Mayapán"], "correcta": 0, "explica": "Significa «las cuatro regiones»; su capital era el Cusco.", "pag": 146},
+    {"id": "7-3-06", "tipo": "opcion", "pregunta": "¿Qué era el ayllu?", "opciones": ["La comunidad familiar base de la sociedad andina", "El templo principal del Cusco", "Un tipo de pirámide maya", "El ejército azteca"], "correcta": 0, "explica": "Sus miembros trabajaban la tierra en conjunto y se ayudaban (reciprocidad).", "pag": 146},
+    {"id": "7-3-07", "tipo": "vf", "pregunta": "Los incas construyeron una gran red de caminos, el Qhapaq Ñan, que llegaba hasta el actual Chile.", "correcta": true, "explica": "Unía el imperio y permitía mover ejércitos, mensajeros (chasquis) y productos.", "pag": 148},
+    {"id": "7-3-08", "tipo": "opcion", "pregunta": "¿Cómo obtenía recursos el Imperio azteca de los pueblos que dominaba?", "opciones": ["Cobrándoles tributos", "Comprándoles todo con oro", "Pidiendo préstamos a Europa", "No les pedía nada"], "correcta": 0, "explica": "El tributo y el comercio sostenían la economía azteca.", "pag": 142},
+    {"id": "7-3-09", "tipo": "opcion", "pregunta": "¿Qué conquistador español tomó Tenochtitlan en 1521?", "opciones": ["Hernán Cortés", "Francisco Pizarro", "Pedro de Valdivia", "Diego de Almagro"], "correcta": 0, "explica": "Pizarro, en cambio, inició la conquista del Imperio inca desde 1532.", "pag": 164},
+    {"id": "7-3-10", "tipo": "opcion", "pregunta": "¿Qué es el patrimonio inmaterial?", "opciones": ["Tradiciones vivas como fiestas, música, lenguas y saberes", "Solo los edificios antiguos", "El dinero de un país", "Los recursos minerales"], "correcta": 0, "explica": "Por ejemplo, el baile chino o la fiesta de La Tirana.", "pag": 154},
+    {"id": "7-3-11", "tipo": "vf", "pregunta": "La identidad latinoamericana se formó solo con la herencia europea.", "correcta": false, "explica": "Confluyen herencias indígenas, europeas, africanas y de otras migraciones.", "pag": 150},
+    {"id": "7-3-12", "tipo": "opcion", "pregunta": "¿En qué año el Estado de Chile reconoció legalmente al pueblo tribal afrodescendiente chileno?", "opciones": ["2019", "1810", "1888", "1925"], "correcta": 0, "explica": "Su presencia es especialmente importante en la Región de Arica y Parinacota.", "pag": 158},
+    {"id": "7-3-13", "tipo": "opcion", "pregunta": "¿Qué cultivo fue la base de la alimentación en Mesoamérica?", "opciones": ["El maíz", "El trigo", "El arroz", "La cebada"], "correcta": 0, "explica": "La milpa combinaba maíz, porotos y zapallo.", "pag": 136}
+   ],
+   "hitos": [
+    {"texto": "Inicio del apogeo maya en la selva", "anio": 250},
+    {"texto": "Colapso de las ciudades mayas de la selva", "anio": 800},
+    {"texto": "Fundación de Tenochtitlan", "anio": 1325},
+    {"texto": "Los incas inician su gran expansión", "anio": 1438},
+    {"texto": "Hernán Cortés conquista Tenochtitlan", "anio": 1521},
+    {"texto": "Los españoles ejecutan a Atahualpa", "anio": 1533},
+    {"texto": "Cae la última ciudad maya independiente", "anio": 1697}
+   ],
+   "secuencias": [],
+   "conceptos": [
+    {"termino": "Mesoamérica", "definicion": "Región cultural de mayas y aztecas, en México y Centroamérica"},
+    {"termino": "Chinampa", "definicion": "Huerto artificial construido sobre el agua"},
+    {"termino": "Andén", "definicion": "Terraza de cultivo en las laderas de los cerros"},
+    {"termino": "Ayllu", "definicion": "Comunidad familiar andina que trabaja en conjunto"},
+    {"termino": "Tributo", "definicion": "Pago que un pueblo dominado entrega a quien lo domina"},
+    {"termino": "Tahuantinsuyo", "definicion": "Nombre del Imperio inca: las cuatro regiones"},
+    {"termino": "Patrimonio", "definicion": "Legado del pasado que se valora y se transmite"}
+   ]
+  }
+ ]
+}

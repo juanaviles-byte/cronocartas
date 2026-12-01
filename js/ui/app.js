@@ -66,6 +66,14 @@ const vistas = {
       jugar.insertAdjacentHTML('afterbegin', '<svg class="icono-jugar" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>');
       menu.append(jugar);
     }
+    // Modo estudio: repaso de una unidad con bitácora para el docente.
+    const estudio = h('button', 'ficha-menu boton-estudio', '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5C5.5 5 8.5 5 12 7c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 7v12.5"/><path d="m15.5 11 1.5 1.5 3-3"/></svg><b>Modo estudio</b><span>Repasa y evalúa una unidad</span>');
+    estudio.onclick = () => { location.hash = '#estudio'; };
+    // Va al lado del botón principal (Jugar o Nueva partida) para no alargar el menú.
+    const ultimo = menu.lastElementChild;
+    const filaMenu = h('div', 'fila-menu');
+    menu.replaceChild(filaMenu, ultimo);
+    filaMenu.append(ultimo, estudio);
     principal.appendChild(menu);
 
     // El resto del menú: fichas con ícono.
@@ -414,6 +422,10 @@ const vistas = {
     return vistaBanco({ volver: volver() });
   },
 
+  async estudio() {
+    const { vistaEstudio } = await import('./estudio.js');
+    return vistaEstudio({ volver: volver() });
+  },
   async docente() {
     const { vistaDocente } = await import('./docente.js');
     return vistaDocente({ volver: volver() });

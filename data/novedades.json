@@ -1,119 +1,154 @@
 {
-  "novedades": [
+ "novedades": [
+  {
+   "id": "bitacora-2026-12-01",
+   "fecha": "2026-12-01",
+   "tipo": "actualizacion",
+   "version": "cc-v113",
+   "titulo": "Bitácora · 1 de diciembre: Modo estudio",
+   "resumen": "Un modo nuevo para repasar cada unidad con preguntas y minijuegos, y una bitácora para el docente por curso y número de lista.",
+   "secciones": [
     {
-      "id": "bitacora-2026-11-25",
-      "fecha": "2026-11-25",
-      "tipo": "actualizacion",
-      "version": "cc-v109",
-      "titulo": "Bitácora · 25 de noviembre: geografía y equilibrio",
-      "resumen": "Un minijuego de geografía en el modo libre, 5° y Fin del Mundo más fuertes, un duelo de la Conquista más parejo y novedades más ordenadas.",
-      "secciones": [
-        {
-          "titulo": "Minijuego de geografía",
-          "puntos": [
-            "En el modo libre, las cartas de Fin del Mundo ahora se sitúan en el mapa de Chile: ¿de dónde viene esta leyenda? Si aciertas, tu activo gana +1 de Saber.",
-            "Funciona con los Personajes, Acontecimientos y Lugares de la expansión. Si una leyenda se cuenta en varias zonas, cualquiera de ellas vale.",
-            "La opción ahora se llama «Línea de tiempo y mapa»: las cartas de curso van a la línea de tiempo, y las de la expansión, al mapa.",
-            "En el marcador, el botón «Mapa» muestra dónde quedó cada carta que situaste.",
-            "Los mapas están hechos con datos geográficos reales, así que las costas son las verdaderas, y funcionan sin internet."
-          ]
-        },
-        {
-          "titulo": "Equilibrio",
-          "puntos": [
-            "Todos los Protagonistas de 5° básico y de Fin del Mundo tienen +10 de resistencia: en el modo libre ya no quedan atrás de los otros mazos.",
-            "Duelo «La Conquista de Chile»: Pedro de Valdivia también da +10 de daño, Diego de Almagro da +1 de Saber y Fundación de ciudades cura 20. Ahora cada bando gana cerca de la mitad de las partidas.",
-            "Probamos los cambios con miles de partidas entre todos los mazos: en el modo libre, todos ganan entre el 44 % y el 54 % de las veces."
-          ]
-        },
-        {
-          "titulo": "Novedades más ordenadas",
-          "puntos": [
-            "Este panel ahora muestra la lista de novedades: toca una para leerla y vuelve a la lista con «Volver».",
-            "Las que todavía no lees llevan la marca «Nueva», y el globo cuenta solo esas."
-          ]
-        },
-        {
-          "titulo": "Lo que viene",
-          "puntos": [
-            "Se acerca una nueva expansión con mitos de todo el mundo. Pronto te contaremos más."
-          ]
-        }
-      ]
+     "titulo": "Modo estudio",
+     "puntos": [
+      "Desde el inicio, «Modo estudio»: eliges tu curso, tu número de lista y la unidad que vas a repasar.",
+      "Cada sesión trae 8 preguntas con retroalimentación y la página del texto escolar, una línea de tiempo, conceptos para unir y una secuencia para ordenar.",
+      "Al final, las preguntas que fallaste vuelven en una segunda oportunidad, y ves tu porcentaje de logro, qué repasar y un consejo.",
+      "El material sale de los Textos del Estudiante de 5° a 8° básico: más de 200 preguntas, 100 hitos y 100 conceptos."
+     ]
     },
     {
-      "id": "imagenes-2026-11-25",
-      "fecha": "2026-11-25",
-      "tipo": "actualizacion",
-      "version": "cc-v110",
-      "titulo": "Escenarios, tableros y marcos más nítidos",
-      "resumen": "Los escenarios de los Lugares, los tableros y los marcos de las cartas se ven más definidos, sobre todo en pantallas grandes.",
-      "secciones": [
-        {
-          "titulo": "Imágenes",
-          "puntos": [
-            "Los 22 escenarios de los Lugares ahora tienen más resolución, ampliados con inteligencia artificial, y se ven nítidos también en pantallas grandes.",
-            "Los 16 tableros y los 13 marcos de las cartas se ampliaron con el mismo método: bordes de metal más limpios y texturas sin manchas.",
-            "El logo del inicio también se ve más definido."
-          ]
-        }
-      ]
+     "titulo": "Para el docente",
+     "puntos": [
+      "Panel docente → «Modo estudio»: resultados por curso y número de lista, preguntas con menor logro y consejos para reforzar en clase.",
+      "Se puede fijar la unidad que se está evaluando, copiar una planilla para Excel y juntar los resultados de varias tablets con un código.",
+      "Nunca se guardan nombres: solo curso y número de lista."
+     ]
     },
     {
-      "id": "bitacora-2026-11",
-      "fecha": "2026-11-24",
-      "tipo": "actualizacion",
-      "version": "cc-v100",
-      "titulo": "Bitácora de cambios · noviembre 2026",
-      "resumen": "72 cartas nuevas, nuevas formas de jugar, un juego más cómodo en celular y tablet, y un equilibrio revisado con 30.000 partidas de prueba.",
-      "secciones": [
-        {
-          "titulo": "Cartas nuevas",
-          "puntos": [
-            "72 cartas nuevas para 5° a 8° básico, cada una con su ilustración y su narración: el juego ya tiene 237 cartas.",
-            "17 Personajes nuevos con voz propia, y nuevos Lugares con su propio escenario de mesa.",
-            "Nuevas ilustraciones para Patrimonio colonial (Iglesia de San Francisco), La escuela y Constitución Política.",
-            "Dorsos propios para Mesopotamia, el Sur y los Pipiolos."
-          ]
-        },
-        {
-          "titulo": "Nuevas formas de jugar",
-          "puntos": [
-            "Nuevos efectos: recuperar una carta del descarte, asedio a la reserva rival, debilitar el próximo ataque, quitar Saber, dar Saber a la reserva y epidemia.",
-            "Nuevas habilidades: contraataque, tenaz, legado y alianza.",
-            "Lugares que curan o protegen a los Protagonistas de su dimensión, y Protagonistas con retirada libre.",
-            "Cada carta entra a la mesa con su propia animación y sonido."
-          ]
-        },
-        {
-          "titulo": "Equilibrio",
-          "puntos": [
-            "Revisamos todas las cartas con 30.000 partidas de prueba.",
-            "Proteger ahora es un escudo: el próximo ataque contra tu activo hace 30 menos de daño (40 en Fin del Mundo).",
-            "Quitar el Lugar y mover Saber traen un respaldo: si no se pueden usar, la carta hace otra cosa, así nunca queda muerta en la mano.",
-            "45 cartas ajustadas: las más fuertes bajan un poco y las más débiles suben.",
-            "Los duelos temáticos quedaron parejos: cada bando gana entre el 45 % y el 55 % de las partidas."
-          ]
-        },
-        {
-          "titulo": "Modo libre",
-          "puntos": [
-            "Tu mazo también puede ser «al azar», igual que el de la tablet.",
-            "Si un mazo salió al azar, «Otra partida» sortea uno nuevo.",
-            "Cada mazo muestra el dorso de uno de sus arquetipos, en vez del reloj de arena."
-          ]
-        },
-        {
-          "titulo": "Celular y tablet",
-          "puntos": [
-            "Desliza el dedo por tu mano para repasar las cartas; si lo dejas quieto, la carta se agranda.",
-            "«Pasar turno» va en la franja central, lejos de los botones del celular.",
-            "El Lugar quedó centrado, y en la tablet vertical las cartas del rival ya no tapan a su activo.",
-            "La burbuja de La Cronista ya no se sale de la pantalla en el tutorial.",
-            "Los sonidos cargan más rápido: ahora son 113 archivos menos."
-          ]
-        }
-      ]
+     "titulo": "Arreglos",
+     "puntos": [
+      "Los escudos que se lanzan seguidos ahora se suman.",
+      "Martín Lutero: si hay un Lugar en juego, lo cambia y roba una carta; si no hay, roba dos.",
+      "El daño extra de cartas como Caupolicán ahora se ve en la carta, y la mesa avisa cuando se quita un Lugar."
+     ]
     }
-  ]
+   ]
+  },
+  {
+   "id": "bitacora-2026-11-25",
+   "fecha": "2026-11-25",
+   "tipo": "actualizacion",
+   "version": "cc-v109",
+   "titulo": "Bitácora · 25 de noviembre: geografía y equilibrio",
+   "resumen": "Un minijuego de geografía en el modo libre, 5° y Fin del Mundo más fuertes, un duelo de la Conquista más parejo y novedades más ordenadas.",
+   "secciones": [
+    {
+     "titulo": "Minijuego de geografía",
+     "puntos": [
+      "En el modo libre, las cartas de Fin del Mundo ahora se sitúan en el mapa de Chile: ¿de dónde viene esta leyenda? Si aciertas, tu activo gana +1 de Saber.",
+      "Funciona con los Personajes, Acontecimientos y Lugares de la expansión. Si una leyenda se cuenta en varias zonas, cualquiera de ellas vale.",
+      "La opción ahora se llama «Línea de tiempo y mapa»: las cartas de curso van a la línea de tiempo, y las de la expansión, al mapa.",
+      "En el marcador, el botón «Mapa» muestra dónde quedó cada carta que situaste.",
+      "Los mapas están hechos con datos geográficos reales, así que las costas son las verdaderas, y funcionan sin internet."
+     ]
+    },
+    {
+     "titulo": "Equilibrio",
+     "puntos": [
+      "Todos los Protagonistas de 5° básico y de Fin del Mundo tienen +10 de resistencia: en el modo libre ya no quedan atrás de los otros mazos.",
+      "Duelo «La Conquista de Chile»: Pedro de Valdivia también da +10 de daño, Diego de Almagro da +1 de Saber y Fundación de ciudades cura 20. Ahora cada bando gana cerca de la mitad de las partidas.",
+      "Probamos los cambios con miles de partidas entre todos los mazos: en el modo libre, todos ganan entre el 44 % y el 54 % de las veces."
+     ]
+    },
+    {
+     "titulo": "Novedades más ordenadas",
+     "puntos": [
+      "Este panel ahora muestra la lista de novedades: toca una para leerla y vuelve a la lista con «Volver».",
+      "Las que todavía no lees llevan la marca «Nueva», y el globo cuenta solo esas."
+     ]
+    },
+    {
+     "titulo": "Lo que viene",
+     "puntos": [
+      "Se acerca una nueva expansión con mitos de todo el mundo. Pronto te contaremos más."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "imagenes-2026-11-25",
+   "fecha": "2026-11-25",
+   "tipo": "actualizacion",
+   "version": "cc-v110",
+   "titulo": "Escenarios, tableros y marcos más nítidos",
+   "resumen": "Los escenarios de los Lugares, los tableros y los marcos de las cartas se ven más definidos, sobre todo en pantallas grandes.",
+   "secciones": [
+    {
+     "titulo": "Imágenes",
+     "puntos": [
+      "Los 22 escenarios de los Lugares ahora tienen más resolución, ampliados con inteligencia artificial, y se ven nítidos también en pantallas grandes.",
+      "Los 16 tableros y los 13 marcos de las cartas se ampliaron con el mismo método: bordes de metal más limpios y texturas sin manchas.",
+      "El logo del inicio también se ve más definido."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bitacora-2026-11",
+   "fecha": "2026-11-24",
+   "tipo": "actualizacion",
+   "version": "cc-v100",
+   "titulo": "Bitácora de cambios · noviembre 2026",
+   "resumen": "72 cartas nuevas, nuevas formas de jugar, un juego más cómodo en celular y tablet, y un equilibrio revisado con 30.000 partidas de prueba.",
+   "secciones": [
+    {
+     "titulo": "Cartas nuevas",
+     "puntos": [
+      "72 cartas nuevas para 5° a 8° básico, cada una con su ilustración y su narración: el juego ya tiene 237 cartas.",
+      "17 Personajes nuevos con voz propia, y nuevos Lugares con su propio escenario de mesa.",
+      "Nuevas ilustraciones para Patrimonio colonial (Iglesia de San Francisco), La escuela y Constitución Política.",
+      "Dorsos propios para Mesopotamia, el Sur y los Pipiolos."
+     ]
+    },
+    {
+     "titulo": "Nuevas formas de jugar",
+     "puntos": [
+      "Nuevos efectos: recuperar una carta del descarte, asedio a la reserva rival, debilitar el próximo ataque, quitar Saber, dar Saber a la reserva y epidemia.",
+      "Nuevas habilidades: contraataque, tenaz, legado y alianza.",
+      "Lugares que curan o protegen a los Protagonistas de su dimensión, y Protagonistas con retirada libre.",
+      "Cada carta entra a la mesa con su propia animación y sonido."
+     ]
+    },
+    {
+     "titulo": "Equilibrio",
+     "puntos": [
+      "Revisamos todas las cartas con 30.000 partidas de prueba.",
+      "Proteger ahora es un escudo: el próximo ataque contra tu activo hace 30 menos de daño (40 en Fin del Mundo).",
+      "Quitar el Lugar y mover Saber traen un respaldo: si no se pueden usar, la carta hace otra cosa, así nunca queda muerta en la mano.",
+      "45 cartas ajustadas: las más fuertes bajan un poco y las más débiles suben.",
+      "Los duelos temáticos quedaron parejos: cada bando gana entre el 45 % y el 55 % de las partidas."
+     ]
+    },
+    {
+     "titulo": "Modo libre",
+     "puntos": [
+      "Tu mazo también puede ser «al azar», igual que el de la tablet.",
+      "Si un mazo salió al azar, «Otra partida» sortea uno nuevo.",
+      "Cada mazo muestra el dorso de uno de sus arquetipos, en vez del reloj de arena."
+     ]
+    },
+    {
+     "titulo": "Celular y tablet",
+     "puntos": [
+      "Desliza el dedo por tu mano para repasar las cartas; si lo dejas quieto, la carta se agranda.",
+      "«Pasar turno» va en la franja central, lejos de los botones del celular.",
+      "El Lugar quedó centrado, y en la tablet vertical las cartas del rival ya no tapan a su activo.",
+      "La burbuja de La Cronista ya no se sale de la pantalla en el tutorial.",
+      "Los sonidos cargan más rápido: ahora son 113 archivos menos."
+     ]
+    }
+   ]
+  }
+ ]
 }

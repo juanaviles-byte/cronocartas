@@ -1,0 +1,169 @@
+{
+ "curso": 5,
+ "fuente": "Texto del Estudiante · Historia, Geografía y Ciencias Sociales 5° básico (Mineduc)",
+ "unidades": [
+  {
+   "unidad": 0,
+   "nombre": "Viajes de descubrimiento y conquista",
+   "texto": "Unidad 2 del texto · páginas 62 a 105",
+   "preguntas": [
+    {"id": "5-0-01", "tipo": "opcion", "pregunta": "¿Qué buscaban los viajes de exploración europeos de fines del siglo XV?", "opciones": ["Una ruta por mar hacia Asia para comerciar especias, sedas y oro", "Tierras vacías donde fundar nuevos reinos", "Escapar de una guerra contra China", "Llevar a los pueblos de América hacia Europa"], "correcta": 0, "explica": "Europa quería comerciar directo con India y China, sin pasar por intermediarios.", "pag": 70},
+    {"id": "5-0-02", "tipo": "opcion", "pregunta": "¿Qué reinos lideraron la exploración de los océanos?", "opciones": ["Portugal y España", "Inglaterra y Francia", "Grecia e Italia", "Holanda y Suecia"], "correcta": 0, "explica": "Portugal exploró la costa de África y España apoyó el viaje de Colón hacia el oeste.", "pag": 70},
+    {"id": "5-0-03", "tipo": "opcion", "pregunta": "¿Cuándo llegó la expedición de Cristóbal Colón a América?", "opciones": ["El 12 de octubre de 1492", "El 18 de septiembre de 1810", "El 12 de febrero de 1541", "El 1 de enero de 1500"], "correcta": 0, "explica": "Colón llegó a la isla de Guanahani, que él llamó San Salvador.", "pag": 70},
+    {"id": "5-0-04", "tipo": "opcion", "pregunta": "¿Qué navegante se dio cuenta de que América era un continente nuevo, y por eso lleva su nombre?", "opciones": ["Américo Vespucio", "Hernando de Magallanes", "Juan Sebastián Elcano", "Vasco Núñez de Balboa"], "correcta": 0, "explica": "Colón creyó haber llegado a Asia; Vespucio planteó que era un «nuevo mundo».", "pag": 70},
+    {"id": "5-0-05", "tipo": "opcion", "pregunta": "¿Quién encontró en 1520 el paso entre el océano Atlántico y el Pacífico, en el sur de América?", "opciones": ["Hernando de Magallanes", "Cristóbal Colón", "Diego de Almagro", "Américo Vespucio"], "correcta": 0, "explica": "Ese paso hoy se llama estrecho de Magallanes y está en Chile.", "pag": 70},
+    {"id": "5-0-06", "tipo": "opcion", "pregunta": "Tras la muerte de Magallanes, ¿quién completó la primera vuelta al mundo?", "opciones": ["Juan Sebastián Elcano", "Pedro de Valdivia", "Vasco Núñez de Balboa", "Francisco Pizarro"], "correcta": 0, "explica": "Elcano volvió a España en 1522 y demostró que se podía dar la vuelta a la Tierra por mar.", "pag": 70},
+    {"id": "5-0-07", "tipo": "opcion", "pregunta": "¿Qué ayudó a los españoles a conquistar tan rápido gran parte de América?", "opciones": ["Las alianzas con pueblos indígenas, sus armas y las enfermedades", "Que América estaba casi deshabitada", "Que los pueblos indígenas pidieron ser gobernados", "Que llegaron millones de soldados"], "correcta": 0, "explica": "Varios pueblos se aliaron con los españoles contra sus enemigos, y las epidemias debilitaron a muchas sociedades.", "pag": 76},
+    {"id": "5-0-08", "tipo": "opcion", "pregunta": "¿Quién encabezó en 1535 la primera expedición española al actual territorio de Chile?", "opciones": ["Diego de Almagro", "Pedro de Valdivia", "Hernán Cortés", "Lautaro"], "correcta": 0, "explica": "Almagro salió del Perú en 1535 y cruzó la cordillera de los Andes.", "pag": 78},
+    {"id": "5-0-09", "tipo": "vf", "pregunta": "La expedición de Almagro encontró grandes riquezas en Chile y cumplió sus expectativas.", "correcta": false, "explica": "Sufrió el frío de la cordillera, no halló el oro que esperaba y volvió al Perú decepcionada.", "pag": 78},
+    {"id": "5-0-10", "tipo": "opcion", "pregunta": "¿Para qué fundaban ciudades los españoles en América?", "opciones": ["Para controlar el territorio desde centros de poder", "Para independizarse del rey de España", "Para entregar las tierras a los pueblos indígenas", "Solo para defenderse de los piratas"], "correcta": 0, "explica": "Desde las ciudades se administraba, se cobraban impuestos y se organizaba la conquista.", "pag": 80},
+    {"id": "5-0-11", "tipo": "opcion", "pregunta": "¿En qué año fundó Pedro de Valdivia la ciudad de Santiago?", "opciones": ["1541", "1492", "1598", "1810"], "correcta": 0, "explica": "Valdivia fundó Santiago del Nuevo Extremo el 12 de febrero de 1541, junto al cerro Huelén (Santa Lucía).", "pag": 78},
+    {"id": "5-0-12", "tipo": "vf", "pregunta": "La principal causa de la caída de la población indígena fueron las enfermedades traídas por los europeos.", "correcta": true, "explica": "La viruela y el sarampión, sumados a la guerra y al trabajo forzado, causaron la catástrofe demográfica.", "pag": 88},
+    {"id": "5-0-13", "tipo": "opcion", "pregunta": "¿Cuál de estos productos viajó desde América hacia Europa después de la conquista?", "opciones": ["La papa", "El trigo", "El caballo", "La vaca"], "correcta": 0, "explica": "La papa, el maíz, el tomate y el cacao son americanos; el trigo y el ganado llegaron desde Europa.", "pag": 90},
+    {"id": "5-0-14", "tipo": "vf", "pregunta": "Después de la conquista, el océano Atlántico se volvió el principal eje del comercio mundial, en lugar del mar Mediterráneo.", "correcta": true, "explica": "Las rutas entre Europa y América hicieron del Atlántico el nuevo centro del comercio.", "pag": 90},
+    {"id": "5-0-15", "tipo": "opcion", "pregunta": "¿Qué misión principal tuvo la Iglesia católica en la conquista de América?", "opciones": ["Evangelizar a los pueblos indígenas", "Financiar los barcos de Colón", "Gobernar las ciudades en lugar del rey", "Prohibir la llegada de europeos"], "correcta": 0, "explica": "Sacerdotes y misioneros enseñaron la fe católica y, a veces, defendieron a los indígenas de los abusos.", "pag": 74},
+    {"id": "5-0-16", "tipo": "opcion", "pregunta": "¿Qué consecuencia tuvo la conquista para los pueblos indígenas?", "opciones": ["Perdieron gran parte de sus tierras, su organización y muchas de sus creencias", "Ganaron más tierras que antes", "Pasaron a gobernar las colonias", "No cambió nada en su vida"], "correcta": 0, "explica": "Los españoles impusieron su lengua, su religión y sus formas de organización.", "pag": 94}
+   ],
+   "hitos": [
+    {"texto": "Colón llega a América", "anio": 1492},
+    {"texto": "Vasco Núñez de Balboa ve el océano Pacífico", "anio": 1513},
+    {"texto": "Magallanes cruza el estrecho que lleva su nombre", "anio": 1520},
+    {"texto": "Hernán Cortés conquista Tenochtitlan", "anio": 1521},
+    {"texto": "Elcano completa la primera vuelta al mundo", "anio": 1522},
+    {"texto": "Pizarro inicia la conquista del Imperio inca", "anio": 1532},
+    {"texto": "Diego de Almagro parte hacia Chile", "anio": 1535},
+    {"texto": "Pedro de Valdivia funda Santiago", "anio": 1541}
+   ],
+   "secuencias": [],
+   "conceptos": [
+    {"termino": "Exploración", "definicion": "Viaje para conocer territorios y rutas que no se conocían"},
+    {"termino": "Conquista", "definicion": "Dominio de un territorio y su población por la fuerza"},
+    {"termino": "Hueste", "definicion": "Grupo armado que acompañaba a un conquistador y costeaba su viaje"},
+    {"termino": "Capitulación", "definicion": "Contrato entre el rey y un conquistador que fijaba lo que podía hacer y ganar"},
+    {"termino": "Evangelización", "definicion": "Enseñanza de la fe cristiana a otros pueblos"},
+    {"termino": "Catástrofe demográfica", "definicion": "Caída brusca de la población por enfermedades, guerras y abusos"},
+    {"termino": "Mestizaje", "definicion": "Mezcla entre personas de distintos orígenes"}
+   ]
+  },
+  {
+   "unidad": 1,
+   "nombre": "La Colonia en Chile",
+   "texto": "Unidad 3 del texto · páginas 106 a 147",
+   "preguntas": [
+    {"id": "5-1-01", "tipo": "opcion", "pregunta": "¿Qué autoridad representaba directamente al rey en un virreinato?", "opciones": ["El virrey", "El cabildo", "El encomendero", "El párroco"], "correcta": 0, "explica": "El virrey gobernaba en nombre del rey; Chile dependía del Virreinato del Perú.", "pag": 112},
+    {"id": "5-1-02", "tipo": "opcion", "pregunta": "¿Cuál era la principal función de la Real Audiencia?", "opciones": ["Ser el máximo tribunal de justicia en América", "Cobrar los impuestos del puerto", "Dirigir el ejército de la frontera", "Elegir al rey de España"], "correcta": 0, "explica": "La Real Audiencia impartía justicia en nombre del rey.", "pag": 112},
+    {"id": "5-1-03", "tipo": "opcion", "pregunta": "¿Qué era el monopolio comercial?", "opciones": ["La obligación de comerciar solo con España y por puertos autorizados", "La libertad de vender a cualquier país", "Un impuesto que cobraba la Iglesia", "Un mercado indígena de trueque"], "correcta": 0, "explica": "España controlaba todo el comercio de sus colonias para su propio beneficio.", "pag": 112},
+    {"id": "5-1-04", "tipo": "opcion", "pregunta": "¿Qué era la encomienda?", "opciones": ["Un grupo de indígenas entregado a un español, que debía evangelizarlos y recibía su trabajo", "Un barco que traía cartas desde España", "Un acuerdo de paz con los mapuche", "Una escuela para hijos de españoles"], "correcta": 0, "explica": "En la práctica, la encomienda fue una forma de trabajo forzado con muchos abusos.", "pag": 134},
+    {"id": "5-1-05", "tipo": "opcion", "pregunta": "¿Qué grupo llegó a ser el más numeroso en Chile hacia fines de la Colonia?", "opciones": ["Los mestizos", "Los españoles peninsulares", "Los africanos", "Los criollos"], "correcta": 0, "explica": "El mestizaje entre españoles e indígenas fue muy intenso durante toda la Colonia.", "pag": 118},
+    {"id": "5-1-06", "tipo": "opcion", "pregunta": "¿Según qué se ordenaba la sociedad colonial?", "opciones": ["Según el origen étnico de las personas", "Según la edad de cada uno", "Según la ciudad donde vivían", "Según sus notas en la escuela"], "correcta": 0, "explica": "Era una sociedad jerarquizada: los españoles arriba y los indígenas y africanos abajo.", "pag": 118},
+    {"id": "5-1-07", "tipo": "opcion", "pregunta": "¿Qué batalla de 1598 significó una gran derrota española y la pérdida de las ciudades al sur del Biobío?", "opciones": ["Curalaba", "Rancagua", "Chacabuco", "Maipú"], "correcta": 0, "explica": "Tras Curalaba, el río Biobío se volvió la frontera entre españoles y mapuche.", "pag": 130},
+    {"id": "5-1-08", "tipo": "opcion", "pregunta": "¿Qué río se convirtió en la frontera entre el territorio español y el mapuche?", "opciones": ["El río Biobío", "El río Mapocho", "El río Loa", "El río Maule"], "correcta": 0, "explica": "Al norte del Biobío dominaban los españoles; al sur, los mapuche.", "pag": 130},
+    {"id": "5-1-09", "tipo": "opcion", "pregunta": "¿Qué eran los parlamentos?", "opciones": ["Reuniones entre autoridades españolas y mapuche para acordar paz y comercio", "Las sesiones del Congreso Nacional", "Juicios contra los encomenderos", "Fiestas religiosas de la Colonia"], "correcta": 0, "explica": "En los parlamentos se negociaban acuerdos; el de Quilín, en 1641, fue uno de los primeros.", "pag": 136},
+    {"id": "5-1-10", "tipo": "vf", "pregunta": "En la frontera del Biobío solo hubo guerra: nunca hubo comercio entre españoles y mapuche.", "correcta": false, "explica": "Además de la guerra hubo comercio, mestizaje e intercambio cultural en la vida fronteriza.", "pag": 130},
+    {"id": "5-1-11", "tipo": "vf", "pregunta": "La Iglesia católica fue muy importante en la educación y la vida diaria durante la Colonia.", "correcta": true, "explica": "Las fiestas, el calendario, la educación y la caridad estaban ligados a la Iglesia.", "pag": 114},
+    {"id": "5-1-12", "tipo": "opcion", "pregunta": "¿Qué era el Real Situado?", "opciones": ["Dinero enviado desde el Perú para pagar al ejército de la frontera", "Un palacio del gobernador en Santiago", "Un impuesto que pagaban los mapuche", "El puerto autorizado para comerciar"], "correcta": 0, "explica": "Con el Real Situado se mantuvo un ejército permanente en la frontera.", "pag": 130},
+    {"id": "5-1-13", "tipo": "opcion", "pregunta": "En el siglo XVII, Chile vendía sobre todo sebo y cueros al Perú. ¿De qué actividad provenían?", "opciones": ["De la ganadería", "De la minería del cobre", "De la pesca", "De la industria textil"], "correcta": 0, "explica": "Las grandes estancias criaban ganado; el sebo servía para hacer velas y jabón.", "pag": 120},
+    {"id": "5-1-14", "tipo": "opcion", "pregunta": "¿Qué es el sincretismo cultural?", "opciones": ["La mezcla de creencias y costumbres de distintas culturas", "La separación completa entre dos culturas", "La desaparición de todas las tradiciones", "La copia exacta de la cultura española"], "correcta": 0, "explica": "Por ejemplo, fiestas religiosas que unen elementos católicos e indígenas, como La Tirana.", "pag": 118},
+    {"id": "5-1-15", "tipo": "vf", "pregunta": "Por el patronato, el rey apoyaba a la Iglesia y esta se encargaba de evangelizar en América.", "correcta": true, "explica": "El patronato regulaba las obligaciones entre la Corona y la Iglesia.", "pag": 114},
+    {"id": "5-1-16", "tipo": "opcion", "pregunta": "¿Qué era la mita?", "opciones": ["Trabajo obligatorio y por turnos que debían hacer los indígenas", "Una moneda de plata", "Un tipo de cultivo andino", "Un cargo del cabildo"], "correcta": 0, "explica": "La mita era de origen inca, pero los españoles la usaron para obtener mano de obra, sobre todo en las minas.", "pag": 134}
+   ],
+   "hitos": [
+    {"texto": "Pedro de Valdivia funda Santiago", "anio": 1541},
+    {"texto": "Muere Pedro de Valdivia en Tucapel", "anio": 1553},
+    {"texto": "Tasa de Santillán regula el trabajo indígena", "anio": 1559},
+    {"texto": "Batalla de Curalaba", "anio": 1598},
+    {"texto": "Se legaliza la esclavitud indígena en Chile", "anio": 1608},
+    {"texto": "Parlamento de Quilín", "anio": 1641},
+    {"texto": "Se decreta el fin de la esclavitud indígena", "anio": 1683},
+    {"texto": "Parlamento de Negrete", "anio": 1726}
+   ],
+   "secuencias": [],
+   "conceptos": [
+    {"termino": "Virreinato", "definicion": "Gran división de América gobernada por un virrey"},
+    {"termino": "Encomienda", "definicion": "Indígenas entregados a un español que recibía su trabajo"},
+    {"termino": "Mita", "definicion": "Trabajo obligatorio por turnos, sobre todo en las minas"},
+    {"termino": "Monopolio comercial", "definicion": "Solo se podía comerciar con España"},
+    {"termino": "Parlamento", "definicion": "Reunión para acordar la paz entre españoles y mapuche"},
+    {"termino": "Patronato", "definicion": "Acuerdo de apoyo mutuo entre la Corona y la Iglesia"},
+    {"termino": "Sincretismo", "definicion": "Mezcla de creencias de distintas culturas"},
+    {"termino": "Frontera", "definicion": "Zona de contacto, guerra y comercio en torno al Biobío"}
+   ]
+  },
+  {
+   "unidad": 2,
+   "nombre": "Zonas naturales de Chile",
+   "texto": "Unidad 1 del texto · páginas 6 a 61",
+   "preguntas": [
+    {"id": "5-2-01", "tipo": "opcion", "pregunta": "¿En cuántas zonas naturales se divide el territorio de Chile?", "opciones": ["Cinco", "Tres", "Siete", "Dieciséis"], "correcta": 0, "explica": "Norte Grande, Norte Chico, Zona Central, Zona Sur y Zona Austral.", "pag": 10},
+    {"id": "5-2-02", "tipo": "opcion", "pregunta": "¿Qué río marca el límite entre el Norte Grande y el Norte Chico?", "opciones": ["El río Copiapó", "El río Biobío", "El río Aconcagua", "El río Maipo"], "correcta": 0, "explica": "Del límite con Perú al río Copiapó se extiende el Norte Grande.", "pag": 16},
+    {"id": "5-2-03", "tipo": "opcion", "pregunta": "¿Qué río marca el límite entre el Norte Chico y la Zona Central?", "opciones": ["El río Aconcagua", "El río Copiapó", "El río Biobío", "El río Loa"], "correcta": 0, "explica": "La Zona Central va del río Aconcagua al río Biobío.", "pag": 22},
+    {"id": "5-2-04", "tipo": "opcion", "pregunta": "¿Qué zona tiene clima desértico y la mayor producción de cobre del país?", "opciones": ["El Norte Grande", "La Zona Sur", "La Zona Austral", "La Zona Central"], "correcta": 0, "explica": "Allí está el desierto de Atacama y grandes minas como Chuquicamata.", "pag": 16},
+    {"id": "5-2-05", "tipo": "opcion", "pregunta": "¿Qué forma de relieve caracteriza al Norte Chico?", "opciones": ["Los valles transversales", "Los fiordos y canales", "La depresión intermedia muy ancha", "Los grandes lagos"], "correcta": 0, "explica": "Los valles transversales van de cordillera a mar y permiten la agricultura.", "pag": 18},
+    {"id": "5-2-06", "tipo": "opcion", "pregunta": "¿Qué zona tiene clima templado mediterráneo y concentra a la mayor parte de la población?", "opciones": ["La Zona Central", "El Norte Grande", "La Zona Austral", "El Norte Chico"], "correcta": 0, "explica": "Su clima y sus suelos favorecen la agricultura y la vida en ciudades.", "pag": 22},
+    {"id": "5-2-07", "tipo": "opcion", "pregunta": "¿Qué zona se caracteriza por abundantes lluvias, bosques y lagos?", "opciones": ["La Zona Sur", "El Norte Grande", "El Norte Chico", "La Zona Central"], "correcta": 0, "explica": "Por eso allí son importantes la actividad forestal y la ganadería.", "pag": 24},
+    {"id": "5-2-08", "tipo": "opcion", "pregunta": "¿Qué zona tiene hielos, fiordos y crianza de ganado ovino?", "opciones": ["La Zona Austral", "La Zona Central", "El Norte Grande", "El Norte Chico"], "correcta": 0, "explica": "Va desde el golfo de Corcovado hasta el territorio antártico chileno.", "pag": 26},
+    {"id": "5-2-09", "tipo": "opcion", "pregunta": "¿Qué es un recurso natural renovable?", "opciones": ["Uno que puede regenerarse, como el agua o los bosques", "Uno que se acaba para siempre al usarlo", "Uno fabricado en una industria", "Uno que solo existe en otros países"], "correcta": 0, "explica": "Aun así, si se usa más rápido de lo que se regenera, también puede agotarse.", "pag": 36},
+    {"id": "5-2-10", "tipo": "vf", "pregunta": "El cobre es un recurso natural renovable.", "correcta": false, "explica": "Los minerales no se regeneran a escala humana: son recursos no renovables.", "pag": 36},
+    {"id": "5-2-11", "tipo": "opcion", "pregunta": "¿Qué es el desarrollo sostenible?", "opciones": ["Satisfacer nuestras necesidades sin quitar esa posibilidad a las generaciones futuras", "Producir lo más posible sin importar el ambiente", "Dejar de usar todos los recursos naturales", "Vivir solo en ciudades grandes"], "correcta": 0, "explica": "Busca equilibrar economía, sociedad y cuidado del medioambiente.", "pag": 42},
+    {"id": "5-2-12", "tipo": "opcion", "pregunta": "Un terremoto es un riesgo natural de origen…", "opciones": ["geológico", "hidrometeorológico", "biológico", "humano"], "correcta": 0, "explica": "Los riesgos geológicos vienen de los movimientos internos de la Tierra, como sismos y erupciones.", "pag": 48},
+    {"id": "5-2-13", "tipo": "opcion", "pregunta": "Las sequías y los aluviones son riesgos de origen…", "opciones": ["hidrometeorológico", "geológico", "biológico", "volcánico"], "correcta": 0, "explica": "Dependen de fenómenos de la atmósfera, como la lluvia y la temperatura.", "pag": 48},
+    {"id": "5-2-14", "tipo": "vf", "pregunta": "El paisaje está formado solo por elementos naturales.", "correcta": false, "explica": "El paisaje une elementos naturales (relieve, agua, vegetación) y culturales (casas, caminos, cultivos).", "pag": 12},
+    {"id": "5-2-15", "tipo": "opcion", "pregunta": "¿Qué ayuda a protegerse de un tsunami en una ciudad costera?", "opciones": ["Conocer las vías de evacuación y las zonas seguras en altura", "Ir a mirar el mar cuando se retira", "Esconderse en el subterráneo", "Esperar en la playa a que pase"], "correcta": 0, "explica": "Si hay un sismo fuerte en la costa, se evacua hacia zonas altas sin esperar alertas.", "pag": 50}
+   ],
+   "hitos": [],
+   "secuencias": [
+    {"titulo": "Ordena las zonas naturales de norte a sur", "items": ["Norte Grande", "Norte Chico", "Zona Central", "Zona Sur", "Zona Austral"]},
+    {"titulo": "Ordena estos límites de norte a sur", "items": ["Límite con Perú", "Río Copiapó", "Río Aconcagua", "Río Biobío", "Golfo de Corcovado"]}
+   ],
+   "conceptos": [
+    {"termino": "Paisaje", "definicion": "Lo que vemos de un lugar: elementos naturales y culturales"},
+    {"termino": "Zona natural", "definicion": "Parte del territorio con clima, relieve y vegetación parecidos"},
+    {"termino": "Relieve", "definicion": "Las formas de la superficie terrestre: cordilleras, valles, planicies"},
+    {"termino": "Clima", "definicion": "Las condiciones de temperatura y lluvia propias de un lugar"},
+    {"termino": "Recurso renovable", "definicion": "Recurso que se puede regenerar, como los bosques"},
+    {"termino": "Recurso no renovable", "definicion": "Recurso que se agota al usarlo, como los minerales"},
+    {"termino": "Desarrollo sostenible", "definicion": "Usar los recursos sin dañar a las futuras generaciones"},
+    {"termino": "Riesgo natural", "definicion": "Posibilidad de daño por un fenómeno de la naturaleza"}
+   ]
+  },
+  {
+   "unidad": 3,
+   "nombre": "Derechos, deberes y participación",
+   "texto": "Unidad 4 del texto · páginas 148 a 187",
+   "preguntas": [
+    {"id": "5-3-01", "tipo": "opcion", "pregunta": "¿Qué son los derechos humanos?", "opciones": ["Derechos que tienen todas las personas por el solo hecho de ser personas", "Premios que el gobierno entrega a quienes se portan bien", "Reglas que solo se aplican a los adultos", "Leyes que cambian según cada ciudad"], "correcta": 0, "explica": "Son universales: valen para todos, sin distinción.", "pag": 152},
+    {"id": "5-3-02", "tipo": "opcion", "pregunta": "¿En qué año se aprobó la Declaración Universal de Derechos Humanos?", "opciones": ["1948", "1810", "1990", "2000"], "correcta": 0, "explica": "La aprobó la Asamblea General de las Naciones Unidas, después de la Segunda Guerra Mundial.", "pag": 154},
+    {"id": "5-3-03", "tipo": "opcion", "pregunta": "¿Qué acuerdo internacional protege especialmente los derechos de niños, niñas y adolescentes?", "opciones": ["La Convención sobre los Derechos del Niño", "El Tratado de Tordesillas", "El Código del Trabajo", "La Constitución de 1833"], "correcta": 0, "explica": "Fue aprobada por la ONU en 1989 y Chile la ratificó en 1990.", "pag": 158},
+    {"id": "5-3-04", "tipo": "vf", "pregunta": "Los derechos humanos los tienen solo los adultos que pueden votar.", "correcta": false, "explica": "Todas las personas tienen derechos humanos, sin importar su edad.", "pag": 152},
+    {"id": "5-3-05", "tipo": "opcion", "pregunta": "¿Por qué las personas tenemos deberes?", "opciones": ["Para que se respeten los derechos de todos", "Para que el gobierno nos castigue", "Porque los derechos no existen", "Solo para cumplir con la escuela"], "correcta": 0, "explica": "Mis derechos terminan donde empiezan los derechos de los demás.", "pag": 166},
+    {"id": "5-3-06", "tipo": "opcion", "pregunta": "¿Cuál es un ejemplo de deber en la escuela?", "opciones": ["Respetar a los compañeros y cuidar los espacios comunes", "Elegir no ir nunca a clases", "Usar el celular durante las pruebas", "Rayar las mesas del curso"], "correcta": 0, "explica": "Cumplir los deberes hace posible una buena convivencia.", "pag": 166},
+    {"id": "5-3-07", "tipo": "opcion", "pregunta": "¿Qué es una organización de la sociedad civil?", "opciones": ["Un grupo de personas que se organiza por un objetivo común, fuera del gobierno", "Un ministerio del gobierno", "Una empresa que busca ganancias", "Un tribunal de justicia"], "correcta": 0, "explica": "Por ejemplo, juntas de vecinos, clubes deportivos o fundaciones.", "pag": 168},
+    {"id": "5-3-08", "tipo": "opcion", "pregunta": "En Chile, ¿cómo trabajan la mayoría de los bomberos?", "opciones": ["Como voluntarios, sin sueldo", "Como funcionarios del Ejército", "Como trabajadores de una empresa privada", "Solo cuando el presidente los llama"], "correcta": 0, "explica": "Bomberos de Chile es una organización de voluntarios: un gran ejemplo de participación.", "pag": 168},
+    {"id": "5-3-09", "tipo": "opcion", "pregunta": "¿Qué grupos necesitan una protección especial de sus derechos?", "opciones": ["Niños y niñas, personas mayores y personas con discapacidad", "Solo las autoridades", "Solo quienes viven en la capital", "Las personas con más dinero"], "correcta": 0, "explica": "Por su situación pueden ser más vulnerables, por eso tienen derechos específicos.", "pag": 158},
+    {"id": "5-3-10", "tipo": "opcion", "pregunta": "¿Qué significa participar?", "opciones": ["Tomar parte en las decisiones y actividades de la comunidad", "Mirar desde lejos lo que hacen otros", "Obedecer sin opinar", "Hacer todo solo y sin ayuda"], "correcta": 0, "explica": "Se puede participar en la escuela, el barrio, organizaciones y la política.", "pag": 174},
+    {"id": "5-3-11", "tipo": "opcion", "pregunta": "¿Cuál es una forma de participar como estudiante?", "opciones": ["Votar en la elección de la directiva de curso", "Pedir que otros decidan por mí", "No asistir a las reuniones", "Esperar a cumplir 18 años"], "correcta": 0, "explica": "La directiva y el centro de estudiantes representan las ideas del curso.", "pag": 176},
+    {"id": "5-3-12", "tipo": "vf", "pregunta": "El Estado debe proteger los derechos de las personas mediante leyes e instituciones.", "correcta": true, "explica": "La Constitución y los tribunales, entre otros, aseguran el respeto de los derechos.", "pag": 154},
+    {"id": "5-3-13", "tipo": "opcion", "pregunta": "Para resolver un problema de la comunidad, ¿qué conviene hacer primero?", "opciones": ["Identificar bien el problema y a quiénes afecta", "Elegir una solución al azar", "Culpar a alguien", "Esperar que se solucione solo"], "correcta": 0, "explica": "Después se buscan causas, se proponen soluciones y se evalúan.", "pag": 176},
+    {"id": "5-3-14", "tipo": "vf", "pregunta": "Para participar en la comunidad hay que tener 18 años.", "correcta": false, "explica": "Votar en elecciones requiere 18 años, pero niños y niñas pueden participar de muchas otras formas.", "pag": 174}
+   ],
+   "hitos": [
+    {"texto": "Declaración de los Derechos del Hombre y del Ciudadano (Francia)", "anio": 1789},
+    {"texto": "Declaración Universal de Derechos Humanos", "anio": 1948},
+    {"texto": "La ONU aprueba la Convención sobre los Derechos del Niño", "anio": 1989},
+    {"texto": "Chile ratifica la Convención sobre los Derechos del Niño", "anio": 1990}
+   ],
+   "secuencias": [
+    {"titulo": "Ordena los pasos para resolver un problema de tu comunidad", "items": ["Identificar el problema", "Investigar sus causas", "Proponer soluciones", "Elegir y aplicar una solución", "Evaluar el resultado"]}
+   ],
+   "conceptos": [
+    {"termino": "Derecho", "definicion": "Lo que toda persona puede exigir para vivir con dignidad"},
+    {"termino": "Deber", "definicion": "Lo que debemos hacer para que se respeten los derechos de todos"},
+    {"termino": "Estado", "definicion": "La sociedad organizada políticamente en un territorio"},
+    {"termino": "Constitución", "definicion": "La ley más importante de un país"},
+    {"termino": "Participación", "definicion": "Tomar parte en las decisiones de la comunidad"},
+    {"termino": "Sociedad civil", "definicion": "Personas organizadas por su cuenta, fuera del gobierno"},
+    {"termino": "Discriminación", "definicion": "Trato injusto a alguien por ser diferente"}
+   ]
+  }
+ ]
+}

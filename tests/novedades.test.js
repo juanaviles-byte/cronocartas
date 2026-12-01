@@ -44,13 +44,14 @@ test('cada novedad se marca leída por separado, al abrirla desde la lista', () 
   assert.equal(noLeidas(N.novedades, almacen), N.novedades.length - 1, 'marcar dos veces no cuenta doble');
 });
 
-test('la bitácora del 25 de noviembre va primera y no anuncia como jugable la expansión oculta', () => {
-  const [b] = N.novedades;
-  assert.equal(b.id, 'bitacora-2026-11-25');
+test('la bitácora del 1 de diciembre (Modo estudio) va primera; ninguna anuncia la expansión oculta', () => {
+  const [b, anterior] = N.novedades;
+  assert.equal(b.id, 'bitacora-2026-12-01');
   assert.ok(b.secciones.length >= 3);
-  const texto = JSON.stringify(b);
-  assert.match(texto, /mapa/i);
-  assert.doesNotMatch(texto, /Zeus|Thor|tipograf/i);
+  assert.match(JSON.stringify(b), /Modo estudio/);
+  assert.equal(anterior.id, 'bitacora-2026-11-25');
+  assert.match(JSON.stringify(anterior), /mapa/i);
+  for (const x of [b, anterior]) assert.doesNotMatch(JSON.stringify(x), /Zeus|Thor|tipograf/i);
 });
 
 test('el panel muestra la lista de novedades y abre cada una al tocarla', () => {

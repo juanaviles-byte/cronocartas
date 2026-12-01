@@ -7,6 +7,7 @@ import { esc } from '../html.js';
 import { renderCarta } from './carta.js';
 import { NOMBRE_DIMENSION } from '../mazos.js';
 import { modoEscuelaActivo } from '../rendimiento.js';
+import { bitacoraEstudio } from './bitacora.js';
 
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 let desbloqueado = false;
@@ -55,7 +56,7 @@ export async function vistaDocente({ volver }) {
     cuerpo.innerHTML = '';
     const tabs = h('div', 'opciones pestanas');
     const pendientes = almacen.listarPropuestas({ estado: 'pendiente' }).length;
-    for (const [k, t] of [['propuestas', `Banco de ideas${pendientes ? ` (${pendientes})` : ''}`], ['editar', 'Editar cartas'], ['cobertura', 'Cobertura OA y MBE'], ['compartir', 'Mover cartas'], ['ajustes', 'Ajustes']]) {
+    for (const [k, t] of [['propuestas', `Banco de ideas${pendientes ? ` (${pendientes})` : ''}`], ['editar', 'Editar cartas'], ['estudio', 'Modo estudio'], ['cobertura', 'Cobertura OA y MBE'], ['compartir', 'Mover cartas'], ['ajustes', 'Ajustes']]) {
       const b = h('button', `opcion chica${pestana === k ? ' elegida' : ''}`, t);
       b.onclick = () => { pestana = k; panel(); };
       tabs.appendChild(b);
@@ -63,7 +64,7 @@ export async function vistaDocente({ volver }) {
     cuerpo.appendChild(tabs);
     const zona = h('div', 'zona-docente');
     cuerpo.appendChild(zona);
-    ({ propuestas, editar, cobertura, compartir, ajustes })[pestana](zona);
+    ({ propuestas, editar, estudio: bitacoraEstudio, cobertura, compartir, ajustes })[pestana](zona);
   }
 
   // ---------- Propuestas ----------
