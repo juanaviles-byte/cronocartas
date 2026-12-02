@@ -126,13 +126,13 @@ function granoRoca() {
 function laderas(mat, rio = null) {
   mat.onBeforeCompile = sh => {
     sh.uniforms.texRoca = { value: granoRoca() };
-    sh.uniforms.zonas = U_LADERA.zonas;
+    sh.uniforms.zonas = U_LADERA.zonas; sh.uniforms.ladNieve = U_LADERA.nieve;
     sh.uniforms.detEsc = U_LADERA.detEsc; sh.uniforms.detCerca = U_LADERA.detCerca;
     sh.uniforms.ladLod = U_LADERA.lod; sh.uniforms.ladFino = U_LADERA.fino; sh.uniforms.ladUmbral = U_LADERA.umbral;
     sh.uniforms.texRio = { value: rio || granoRoca() }; sh.uniforms.hayRio = { value: rio ? 1 : 0 };
     sh.vertexShader = 'varying vec3 vPosW;\nvarying vec3 vNorW;\n' + sh.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvNorW = normalize(mat3(modelMatrix) * objectNormal);');
-    sh.fragmentShader = 'uniform sampler2D texRoca;\nuniform vec4 zonas;\nuniform float detEsc;\nuniform vec2 detCerca;\nuniform float ladLod;\nuniform float ladFino;\nuniform vec2 ladUmbral;\nuniform sampler2D texRio;\nuniform float hayRio;\nvarying vec3 vPosW;\nvarying vec3 vNorW;\n' + sh.fragmentShader
+    sh.fragmentShader = 'uniform sampler2D texRoca;\nuniform vec4 zonas;\nuniform float ladNieve;\nuniform float detEsc;\nuniform vec2 detCerca;\nuniform float ladLod;\nuniform float ladFino;\nuniform vec2 ladUmbral;\nuniform sampler2D texRio;\nuniform float hayRio;\nvarying vec3 vPosW;\nvarying vec3 vNorW;\n' + sh.fragmentShader
       // el río: agua con brillo (lisa y reflejando el cielo), no una zanja oscura
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         float aguaRio = hayRio * texture2D( texRio, vMapUv ).r;
@@ -170,7 +170,7 @@ function laderas(mat, rio = null) {
           float r1 = texture2D( texRoca, q.zy * 1.3 + 0.21 ).r * pesos.x + texture2D( texRoca, q.xz * 1.3 + 0.21 ).r * pesos.y + texture2D( texRoca, q.xy * 1.3 + 0.21 ).r * pesos.z;
           float r2 = texture2D( texRoca, q.yz * 5.3 + 0.57 ).r * pesos.x + texture2D( texRoca, q.zx * 5.3 + 0.57 ).r * pesos.y + texture2D( texRoca, q.yx * 5.3 + 0.57 ).r * pesos.z;   // ejes cruzados: sin patrón repetido
           float r3 = texture2D( texRoca, q.zy * 37.0 ).r * pesos.x + texture2D( texRoca, q.xz * 37.0 ).r * pesos.y + texture2D( texRoca, q.xy * 37.0 ).r * pesos.z;
-          float lumS = dot( diffuseColor.rgb, vec3( 0.3, 0.5, 0.2 ) ), nieve = smoothstep( 0.42, 0.6, lumS );
+          float lumS = dot( diffuseColor.rgb, vec3( 0.3, 0.5, 0.2 ) ), nieve = smoothstep( 0.42, 0.6, lumS ) * ladNieve;
           // roca: gneis gris con bandas y bloques (contraste por umbrales, no rayas)
           float bloques = r1 * 0.55 + r2 * 0.35 + r3 * 0.1;
           vec3 rocaC = mix( vec3( 0.07, 0.078, 0.09 ), vec3( 0.16, 0.17, 0.185 ), smoothstep( 0.25, 0.85, bloques ) );   // gneis gris frío
@@ -184,7 +184,7 @@ function laderas(mat, rio = null) {
           float bajoArbol = 1.0 - smoothstep( zonas.x * 0.85, zonas.x * 1.1, hy + ( r2 - 0.5 ) * 0.5 );
           float claros = smoothstep( 0.3, 0.5, r1 * 0.7 + r2 * 0.5 );
           vec3 bosque = vec3( 0.028, 0.046, 0.026 ) * ( 0.55 + 0.6 * r3 + 0.4 * r2 );
-          c = mix( c, bosque, bajoArbol * claros * smoothstep( 0.06, 0.22, inc ) * zonas.w * ( 1.0 - nieve ) );
+          c = mix( c, bosque, bajoArbol * claros * ( zonas.w > 1.0 ? 1.0 : smoothstep( 0.06, 0.22, inc ) ) * min( zonas.w, 1.0 ) * ( 1.0 - nieve ) );   // zonas.w > 1: bosque también en los llanos
           c = mix( c, rocaC, farallon * zonas.z * ( 1.0 - nieve * 0.7 ) );
           // nieve en las cumbres: manchones en los planos altos, la roca de los farallones asoma
           float nieveC = smoothstep( zonas.y + 0.8, zonas.y + 1.4, hy + ( r1 - 0.5 ) * 1.3 + ( r2 - 0.5 ) * 0.4 ) * ( 1.0 - smoothstep( 0.5, 0.78, inc ) );
@@ -352,7 +352,7 @@ function ponerSol(elev, azim) {
 }
 
 let PARADAS, actual = null;
-var U_LADERA = { zonas: { value: new THREE.Vector4(0, 0, 0, 0) }, detEsc: { value: 10 }, detCerca: { value: new THREE.Vector2(5, 18) }, lod: { value: 5 }, fino: { value: 0 }, umbral: { value: new THREE.Vector2(.3, .62) } };   // laderas: por parada
+var U_LADERA = { nieve: { value: 1 }, zonas: { value: new THREE.Vector4(0, 0, 0, 0) }, detEsc: { value: 10 }, detCerca: { value: new THREE.Vector2(5, 18) }, lod: { value: 5 }, fino: { value: 0 }, umbral: { value: new THREE.Vector2(.3, .62) } };   // laderas: por parada
 const PARADA = QS.get('parada') || 'olimpo';
 async function iniciar() {
   PARADAS = await construirParadas(THREE, { mergeGeometries, mergeVertices, aniso: ANISO, solo: PARADA });
@@ -438,6 +438,7 @@ async function iniciar() {
 
   { const E = ps.escala || .24; U_LADERA.detEsc.value = .5 / E; U_LADERA.detCerca.value.set(120 * E, 420 * E); }   // a la escala de cada parada
   if (ps.zonas) U_LADERA.zonas.value.set(...ps.zonas);
+  U_LADERA.nieve.value = ps.sinNieve ? 0 : 1;
   if (ps.ladera) { const L = ps.ladera; U_LADERA.lod.value = L.lod ?? 5; U_LADERA.fino.value = L.fino ?? 0; U_LADERA.umbral.value.set(...(L.umbral || [.3, .62])); }
   if (ps.cielo) hemi.color.set(ps.cielo); if (ps.suelo) hemi.groundColor.set(ps.suelo); if (ps.luzCielo) hemi.intensity = ps.luzCielo;
   if (ps.agua && !ps.reflejo) agua.material.color.set(ps.agua);

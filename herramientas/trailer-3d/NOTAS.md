@@ -105,3 +105,11 @@
 - Detalle de suelo de cerca en todas las paradas (pasto/grava/guijarros a la escala de cada parada; se apaga con la distancia).
 - La oclusión ambiental se calcula sin el agua ni el cielo (quita la línea tenue del horizonte en Japón).
 - Japón: cedros sin facetas (icosaedro subdividido con vértices fundidos); explanada de tierra y grava con borde irregular y difuso.
+
+## Sesión nocturna del 2 de diciembre de 2026
+- Bitácora completa en BITACORA.md; cuadros de revisión en revision/ (hoja de contacto: revision/hoja-de-contacto.jpg).
+- Regiones nuevas:
+  - Teotihuacan: `python3 gen_region.py teotihuacan -98.84 19.69 .5 .4 --fuente tiles --zalt 12 --zcol 13 --exag 2 --valles --caminos`
+  - China (Wudang): `python3 gen_region.py china 111.0 32.4 .6 .45 --fuente tiles --zalt 12 --zcol 13 --exag 2.2 --valles --caminos --lago-min 1500 --sat .85` (se borró china-rio.png)
+  - Noruega (actual): `python3 gen_region.py noruega 7.25 61.3 1.6 0.9 --fuente tiles --zalt 11 --zcol 12 --exag 3.0 --nieve 1300 --sat .85 --valles --caminos --lago-min 1500 --paredes`
+- Paradas: olimpo, nilo, yokai, asgard, quintosol, jade; cierre en cierre.html.
