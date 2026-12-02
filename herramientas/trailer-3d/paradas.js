@@ -1,0 +1,947 @@
+// Maquetas de arquitectura real para cada parada, con sus materiales y el orden en que se levantan.
+// Unidades: metros reales multiplicados por la escala de cada grupo.
+let THREE, mergeGeometries, mergeVertices, ANISO = 8;
+const TEX = 2048;   // resolución de las texturas de material
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const easeOut = x => 1 - Math.pow(1 - clamp(x), 3);
+const easeBack = x => { x = clamp(x); const c = 1.4; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+
+// ---------- Texturas generadas (ruido fractal): nada copiado de terceros ----------
+function ruido2D(semilla) {
+  const P = new Uint8Array(512); let s = semilla;
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const p = [...Array(256).keys()].sort(() => r() - .5); for (let i = 0; i < 512; i++) P[i] = p[i & 255];
+  const g = (h, x, y) => ((h & 1) ? x : -x) + ((h & 2) ? y : -y);
+  const f = t => t * t * t * (t * (t * 6 - 15) + 10);
+  return (x, y, per = 256) => {
+    const X = Math.floor(x), Y = Math.floor(y), xf = x - X, yf = y - Y, u = f(xf), v = f(yf);
+    const A = (i, j) => P[(P[((X + i) % per + per) % per] + ((Y + j) % per + per) % per) & 511];
+    const l = (a, b, t) => a + (b - a) * t;
+    return l(l(g(A(0, 0), xf, yf), g(A(1, 0), xf - 1, yf), u), l(g(A(0, 1), xf, yf - 1), g(A(1, 1), xf - 1, yf - 1), u), v);
+  };
+}
+function fbm(n, x, y, oct, per) { let a = .5, s = 0, f = 1; for (let o = 0; o < oct; o++) { s += a * n(x * f, y * f, per * f); a *= .5; f *= 2; } return s; }
+function textura(tam, semilla, pintar, repetir = 1) {
+  const c = document.createElement('canvas'); c.width = c.height = tam;
+  const g = c.getContext('2d'), img = g.createImageData(tam, tam), n = ruido2D(semilla);
+  for (let y = 0; y < tam; y++) for (let x = 0; x < tam; x++) {
+    const [r, gg, b] = pintar(n, x / tam, y / tam); const i = (y * tam + x) * 4;
+    img.data[i] = r; img.data[i + 1] = gg; img.data[i + 2] = b; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repetir, repetir);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; return t;
+}
+const PER = 8;
+function marmolPentelico() {   // mármol del Pentélico: blanco cálido con vetas grises, pátina dorada y picaduras
+  const mapa = textura(TEX, 11, (n, u, v) => {
+    const q = fbm(n, u * PER, v * PER, 7, PER);
+    const veta = Math.pow(1 - Math.abs(Math.sin((u * 3 + v * 9 + q * 4) * Math.PI)), 14) * .35;
+    const patina = clamp(fbm(n, u * 2 + 9, v * 2, 3, 2) * 1.2 + .25) * .22;
+    const picado = clamp(fbm(n, u * 16 + 3, v * 16 + 7, 4, 16) * 2.4 - .3) * .12;   // desgaste
+    const k = 1 - veta - q * .06 - picado;
+    return [232 * k - patina * 30 + 6, 224 * k - patina * 38, 206 * k - patina * 62];
+  });
+  return new THREE.MeshStandardMaterial({ map: mapa, roughness: .5, metalness: 0 });
+}
+// Cada tambor y cada bloque sale de una cantera distinta: tonos levemente diferentes
+const TINTES = [[1, 1, 1], [.96, .93, .87], [.92, .91, .9], [1, .96, .89], [.88, .86, .81], [.98, .95, .9], [.85, .84, .81], [1, .98, .95], [.94, .9, .82], [.9, .88, .86]];
+function paletaMarmol(base, semilla) {
+  let s = semilla; const az = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const mats = TINTES.map(t => { const m = base.clone(); m.color = new THREE.Color(...t); m.roughness = .42 + az() * .18; return m; });
+  return () => mats[Math.floor(az() * mats.length)];
+}
+// Paramento de sillares (8 m × 8 m): hileras de ~0,52 m, bloques de largo variable, cada uno con su tono,
+// juntas finas, aristas gastadas y chorreado de pátina bajo cada junta horizontal.
+function sillares(semilla) {
+  const M = 8, filas = 15, altoF = M / filas;
+  let s = semilla * 97 + 13; const az = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const div = [], off = []; for (let f = 0; f < filas; f++) { div.push(4 + Math.floor(az() * 4)); off.push(az() * M); }
+  const hash = (a, b) => { const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return x - Math.floor(x); };
+  const mapa = textura(TEX, semilla, (n, u, v) => {
+    const x = u * M, y = (1 - v) * M, f = Math.floor(y / altoF) % filas, fy = y / altoF - Math.floor(y / altoF);
+    const L = M / div[f], xx = x + off[f], bi = Math.floor(xx / L) % div[f], fx = xx / L - Math.floor(xx / L);
+    const j = Math.min(Math.min(fx, 1 - fx) * L, Math.min(fy, 1 - fy) * altoF);   // distancia a la junta (m)
+    const junta = 1 - .42 * clamp(1 - j / .012) - .08 * clamp(1 - j / .05);
+    const th = hash(f, bi), tono = .9 + .12 * th;
+    const calido = (hash(bi, f + 7) - .5) * .06;
+    const q = fbm(n, u * PER, v * PER, 7, PER);
+    const veta = Math.pow(1 - Math.abs(Math.sin((u * 5 + v * 11 + q * 4 + th * 3) * Math.PI)), 16) * .3;
+    const chorreo = Math.pow(fy, 5) * clamp(n(u * 64, .5 + f * 3.1, 64) * 1.6 + .35) * .16;
+    const picado = clamp(fbm(n, u * 16 + 5, v * 16 + 1, 4, 16) * 2.4 - .3) * .1;
+    const k = tono * junta * (1 - veta - q * .05 - chorreo - picado);
+    return [234 * k * (1 + calido), 225 * k, 205 * k * (1 - calido)];
+  });
+  return new THREE.MeshStandardMaterial({ map: mapa, roughness: .55, metalness: 0 });
+}
+// UV en metros reales proyectadas según la cara (así los sillares no se estiran en cajas largas)
+function uvMetros(geo, M = 8) {
+  const p = geo.attributes.position, nn = geo.attributes.normal, uv = geo.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    const ax = Math.abs(nn.getX(i)), ay = Math.abs(nn.getY(i)), az = Math.abs(nn.getZ(i));
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    if (ay >= ax && ay >= az) uv.setXY(i, x / M, z / M);
+    else if (ax >= az) uv.setXY(i, z / M, y / M);
+    else uv.setXY(i, x / M, y / M);
+  }
+  uv.needsUpdate = true; return geo;
+}
+// ---------- Utilidades de geometría ----------
+function columnaDorica(alto, rb, rt, flautas = 20, tramos = 1, t0 = 0) {
+  // fuste con éntasis y 20 acanaladuras de arista viva; solo la porción [t0, t0+tramos] del fuste (para tambores)
+  const geo = new THREE.CylinderGeometry(1, 1, alto * tramos, flautas * 6, 12, false);
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), yy = p.getY(i);
+    const t = t0 + (yy / (alto * tramos) + .5) * tramos;      // 0 base del fuste .. 1 bajo el capitel
+    const th = Math.atan2(z, x);
+    const r0 = rb + (rt - rb) * t + .022 * rb * Math.sin(Math.PI * t);   // éntasis
+    const fl = 1 - .045 * Math.pow(Math.abs(Math.sin(th * flautas / 2)), .7);
+    const len = Math.hypot(x, z) || 1;
+    if (len > .01) { p.setX(i, x / len * r0 * fl); p.setZ(i, z / len * r0 * fl); }
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+function equino(rAbajo, rArriba, alto) {
+  const pts = [];
+  for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new THREE.Vector2(rAbajo + (rArriba - rAbajo) * Math.pow(t, .55), t * alto)); }
+  return new THREE.LatheGeometry(pts, 48);
+}
+
+// Una pieza de maqueta: posición final, cuándo entra (d) y cómo se mueve al subir
+function pieza(lista, malla, d, dur = .16, modo = 'sube') {
+  malla.castShadow = true; malla.receiveShadow = true;
+  lista.push({ malla, d, dur, modo, pos: malla.position.clone(), rot: malla.rotation.clone(), esc: malla.scale.clone() });
+  return malla;
+}
+function animar(lista, k, hundido) {
+  for (const p of lista) {
+    const e = clamp((k - p.d) / p.dur), m = p.malla;
+    m.visible = e > 0;
+    if (!m.visible) continue;
+    m.position.copy(p.pos); m.rotation.copy(p.rot); m.scale.copy(p.esc);
+    if (p.modo === 'sube') { const s = easeBack(e); m.position.y = p.pos.y - (1 - s) * hundido; m.rotation.y = p.rot.y + (1 - easeOut(e)) * 1.2; }
+    else if (p.modo === 'baja') { const s = easeOut(e); m.position.y = p.pos.y + (1 - s) * hundido * .8; }
+    else if (p.modo === 'gira') { const s = easeBack(e); m.position.y = p.pos.y - (1 - s) * hundido * .6; m.rotation.x = p.rot.x + (1 - s) * p.signo * 1.4; }
+    else if (p.modo === 'emerge') { const s = easeOut(e); m.scale.y = p.esc.y * Math.max(.001, s); }
+    else if (p.modo === 'coloca') { const s = easeOut(e), d = p.desde || { x: 0, y: -2, z: 0 };   // llega desde un costado y encaja
+      m.position.set(p.pos.x + d.x * (1 - s), p.pos.y + d.y * (1 - s), p.pos.z + d.z * (1 - s)); }
+    else if (p.modo === 'iza') { const s = easeOut(e); m.rotation.z = p.rot.z + (1 - s) * 1.45; }   // el mástil se levanta desde tumbado
+    else if (p.modo === 'despliega') { const s = easeOut(e); m.scale.y = p.esc.y * Math.max(.001, s); }   // la vela cae desde la verga
+  }
+}
+
+// ---------- Grecia: el Partenón (447–432 a. C.) sobre la roca de la Acrópolis ----------
+function partenon() {
+  const grupo = new THREE.Group(), lista = [];
+  const marmol = marmolPentelico(), muro = sillares(41);
+  const tono = paletaMarmol(marmol, 7), tonoMuro = paletaMarmol(muro, 3);
+  const ESC = .24;
+  const edificio = new THREE.Group(); edificio.scale.setScalar(ESC); grupo.add(edificio);
+  // (la roca de la Acrópolis ahora es parte del terreno: ver rocaAcropolis)
+  // crepidoma: tres gradas
+  const L = 69.5, A = 30.9;
+  for (let i = 0; i < 3; i++) {
+    const m = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(L + (2 - i) * 1.4, .5, A + (2 - i) * 1.4)), tonoMuro());
+    m.position.y = -1.25 + i * .5; pieza(lista, m, .12 + i * .04, .14); edificio.add(m);
+  }
+  // peristilo: 8 × 17 columnas dóricas hechas de tambores
+  const ejesX = [], ejesZ = [];
+  for (let i = 0; i < 17; i++) ejesX.push(-33.55 + i * 67.1 / 16);
+  for (let j = 0; j < 8; j++) ejesZ.push(-14.25 + j * 28.5 / 7);
+  const cols = [];
+  ejesX.forEach((x, i) => ejesZ.forEach((z, j) => { if (i === 0 || i === 16 || j === 0 || j === 7) cols.push([x, z]); }));
+  const FUSTE = 9.57, TAMB = 4;
+  const geoT = []; for (let k = 0; k < TAMB; k++) geoT.push(columnaDorica(FUSTE, .95, .74, 20, 1 / TAMB, k / TAMB));
+  const geoEq = equino(.76, 1.0, .5), geoAb = new THREE.BoxGeometry(2.03, .36, 2.03);
+  cols.forEach(([x, z]) => {
+    const orden = (x + 34) / 68;   // la ola avanza de oriente a poniente
+    for (let k = 0; k < TAMB; k++) {
+      const m = new THREE.Mesh(geoT[k], tono()); m.position.set(x, FUSTE * (k + .5) / TAMB, z); m.rotation.y = Math.sin(x * 7.1 + z * 3.3 + k) * Math.PI;
+      pieza(lista, m, .22 + k * .07 + orden * .12, .12); edificio.add(m);
+    }
+    const eq = new THREE.Mesh(geoEq, tono()); eq.position.set(x, FUSTE, z); pieza(lista, eq, .52 + orden * .08, .1); edificio.add(eq);
+    const ab = new THREE.Mesh(geoAb, tono()); ab.position.set(x, FUSTE + .5 + .18, z); pieza(lista, ab, .55 + orden * .08, .1); edificio.add(ab);
+  });
+  // naos (cella) al interior
+  const naos = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(59, 10.4, 21.7)), muro); naos.position.y = 5.2; pieza(lista, naos, .2, .25); edificio.add(naos);
+  // entablamento: arquitrabe, friso de triglifos y metopas, cornisa
+  const y0 = 10.43;
+  const arq = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(69.1, 1.35, 30.5)), tonoMuro()); arq.position.y = y0 + .675; pieza(lista, arq, .66, .1, 'baja'); edificio.add(arq);
+  const fri = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(68.7, 1.35, 30.1)), tonoMuro()); fri.position.y = y0 + 1.35 + .675; pieza(lista, fri, .72, .1, 'baja'); edificio.add(fri);
+  const trig = [];
+  const geoTr = new THREE.BoxGeometry(.85, 1.35, .14);
+  const ranura = new THREE.BoxGeometry(.1, 1.15, .02);
+  const geoTrig = mergeGeometries([geoTr, ...[-.21, 0, .21].map(dx => ranura.clone().translate(dx, -.05, .075))]);
+  const marmolSombra = marmol.clone(); marmolSombra.color = new THREE.Color(.74, .72, .68);
+  const ponerTrig = (x, z, ry) => { const m = new THREE.Mesh(geoTrig, marmolSombra); m.position.set(x, y0 + 2.025, z); m.rotation.y = ry; trig.push(m); };
+  for (let i = 0; i < 33; i++) { const x = -33.55 + i * 67.1 / 32; ponerTrig(x, 15.12, 0); ponerTrig(x, -15.12, Math.PI); }
+  for (let j = 0; j < 15; j++) { const z = -14.25 + j * 28.5 / 14; ponerTrig(34.42, z, Math.PI / 2); ponerTrig(-34.42, z, -Math.PI / 2); }
+  trig.forEach((m, i) => { pieza(lista, m, .74 + (i % 33) * .002, .08, 'baja'); edificio.add(m); });
+  const cor = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(70.3, .62, 31.7)), tonoMuro()); cor.position.y = y0 + 2.7 + .31; pieza(lista, cor, .8, .08, 'baja'); edificio.add(cor);
+  // frontones (inclinación de unos 13,5°) y tejado de tejas de mármol
+  const yC = y0 + 3.32, semi = 15.85, altoF = Math.tan(13.5 * Math.PI / 180) * semi;
+  const tri = new THREE.Shape([new THREE.Vector2(-semi, 0), new THREE.Vector2(semi, 0), new THREE.Vector2(0, altoF)]);
+  [-1, 1].forEach(s => {
+    const g = new THREE.ExtrudeGeometry(tri, { depth: 1.0, bevelEnabled: false }); g.rotateY(Math.PI / 2);
+    const m = new THREE.Mesh(g, tono()); m.position.set(s * 34.6 - (s > 0 ? 1.0 : 0), yC, 0); pieza(lista, m, .84, .1, 'baja'); edificio.add(m);
+    const g2 = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-semi + 1.1, .35), new THREE.Vector2(semi - 1.1, .35), new THREE.Vector2(0, altoF - .5)]), { depth: .3, bevelEnabled: false });
+    g2.rotateY(Math.PI / 2);
+    const t = new THREE.Mesh(g2, marmolSombra); t.position.set(s * 35.1 - (s > 0 ? .3 : 0), yC, 0); pieza(lista, t, .86, .1, 'baja'); edificio.add(t);
+  });
+  const tejas = textura(TEX, 31, (n, u, v) => { const k = .82 + .18 * Math.pow(Math.abs(Math.sin(u * Math.PI * 16)), .3) - .08 * (Math.sin(v * Math.PI * 24) > .9 ? 1 : 0) + n(u * 8, v * 8, 8) * .05; return [228 * k, 220 * k, 202 * k]; });
+  tejas.repeat.set(6, 3);
+  const matTejas = new THREE.MeshStandardMaterial({ map: tejas, roughness: .6 });
+  const larg = Math.hypot(semi, altoF);
+  [-1, 1].forEach(s => {
+    const g = new THREE.BoxGeometry(70.3, .25, larg + .3); g.translate(0, 0, s * (larg + .3) / 2);
+    const m = new THREE.Mesh(g, matTejas); m.position.set(0, yC + altoF, 0); m.rotation.x = s * Math.atan2(altoF, semi);
+    const pz = pieza(lista, m, .9, .1, 'gira'); lista[lista.length - 1].signo = s; edificio.add(m);
+  });
+  return { grupo, lista, armar: k => animar(lista, k, 16), escala: ESC, levante: .45 };
+}
+
+// ---------- La roca de la Acrópolis como parte del terreno ----------
+// Una malla local sobre el mapa: en el borde coincide con el suelo (misma textura satelital, misma altura) y
+// hacia adentro sube en talud de derrubios, paredes con estratos, aristas y grietas, hasta una meseta plana.
+// Su color sale del terreno que la rodea. reg: utilidades de la región (escena3d.html).
+const suave = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+export function rocaAcropolis(reg, centro, { a = 11.5, b = 6.5, H = 2.8, paso = .1 } = {}) {
+  const n = ruido2D(5), n2 = ruido2D(17), n3 = ruido2D(29), EX = 1.85;
+  const geo = new THREE.PlaneGeometry(2 * a * EX, 2 * b * EX, Math.round(2 * a * EX / paso), Math.round(2 * b * EX / paso));
+  geo.rotateX(-Math.PI / 2);
+  const p = geo.attributes.position, uv = geo.attributes.uv, cnt = p.count;
+  const base = new Float32Array(cnt), alto = new Float32Array(cnt);
+  const col = new Float32Array(cnt * 4), mez = new Float32Array(cnt);
+  const nivel = centro.y, techo = nivel + H;
+  // contorno de la roca (óvalo casi rectangular con borde irregular)
+  const radio = (X, Z) => Math.pow(Math.pow(Math.abs(X / a), 3.2) + Math.pow(Math.abs(Z / b), 3.2), 1 / 3.2)
+    * (1 + .11 * n(X * .09 + 3, Z * .09 + 3) + .05 * n(X * .33 + 9, Z * .33) + .02 * n(X * 1.1, Z * 1.1));
+  // bajo la roca el suelo se nivela: los cerros de alrededor no la atraviesan
+  const suelo = (X, Z, t) => { const k = suave(1.55, 1.05, radio(X, Z)); return t - k * Math.max(0, t - nivel); };
+  const cb = reg.colorMedio(centro.x, centro.z, a * 1.9);          // color medio del suelo alrededor (sRGB 0–255)
+  const c = new THREE.Color();
+  for (let i = 0; i < cnt; i++) {
+    const X = p.getX(i), Z = p.getZ(i), wx = centro.x + X, wz = centro.z + Z;
+    base[i] = suelo(X, Z, reg.alturaXZ(wx, wz));
+    const [u, v] = reg.uvXZ(wx, wz); uv.setXY(i, u, v);
+    const rr = radio(X, Z);
+    const dentro = suave(1.04, .7, rr);                               // 1 sobre la meseta
+    const T = Math.max(0, techo + .1 * n2(X * .3, Z * .3) - base[i]);
+    // estratos: repisas horizontales con aristas vivas
+    const q = dentro * T / .45, fq = q - Math.floor(q);
+    let h = .45 * dentro * T + .55 * (Math.floor(q) + Math.pow(fq, 2.1)) * .45;
+    // grietas: líneas finas de ruido en cresta, hondas en las paredes y someras en la meseta
+    const pared = 4 * dentro * (1 - dentro);
+    const g1 = Math.pow(1 - Math.abs(n3(X * .42 + Z * .14, Z * .42 - X * .08)), 14);
+    const g2 = Math.pow(1 - Math.abs(n3(X * .95 + 40, Z * .95 + 40)), 18);
+    const grieta = clamp(g1 * pared * 1.1 + g2 * (.3 * dentro + .7 * pared));
+    h = Math.max(0, h - grieta * .5);
+    // talud de derrubios que se funde con el suelo
+    const talud = H * .2 * Math.pow(suave(1.8, .95, rr), 1.7) * (1 + .4 * n2(X * .5 + 2, Z * .5 + 5));
+    h = Math.max(h, talud) * reg.tierraXZ(wx, wz, 2.5);
+    alto[i] = h;
+    // color: el del suelo; en las paredes la caliza asoma algo más clara y gris; grietas y pie, en sombra
+    // bandas de estratos horizontales en la pared + manchas
+    const yAbs = base[i] + h;
+    const tono = (1 + .09 * n(X * .6 + 11, Z * .6 + 5) + .05 * n(X * 2.2, Z * 2.2)) * (1 + .07 * pared * Math.sin(yAbs * 11 + n2(X * .2, Z * .2) * 3));
+    const osc = (1 - .5 * grieta) * (1 - .16 * suave(.92, 1.02, rr) * suave(1.35, 1.02, rr));
+    // el suelo medio de Atenas es claro y gris (ciudad): se le da un poco del ocre de la caliza local
+    const k = .35 * pared + .2 * dentro + .15;
+    c.setRGB(clamp((cb[0] * (1 - k) + 168 * k) * .9 * tono * osc / 255), clamp((cb[1] * (1 - k) + 150 * k) * .9 * tono * osc / 255),
+             clamp((cb[2] * (1 - k) + 122 * k) * .9 * tono * osc / 255), THREE.SRGBColorSpace);
+    const w = suave(.04, .7, h); mez[i] = w;
+    // el borde de la malla se desvanece para que no se note la costura con el terreno
+    const borde = Math.min(1 - Math.abs(X) / (a * EX), 1 - Math.abs(Z) / (b * EX));
+    col[i * 4] = c.r; col[i * 4 + 1] = c.g; col[i * 4 + 2] = c.b;
+    col[i * 4 + 3] = suave(0, .14, borde);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
+  geo.setAttribute('mezcla', new THREE.BufferAttribute(mez, 1));
+  const mat = new THREE.MeshStandardMaterial({ map: reg.colorTex, vertexColors: true, transparent: true, roughness: .95,
+    normalMap: reg.detalle, normalScale: new THREE.Vector2(1.4, 1.4), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  mat.onBeforeCompile = sh => {   // textura satelital donde la roca no ha subido; color de roca donde sí
+    sh.vertexShader = 'attribute float mezcla;\nvarying float vMezcla;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMezcla = mezcla;');
+    sh.fragmentShader = 'varying float vMezcla;\n' + sh.fragmentShader.replace('#include <map_fragment>',
+      '#ifdef USE_MAP\n vec4 sampledDiffuseColor = texture2D( map, vMapUv );\n diffuseColor.rgb *= mix( sampledDiffuseColor.rgb, vColor.rgb, vMezcla );\n#endif')
+      .replace('#include <color_fragment>', 'diffuseColor.a *= vColor.a;');   // mezcla lineal: sin aclarar la transición
+  };
+  const malla = new THREE.Mesh(geo, mat); malla.position.set(centro.x, 0, centro.z);
+  malla.castShadow = true; malla.receiveShadow = true; malla.renderOrder = 1;
+  let ult = -1;
+  const armar = e => {
+    e = easeOut(e); if (Math.abs(e - ult) < 1e-4) return; ult = e;
+    for (let i = 0; i < cnt; i++) p.setY(i, base[i] + alto[i] * e + .03);
+    p.needsUpdate = true; geo.computeVertexNormals();
+    malla.visible = true;
+  };
+  armar(1);
+  // nivelar también el terreno de la región bajo la roca, para que no asome por encima
+  reg.aplanar((x, z) => { const X = x - centro.x, Z = z - centro.z;
+    return Math.abs(X) > a * 1.7 || Math.abs(Z) > b * 1.7 ? null : suelo(X, Z, reg.alturaXZ(x, z)) - .02; });
+  return { malla, armar, techo };
+}
+
+
+// ---------- Egipto: Guiza (c. 2560–2510 a. C.) ----------
+// Caliza local del núcleo (amarillo pardo, hiladas de bloques), revestimiento de caliza fina de Tura (crema),
+// granito rosado de Asuán en la base de Micerinos, y la Esfinge tallada en los estratos de la roca madre.
+function bloques(semilla, { M = 16, alto = 1.25, largo = [1.3, 2.6], base = [196, 170, 124], var_ = .16, junta = .5, ancho = .03 } = {}) {
+  const filas = Math.round(M / alto), altoF = M / filas;
+  let s = semilla * 131 + 7; const az = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const cortes = []; for (let f = 0; f < filas; f++) { const c = [0]; let x = 0;
+    while (x < M) { x += largo[0] + az() * (largo[1] - largo[0]); c.push(Math.min(x, M)); } c[c.length - 1] = M; cortes.push({ c, off: az() * M }); }
+  const hash = (a, b) => { const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return x - Math.floor(x); };
+  const mapa = textura(TEX, semilla, (n, u, v) => {
+    const y = (1 - v) * M, f = Math.floor(y / altoF) % filas, fy = y / altoF - Math.floor(y / altoF);
+    const { c, off } = cortes[f]; const x = ((u * M + off) % M + M) % M;
+    let bi = 0; while (c[bi + 1] < x) bi++;
+    const L = c[bi + 1] - c[bi], fx = (x - c[bi]) / L;
+    const j = Math.min(Math.min(fx, 1 - fx) * L, Math.min(fy, 1 - fy) * altoF);
+    const jn = 1 - junta * clamp(1 - j / ancho) - .1 * clamp(1 - j / (ancho * 4));
+    const th = hash(f, bi), tono = 1 - var_ / 2 + var_ * th;
+    const q = fbm(n, u * PER, v * PER, 7, PER);
+    const picado = clamp(fbm(n, u * 16 + 2, v * 16 + 9, 4, 16) * 2.6 - .35) * .18;
+    const gast = Math.pow(1 - Math.min(fx, 1 - fx) * 2, 6) * .06 + Math.pow(fy, 6) * .05;   // aristas gastadas
+    const k = tono * jn * (1 - q * .09 - picado - gast);
+    return [base[0] * k * (1 + (hash(bi, f) - .5) * .05), base[1] * k, base[2] * k * (1 - (hash(bi + 3, f) - .5) * .08)];
+  });
+  return mapa;
+}
+const matCalizaNucleo = () => new THREE.MeshStandardMaterial({ map: bloques(51, { M: 16, alto: 1.3, base: [196, 168, 120], var_: .2, junta: .55 }), roughness: .92 });
+function matTura() {   // caliza fina de Tura: crema cálido; hiladas finas con su propio tono, juntas en relieve y polvo hacia la base
+  const mapa = bloques(53, { M: 16, alto: 1.25, largo: [1.4, 3], base: [222, 204, 170], var_: .16, junta: .45, ancho: .03 });
+  const m = new THREE.MeshStandardMaterial({ map: mapa, bumpMap: mapa, bumpScale: 2.5, roughness: .8 });
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = 'varying float vAltoLocal;\nvarying vec2 vCara;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAltoLocal = position.y; vCara = vec2(uv.x * 16.0, position.y);');
+    sh.fragmentShader = 'varying float vAltoLocal;\nvarying vec2 vCara;\nfloat hsh(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      float hilada = floor(vAltoLocal / 1.25);
+      float tono = 0.95 + 0.09 * hsh(vec2(hilada, 3.0)) + 0.06 * (hsh(vec2(hilada, floor(vCara.x / 7.0))) - 0.5);
+      float mancha = hsh(vec2(floor(vCara.x / 23.0), floor(vAltoLocal / 9.0)));
+      diffuseColor.rgb *= tono * (0.96 + 0.06 * mancha);
+      float polvo = 1.0 - smoothstep(0.0, 26.0, vAltoLocal);
+      diffuseColor.rgb *= mix(vec3(1.0), vec3(0.9, 0.8, 0.64), polvo * 0.9);`);
+  };
+  return m;
+}
+function matGranitoBloques() {   // sillares grandes de granito rojizo de Asuán, cada uno con su tono, y grano moteado
+  const mapa = bloques(61, { M: 16, alto: 2.2, largo: [2.4, 5.2], base: [150, 108, 96], var_: .2, junta: .5, ancho: .03 });
+  const det = textura(1024, 63, (n, u, v) => { const g = n(u * 512, v * 512, 512), g2 = n(u * 211 + 5, v * 211, 256);
+    const k = (g > .35 ? .7 : 1) * (g2 > .45 ? 1.18 : 1); return [255 * k, 255 * k, 255 * k]; });
+  const m = new THREE.MeshStandardMaterial({ map: mapa, roughness: .6, bumpMap: mapa, bumpScale: 2 });
+  m.onBeforeCompile = sh => {   // moteado del granito multiplicado sobre los bloques
+    sh.uniforms.texMota = { value: det };
+    sh.fragmentShader = 'uniform sampler2D texMota;\n' + sh.fragmentShader.replace('#include <map_fragment>',
+      '#include <map_fragment>\n diffuseColor.rgb *= texture2D( texMota, vMapUv * 6.0 ).rgb;');
+  };
+  return m;
+}
+function matGranito() {
+  const mapa = textura(TEX, 57, (n, u, v) => {
+    const q = fbm(n, u * PER * 4, v * PER * 4, 4, PER * 4), g = n(u * 256, v * 256, 256), g2 = n(u * 97 + 3, v * 97, 256);
+    const negro = g > .38 ? .45 : 1, blanco = g2 > .42 ? 1.25 : 1;
+    const k = (.92 + q * .12) * negro * blanco;
+    return [142 * k, 117 * k, 109 * k];
+  });
+  mapa.repeat.set(2, 2);
+  return new THREE.MeshStandardMaterial({ map: mapa, roughness: .55 });
+}
+function matEsfinge() {   // estratos de la Formación Mokattam: bandas duras y blandas, erosionadas
+  const mapa = textura(TEX, 59, (n, u, v) => {
+    const q = fbm(n, u * PER, v * PER, 7, PER);
+    const y = (1 - v) * 24 + q * .9;   // 24 m por repetición
+    const banda = Math.sin(y * 1.3) * .5 + Math.sin(y * 3.1 + 1) * .25;
+    const dura = banda > .35;
+    const er = clamp(fbm(n, u * 32 + 5, v * 4, 4, 32) * 2 + .2);
+    const k = (dura ? 1.02 : .95) * (1 - q * .1) * (1 - er * .08);
+    return dura ? [216 * k, 196 * k, 154 * k] : [209 * k, 189 * k, 149 * k];
+  });
+  return new THREE.MeshStandardMaterial({ map: mapa, roughness: .95 });
+}
+// banda de revestimiento (tronco de pirámide) entre las alturas y0 e y1; UV en metros sobre cada cara
+function bandaPiramide(B, H, y0, y1, M = 16) {
+  const s = y => B / 2 * (1 - y / H), incl = Math.hypot(H, B / 2) / H;   // largo inclinado por metro de altura
+  const pos = [], uv = [], idx = [];
+  for (let c = 0; c < 4; c++) {
+    const a = c * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a);
+    const P = (t, y) => { const h = s(y); const x = h, z = t * h; return [x * ca - z * sa, y, x * sa + z * ca]; };
+    const b = pos.length / 3;
+    for (const [t, y] of [[-1, y0], [1, y0], [1, y1], [-1, y1]]) {
+      pos.push(...P(t, y)); uv.push(t * s(y) / M, y * incl / M);
+    }
+    idx.push(b, b + 2, b + 1, b, b + 3, b + 2);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+// Una pirámide que se levanta hilada por hilada (núcleo escalonado) y luego se reviste de abajo arriba
+function piramide(lista, padre, { B, H, capas, x = 0, z = 0, d0, d1, revest, bajo = null, bajoHasta = 0, nucleo }) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); padre.add(g);
+  const h = H / capas, durC = (d1 - d0) * .62;
+  for (let i = 0; i < capas - 1; i++) {
+    const y1 = (i + 1) * h, mitad = B / 2 * (1 - y1 / H) - .6;
+    const m = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(2 * mitad + 1.2, h, 2 * mitad + 1.2), 16), nucleo);
+    m.position.y = i * h + h / 2; g.add(m);
+    pieza(lista, m, d0 + durC * i / capas, .05);
+  }
+  const bandas = 6, dB = d0 + durC + .01;
+  for (let j = 0; j < bandas; j++) {
+    const y0 = H * j / bandas, y1 = H * (j + 1) / bandas * (j === bandas - 1 ? .965 : 1);
+    const mat = bajo && y1 <= bajoHasta + 1e-6 ? bajo : revest;
+    const m = new THREE.Mesh(bandaPiramide(B + .15, H, y0, y1), mat); g.add(m);
+    pieza(lista, m, dB + (d1 - dB - .04) * j / bandas, .05, 'sube');
+  }
+  const top = new THREE.Mesh(new THREE.ConeGeometry(B / 2 * .035 * Math.SQRT2, H * .035, 4), revest);
+  top.rotation.y = Math.PI / 4; top.position.y = H * .965 + H * .035 / 2; g.add(top);
+  pieza(lista, top, d1 - .03, .04, 'baja');
+  return g;
+}
+function esfinge(lista, padre, { x, z, d0, d1, esc = 1 }) {   // 73 m de largo, 20 m de alto, mirando al este; rostro erosionado, sin rasgos
+  const mat = matEsfinge(), g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(esc); padre.add(g);   // esc: algo más grande que la real, para que se lea junto a las pirámides
+  const partes = [];
+  const elip = (sx, sy, sz, px, py, pz) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), mat); m.scale.set(sx, sy, sz); m.position.set(px, py, pz); return m; };
+  partes.push(new THREE.Mesh(new THREE.BoxGeometry(80, 1.2, 24), mat)); partes[0].position.set(-2, .6, 0);                      // lecho de roca
+  // cuerpo de león echado: secciones transversales a lo largo del cuerpo (alto y ancho reales), unidas en una
+  // superficie suave: anca redondeada, lomo largo, hombros y pecho más altos
+  const interp = (pts, x) => { for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; const t = (x - x0) / (x1 - x0); return y0 + (y1 - y0) * (t * t * (3 - 2 * t)); } return pts[pts.length - 1][1]; };
+  const ALTO = [[-32, .6], [-31, 5], [-28, 9.6], [-22, 11.4], [-10, 11.8], [4, 12.4], [9, 13.6], [13, 13], [16, 9.6], [17.6, 4], [18, .6]];
+  const ANCHO = [[-32, 2.5], [-30, 7], [-24, 8.8], [-14, 7.8], [-2, 8], [8, 9.2], [14, 8.4], [17, 6], [18, 2.5]];
+  const NX = 70, NA = 28, pos = [], idx = [];
+  for (let i = 0; i <= NX; i++) {
+    const x_ = -32 + 50 * i / NX, h = interp(ALTO, x_), w = interp(ANCHO, x_);
+    for (let j = 0; j <= NA; j++) { const th = Math.PI * j / NA, c = Math.cos(th), sn = Math.sin(th);
+      pos.push(x_, h * Math.pow(sn, .7), w * Math.sign(c) * Math.pow(Math.abs(c), .75)); }
+  }
+  for (let i = 0; i < NX; i++) for (let j = 0; j < NA; j++) { const a_ = i * (NA + 1) + j, b_ = a_ + NA + 1; idx.push(a_, b_, a_ + 1, a_ + 1, b_, b_ + 1); }
+  const gc = new THREE.BufferGeometry(); gc.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gc.setIndex(idx);
+  // UV planas (lado y altura) para los estratos
+  const uvs = []; for (let k = 0; k < pos.length; k += 3) uvs.push((pos[k] + pos[k + 2]) / 24, pos[k + 1] / 24);
+  gc.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); gc.computeVertexNormals();
+  const cuerpo = new THREE.Mesh(gc, mat); cuerpo.material.side = THREE.DoubleSide; partes.push(cuerpo);
+  for (const sz of [-8.6, 8.6]) partes.push(elip(8.5, 3, 1.8, -21, 3, sz));                     // patas traseras recogidas
+  for (const sz of [-5.2, 5.2]) { const p = new THREE.Mesh(new THREE.CapsuleGeometry(2.8, 21, 8, 16), mat); p.rotation.z = Math.PI / 2; p.position.set(27, 2.9, sz); partes.push(p); }   // patas delanteras
+  partes.push(elip(2.9, 3.4, 3, 18.4, 16.6, 0));                                                 // rostro, erosionado y sin rasgos
+  partes.push(elip(3.4, 3.4, 3.7, 16.4, 18.2, 0));                                               // nemes: copa
+  const caida = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 6.2, 7, 28), mat); caida.scale.set(.75, 1, 1); caida.position.set(16, 13.8, 0); partes.push(caida);   // nemes: paños sobre los hombros
+  for (const sz of [-3.6, 3.6]) { const l = new THREE.Mesh(new THREE.BoxGeometry(2.4, 7.5, 1), mat); l.position.set(18.3, 13.2, sz); partes.push(l); }        // nemes: bandas que caen junto al rostro
+  partes.forEach((m, i) => { g.add(m); pieza(lista, m, d0 + (d1 - d0 - .04) * i / partes.length, .06, i === 0 ? 'emerge' : 'sube'); });
+  return g;
+}
+function guiza() {
+  const grupo = new THREE.Group(), lista = [];
+  const ESC = .06, C = .62;   // escala de los edificios (unidades por metro) y compresión de las distancias entre ellos
+  const sitio = new THREE.Group(); sitio.scale.setScalar(ESC); grupo.add(sitio);
+  const nucleo = matCalizaNucleo(), tura = matTura(), granito = matGranito();
+  const P = (dx, dz) => [dx * C, dz * C];   // metros reales desde Keops (este, sur), comprimidos
+  // Disposición real: diagonal suroeste–noreste. Keops al noreste, Kefrén al centro (sobre terreno unos 10 m más alto),
+  // Micerinos al suroeste con sus tres pirámides de reinas al sur, en fila de este a oeste. La Esfinge al este de Kefrén,
+  // al borde del valle, mirando al este, junto a la calzada de Kefrén y su templo del valle.
+  const huellas = [], edificios = [], sobre = [];   // sobre: altura de la base respecto de Keops, en metros reales (null = suelo natural)
+  const pir = (o, s_ = 0) => { edificios.push(piramide(lista, sitio, o)); huellas.push([o.x, o.z, o.B / 2 + 12, o.B / 2 + 12]); sobre.push(s_); };
+  pir({ B: 230.3, H: 146.6, capas: 30, x: 0, z: 0, d0: .0, d1: .55, revest: tura, nucleo });                                    // Keops
+  const [kx, kz] = P(-328, 344);
+  pir({ B: 215.3, H: 143.5, capas: 29, x: kx, z: kz, d0: .12, d1: .68, revest: tura, nucleo }, 10);                             // Kefrén
+  const [mx, mz] = P(-588, 744);
+  pir({ B: 104.6, H: 65.5, capas: 16, x: mx, z: mz, d0: .3, d1: .8, revest: tura, bajo: granito, bajoHasta: 65.5 / 6, nucleo }, 4);   // Micerinos: hiladas inferiores de granito de Asuán
+  [[62, 28.4], [0, 21.2], [-62, 21.2]].forEach(([dx, H], i) =>                                                                 // reinas G3-a, b, c al sur
+    pir({ B: H > 25 ? 44.3 : 31.5, H, capas: 8, x: mx + dx, z: mz + 52 + 22 + 30, d0: .6 + i * .05, d1: .8 + i * .05, revest: tura, nucleo }, 4));
+  const [ex, ez] = P(328, 433); const ESF = 2.2;
+  edificios.push(esfinge(lista, sitio, { x: ex, z: ez, d0: .72, d1: .96, esc: ESF })); huellas.push([ex, ez, 40 * ESF + 8, 14 * ESF + 6]); sobre.push(null);
+  // templo del valle de Kefrén, al sur de la Esfinge: núcleo de caliza revestido de granito
+  const tv = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(45, 13, 45), 16), matGranitoBloques()); tv.position.set(ex - 34, 6.5, ez + 14 * ESF + 40);
+  const gtv = new THREE.Group(); gtv.add(tv); sitio.add(gtv); pieza(lista, tv, .7, .08);
+  edificios.push(gtv); huellas.push([ex - 34, ez + 14 * ESF + 40, 30, 30]); sobre.push(null);
+  // calzada de Kefrén: de la cara este de la pirámide al templo del valle (la escena la orienta según los niveles)
+  const calzada = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(1, 3, 9), 16), nucleo); sitio.add(calzada);
+  calzada.userData.rehacer = L => { calzada.geometry.dispose(); calzada.geometry = uvMetros(new THREE.BoxGeometry(L, 3, 9), 16); };
+  pieza(lista, calzada, .66, .1, 'emerge');
+  return { grupo, lista, armar: k => animar(lista, k, 70), escala: ESC, edificios, sobre,
+    calzada: { malla: calzada, de: 1, a: edificios.length - 1, p0: [kx + 215.3 / 2 + 10, kz], p1: [ex - 34 - 20, ez + 14 * ESF + 40] },
+    huellas: huellas.map(([x, z, a, b]) => [x * ESC, z * ESC, a * ESC, b * ESC]) };
+}
+function xz([x, z]) { return { x, z }; }
+
+// ---------- Japón: pagoda de cinco pisos (gojū-no-tō) y torii, al pie del Fuji ----------
+// Madera de ciprés (hinoki) envejecida, teja de barro gris (hongawara), aguja de bronce (sōrin) de nueve anillos;
+// el torii de estilo myōjin, laqueado en bermellón con el travesaño superior negro.
+function matMadera() {   // madera oscura con veta vertical y tablas
+  const mapa = textura(TEX, 71, (n, u, v) => {
+    const tabla = Math.floor(u * 24), h = Math.sin(tabla * 12.9898) * 43758.5453, th = h - Math.floor(h);
+    const veta = fbm(n, u * 64, v * 4, 5, 64) * .5 + n(u * 256, v * 8, 256) * .25;
+    const junta = Math.abs((u * 24) % 1 - .5) > .47 ? .55 : 1;
+    const k = (.8 + th * .25 + veta * .3) * junta;
+    return [96 * k, 64 * k, 42 * k];
+  });
+  return new THREE.MeshStandardMaterial({ map: mapa, roughness: .82 });
+}
+function matMuroPagoda() {   // tres vanos por lado: yeso blanco entre postes y vigas bermellón; el vano central, puerta de tablas
+  const mapa = textura(1024, 79, (n, u, v) => {
+    const ver = [178, 56, 34], yeso = [214, 208, 194], puerta = [140, 44, 28];
+    const vy = 1 - v, poste = Math.min(Math.abs(u % (1 / 3)), Math.abs(1 / 3 - u % (1 / 3))) < .025;
+    const viga = vy < .07 || vy > .9 || Math.abs(vy - .5) < .02;
+    let c = poste || viga ? ver : (u > 1 / 3 && u < 2 / 3 && vy < .82 ? puerta : yeso);
+    if (c === puerta && (Math.abs((u * 3 - 1) - .5) < .02 || ((vy * 14) % 1) < .08)) c = [120, 38, 24];   // tablas
+    const k = .94 + fbm(n, u * 16, v * 16, 4, 16) * .1;
+    return [c[0] * k, c[1] * k, c[2] * k];
+  });
+  return new THREE.MeshStandardMaterial({ map: mapa, roughness: .7 });
+}
+function matMensulas() {   // ménsulas (kumimono): bloques bermellón con sombras entre ellos y cantos blancos
+  const mapa = textura(1024, 81, (n, u, v) => {
+    const x = (u * 18) % 1, y = 1 - v, hueco = x > .7 && y < .75, canto = y > .86 || (y > .4 && y < .46);
+    const c = hueco ? [34, 14, 10] : canto ? [120, 44, 28] : [168, 54, 32];
+    const k = .92 + fbm(n, u * 8, v * 8, 4, 8) * .12; return [c[0] * k, c[1] * k, c[2] * k];
+  });
+  return new THREE.MeshStandardMaterial({ map: mapa, roughness: .7 });
+}
+function matCabios() {     // bajo el alero: cabios (taruki) bermellón con las puntas blancas
+  const mapa = textura(1024, 83, (n, u, v) => {
+    const x = (u * 60) % 1, cabio = x < .55, punta = v > .93;
+    const c = punta && cabio ? [168, 150, 120] : cabio ? [92, 40, 26] : [36, 18, 12];
+    return c;
+  });
+  return new THREE.MeshStandardMaterial({ map: mapa, roughness: .75, side: THREE.DoubleSide });
+}
+function matTeja() {      // teja curva: canales en el sentido de la caída y juntas de hiladas
+  const mapa = textura(TEX, 73, (n, u, v) => {
+    const canal = Math.pow(Math.abs(Math.sin(u * Math.PI * 40)), .5), hil = (v * 30) % 1 < .06 ? .7 : 1;
+    const k = (.62 + canal * .3) * hil * (.92 + fbm(n, u * 8, v * 8, 4, 8) * .2);
+    return [54 * k, 56 * k, 62 * k];
+  });
+  return new THREE.MeshStandardMaterial({ map: mapa, roughness: .55, side: THREE.DoubleSide });
+}
+const matBermellon = () => new THREE.MeshStandardMaterial({ map: textura(1024, 75, (n, u, v) => {
+  const k = .9 + fbm(n, u * 8, v * 8, 5, 8) * .12 - clamp(fbm(n, u * 32, v * 2, 3, 32) * 2 - .6) * .1;
+  return [214 * k, 66 * k, 38 * k]; }), roughness: .45 });
+const matNegroLaca = () => new THREE.MeshStandardMaterial({ color: 0x1b1714, roughness: .4 });
+const matBronce = () => new THREE.MeshStandardMaterial({ color: 0x5b5a3e, roughness: .45, metalness: .65 });
+const matPiedra = () => new THREE.MeshStandardMaterial({ map: bloques(77, { M: 8, alto: .45, largo: [.6, 1.2], base: [150, 146, 136], var_: .18, junta: .5 }), roughness: .9 });
+// techo de alero profundo con las esquinas levantadas (sori): cuatro faldones curvos
+function techoJapones(sIn, sOut, yTop, caida, levanta, segU = 24, segT = 10) {
+  const pos = [], uv = [], idx = [];
+  for (let c = 0; c < 4; c++) {
+    const a = c * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a), b0 = pos.length / 3;
+    for (let j = 0; j <= segT; j++) for (let i = 0; i <= segU; i++) {
+      const t = j / segT, u = i / segU * 2 - 1, s = sIn + (sOut - sIn) * t;
+      const x = s, z = u * s;
+      const y = yTop - caida * (1 - Math.pow(1 - t, 1.6)) + levanta * Math.pow(Math.abs(u), 6) * Math.pow(t, 1.5);
+      pos.push(x * ca - z * sa, y, x * sa + z * ca); uv.push(u * s / 6, t * (sOut - sIn) / 6);
+    }
+    for (let j = 0; j < segT; j++) for (let i = 0; i < segU; i++) {
+      const p0 = b0 + j * (segU + 1) + i; idx.push(p0, p0 + segU + 1, p0 + 1, p0 + 1, p0 + segU + 1, p0 + segU + 2);
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function pagoda(lista, padre, { x = 0, z = 0, d0 = 0, d1 = .7 }) {   // unos 33 m con la aguja; planta de 6,4 m
+  // Mandan los aleros: muy anchos y oscuros; cada piso más angosto; los muros apenas asoman; aguja de bronce alta.
+  const g = new THREE.Group(); g.position.set(x, 0, z); padre.add(g);
+  const muro = matMuroPagoda(), mens = matMensulas(), cabios = matCabios(), teja = matTeja(), piedra = matPiedra();
+  const bronce = new THREE.MeshStandardMaterial({ color: 0x8c7a45, roughness: .35, metalness: .75 });
+  const ver = new THREE.MeshStandardMaterial({ color: 0xa8361f, roughness: .6 });
+  const piezas = [];
+  const zocalo = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(12, 1.2, 12), 8), piedra); zocalo.position.y = .6; piezas.push([zocalo, 'emerge']);
+  let y = 1.2; const pisos = 5;
+  for (let i = 0; i < pisos; i++) {
+    const w = 6.4 - i * .75, h = i === 0 ? 2.6 : 1.7;
+    const cuerpo = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), muro); cuerpo.position.y = y + h / 2; piezas.push([cuerpo, 'sube']);
+    if (i > 0) for (let k = 0; k < 4; k++) {   // baranda del balcón
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w + 1.4, .1, .1), ver), a = k * Math.PI / 2;
+      b.position.set(Math.sin(a) * (w / 2 + .7), y + .7, Math.cos(a) * (w / 2 + .7)); b.rotation.y = a; piezas.push([b, 'sube']); }
+    const banda = new THREE.Mesh(new THREE.BoxGeometry(w + 1.6, .8, w + 1.6), mens); banda.position.y = y + h + .4; piezas.push([banda, 'sube']);
+    const vuelo = 4.3 - i * .22, yt = y + h + .8;
+    const alero = new THREE.Mesh(techoJapones(w / 2 + .8, w / 2 + vuelo - .05, yt + .35, 1.5, 1.2), cabios); piezas.push([alero, 'baja']);
+    const techo = new THREE.Mesh(techoJapones(w / 2 + .5, w / 2 + vuelo, yt + 1.0, 1.75, 1.3), teja); piezas.push([techo, 'baja']);
+    y = yt + 1.0;
+  }
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.4, .9, 1.4), bronce); base.position.y = y + .3; piezas.push([base, 'baja']);
+  const asta = new THREE.Mesh(new THREE.CylinderGeometry(.2, .3, 10, 12), bronce); asta.position.y = y + 5.4; piezas.push([asta, 'sube']);
+  for (let r = 0; r < 9; r++) { const anillo = new THREE.Mesh(new THREE.TorusGeometry(.82 - r * .03, .15, 8, 24), bronce); anillo.rotation.x = Math.PI / 2; anillo.position.y = y + 1.8 + r * .7; piezas.push([anillo, 'baja']); }
+  const llama = new THREE.Mesh(new THREE.SphereGeometry(.5, 16, 12), bronce); llama.scale.y = 1.6; llama.position.y = y + 10.6; piezas.push([llama, 'baja']);
+  piezas.forEach(([m, modo], i) => { m.castShadow = m.receiveShadow = true; g.add(m); pieza(lista, m, d0 + (d1 - d0 - .05) * i / piezas.length, .05, modo); });
+  return g;
+}
+function patio(padre, radio = 34) {   // explanada de tierra apisonada y grava suelta; el borde se deshace en el musgo
+  const n = 1024, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d');
+  const img = g.createImageData(n, n), r2 = ruido2D(91), r3 = ruido2D(37);
+  for (let yy = 0; yy < n; yy++) for (let xx = 0; xx < n; xx++) {
+    const u = xx / n * 2 - 1, v = yy / n * 2 - 1, r = Math.hypot(u, v);
+    const q = r2(xx / 7, yy / 7) * .5 + .5, q2 = r2(xx / 40 + 7, yy / 40) * .5 + .5, q3 = r3(xx / 110, yy / 110) * .5 + .5;
+    const rr = r + (q3 - .5) * .38 + (q2 - .5) * .12;                     // borde irregular, nunca un círculo
+    const grava = (1 - suave(.25, .62, rr)) * (.55 + .45 * q2);          // grava suelta en el centro, a manchas
+    const piedra = q > .78 ? .82 : 1;                                     // guijarros
+    const gc = [128 * piedra, 121 * piedra, 106 * piedra], tierra = [96 + 14 * q2, 86 + 12 * q2, 66 + 8 * q2], musgo = [64 + 22 * q2, 74 + 20 * q2, 48 + 12 * q2];
+    const tm = suave(.45, .95, rr);
+    const k = .9 + q * .16, i4 = 4 * (yy * n + xx);
+    for (let ch = 0; ch < 3; ch++) img.data[i4 + ch] = ((gc[ch] * grava + tierra[ch] * (1 - grava)) * (1 - tm) + musgo[ch] * tm) * k;
+    img.data[i4 + 3] = 255 * (1 - suave(.55, 1.05, rr)) * .92;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
+  const m = new THREE.Mesh(new THREE.CircleGeometry(radio, 64), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+  m.rotation.x = -Math.PI / 2; m.position.y = .01; m.receiveShadow = true; m.renderOrder = 2; padre.add(m);   // casi al ras: sin escalón que la oclusión marque como anillo
+  return m;
+}
+function torii(lista, padre, { x = 0, z = 0, rot = 0, d0 = .5, d1 = .8, alto = 12 }) {   // estilo myōjin
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; padre.add(g);
+  const ver = matBermellon(), negro = matNegroLaca();
+  const luz = alto * .82, r = alto * .045, piezas = [];
+  for (const sx of [-1, 1]) {
+    const pilar = new THREE.Mesh(new THREE.CylinderGeometry(r * .92, r, alto, 24), ver);
+    pilar.position.set(sx * luz / 2, alto / 2, 0); pilar.rotation.z = sx * .025; piezas.push([pilar, 'sube']);
+    const pie = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.15, r * 1.2, alto * .08, 24), negro); pie.position.set(sx * luz / 2, alto * .04, 0); piezas.push([pie, 'sube']);
+  }
+  const nuki = new THREE.Mesh(new THREE.BoxGeometry(luz * 1.25, alto * .07, r * 1.1), ver); nuki.position.y = alto * .72; piezas.push([nuki, 'baja']);
+  const gaku = new THREE.Mesh(new THREE.BoxGeometry(alto * .06, alto * .12, r * .9), ver); gaku.position.y = alto * .82; piezas.push([gaku, 'baja']);
+  const shimaki = new THREE.Mesh(new THREE.BoxGeometry(luz * 1.42, alto * .06, r * 1.5), ver); shimaki.position.y = alto * .9; piezas.push([shimaki, 'baja']);
+  // kasagi: travesaño superior negro con los extremos curvados hacia arriba
+  const L = luz * 1.6, seg = 40, pts = [];
+  for (let i = 0; i <= seg; i++) { const u = i / seg * 2 - 1; pts.push(new THREE.Vector3(u * L / 2, alto * .965 + Math.pow(Math.abs(u), 3) * alto * .06, 0)); }
+  const kasagi = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, alto * .04, 8), negro); kasagi.scale.z = 1.6; piezas.push([kasagi, 'baja']);
+  piezas.forEach(([m, modo], i) => { g.add(m); pieza(lista, m, d0 + (d1 - d0 - .05) * i / piezas.length, .07, modo); });
+  return g;
+}
+function cedros(lista, padre, lugares, d0) {   // cedros japoneses (sugi): tronco recto rojizo y follaje en capas irregulares
+  const corteza = new THREE.MeshStandardMaterial({ color: 0x5a3a2a, roughness: .95 });
+  const hoja = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .95, vertexColors: true });
+  const gs = [];
+  lugares.forEach(([x, z, h], i) => {
+    const g = new THREE.Group(); g.position.set(x, 0, z); padre.add(g); gs.push(g);
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(h * .012, h * .03, h * .96, 8), corteza); t.position.y = h * .48; g.add(t);
+    const capas = []; let s_ = i * 977 + 13; const az = () => (s_ = (s_ * 16807) % 2147483647) / 2147483647;
+    const N = 15;
+    for (let k = 0; k < N; k++) {
+      const tt = k / (N - 1), yk = h * (.32 + .66 * tt), r = h * (.15 * Math.pow(1 - tt, .85) + .025);
+      let ge = new THREE.IcosahedronGeometry(1, 3); ge.deleteAttribute('uv'); ge.deleteAttribute('normal'); ge = mergeVertices(ge);
+      const p = ge.attributes.position, f1 = az() * 6, f2 = az() * 6, f3 = az() * 6;
+      for (let q = 0; q < p.count; q++) {   // abultado suave (sin picos por vértice): copa de follaje redondeada
+        const X = p.getX(q), Y = p.getY(q), Z = p.getZ(q);
+        const f = .9 + .1 * Math.sin(2.3 * X + f1) * Math.sin(2.1 * Z + f2) + .07 * Math.sin(3.7 * Y + 2.9 * X + f3);
+        p.setXYZ(q, X * f, Y * f, Z * f); }
+      ge.scale(r, r * .8, r); ge.translate((az() - .5) * r * .25, yk, (az() - .5) * r * .25);
+      const col = new Float32Array(p.count * 3), c = new THREE.Color().setRGB(.11 + az() * .03, .17 + az() * .04, .12 + az() * .03, THREE.SRGBColorSpace);
+      for (let q = 0; q < p.count; q++) { const d = .85 + .3 * (p.getY(q) - yk + r * .5) / r; col[q * 3] = c.r * d; col[q * 3 + 1] = c.g * d; col[q * 3 + 2] = c.b * d; }
+      ge.setAttribute('color', new THREE.BufferAttribute(col, 3)); capas.push(ge);
+    }
+    const copa = new THREE.Mesh(mergeGeometries(capas), hoja); copa.geometry.computeVertexNormals();
+    g.add(copa); t.castShadow = copa.castShadow = true;
+    pieza(lista, t, d0 + i * .005, .06, 'emerge'); pieza(lista, copa, d0 + .015 + i * .005, .06, 'emerge');
+  });
+  return gs;
+}
+function fuji() {
+  const grupo = new THREE.Group(), lista = [];
+  const ESC = .045;   // la pagoda queda pequeña a los pies del Fuji
+  const sitio = new THREE.Group(); sitio.scale.setScalar(ESC); grupo.add(sitio);
+  const edificios = [], huellas = [], sobre = [];
+  const gp = new THREE.Group(); sitio.add(gp); patio(gp);
+  edificios.push(gp); huellas.push([0, 0, 40, 40]); sobre.push(0);
+  pagoda(lista, gp, { x: 0, z: 0, d0: .12, d1: 1 });
+  edificios.push(torii(lista, sitio, { x: 24, z: 5, rot: -1.05, alto: 15, d0: 0, d1: .18 })); huellas.push([24, 5, 10, 10]); sobre.push(0);   // a un lado del camino, de frente a la cámara
+  const lug = []; let s_ = 9;
+  for (let i = 0; i < 16; i++) { const a = .15 + i * .2 + Math.sin(i * 7) * .08, rr = 24 + (i % 4) * 6; s_ = (s_ * 16807) % 2147483647;   // detrás y a los lados (el sur)
+    lug.push([Math.cos(a) * rr, Math.sin(a) * rr, 16 + (s_ % 9)]); }
+  cedros(lista, sitio, lug, 0).forEach((g, i) => { edificios.push(g); huellas.push([lug[i][0], lug[i][1], 3, 3]); sobre.push('libre'); });   // los árboles siguen el suelo
+  return { grupo, lista, armar: k => animar(lista, k, 14), escala: ESC, edificios, sobre,
+    huellas: huellas.map(([x, z, a, b]) => [x * ESC, z * ESC, a * ESC, b * ESC]) };
+}
+
+// ---------- Escandinavia: Kaupanger, Sognefjord (siglos IX–X) ----------
+// Casa larga de muros curvos de tablas verticales y techo de tejuelas de madera; drakkar de roble a la manera del
+// barco de Gokstad (23 m, tracas solapadas, roda y codaste altos, vela de lana, escudos amarillos y negros); muelle.
+function hashN(i) { const h = Math.sin(i * 127.1 + 311.7) * 43758.5453; return h - Math.floor(h); }
+function matTablaSola() {   // una tabla de pino embreada: veta a lo largo, nudos, bordes más oscuros
+  const mapa = textura(512, 111, (n, u, v) => {
+    const veta = fbm(n, u * 3, v * 40, 4, 3) * .35 + Math.sin(v * 90 + fbm(n, u * 6, v * 4, 3, 6) * 8) * .04;
+    const borde = Math.min(u, 1 - u) < .06 ? .55 : 1;
+    const nudo = Math.hypot((u - .5) * 3, (v - .37) * 18) < .5 ? .6 : 1;
+    const k = (.72 + veta) * borde * nudo;
+    return [74 * k, 54 * k, 38 * k];
+  });
+  return new THREE.MeshStandardMaterial({ map: mapa, bumpMap: mapa, bumpScale: 1.5, roughness: .82, vertexColors: true });
+}
+function matTejuelas() { // tejuelas de madera gris parda en hileras solapadas (unos 50 cm), puntas redondeadas y sombra bajo cada hilera
+  const mapa = textura(1024, 103, (n, u, v) => {
+    const F = 12, C = 18, fila = Math.floor(v * F), x = u * C + (fila % 2) * .5, fx = x % 1, fy = (v * F) % 1;
+    const punta = fy < .16 * Math.sqrt(Math.max(0, 1 - Math.pow(fx * 2 - 1, 2))) + .015;
+    const sombra = fy < .2 ? .55 + fy * 2.2 : 1;                       // la hilera de arriba sombrea a la de abajo
+    const borde = fx < .04 || fx > .96 ? .5 : 1;
+    const th = hashN(Math.floor(x) * 13 + fila * 71);
+    const k = (punta ? .45 : 1) * sombra * borde * (.72 + th * .4) * (.9 + fbm(n, u * 64, v * 12, 4, 64) * .25);
+    const musgo = fbm(n, u * 6, v * 6, 3, 6) > .62 ? 1 : 0;           // manchas de liquen
+    return [86 * k + musgo * 6, 80 * k + musgo * 10, 72 * k];
+  });
+  return new THREE.MeshStandardMaterial({ map: mapa, bumpMap: mapa, bumpScale: 3, roughness: .9, side: THREE.DoubleSide });
+}
+function matCasco() {    // roble embreado, oscuro y gastado; remaches de hierro a lo largo del borde inferior de cada traca
+  const mapa = textura(1024, 105, (n, u, v) => {
+    const veta = fbm(n, u * 60, v * 3, 4, 60) * .3 + Math.sin(u * 900 + fbm(n, u * 20, v * 2, 3, 20) * 10) * .03;
+    const solape = v < .1 ? .45 + v * 5.5 : 1;                         // sombra del solape de la traca de arriba
+    const remache = v > .12 && v < .2 && ((u * 19) % 1) < .09 ? .5 : 1;
+    const k = (.72 + veta) * solape * remache;
+    return [64 * k, 46 * k, 32 * k];
+  }, 1);
+  return new THREE.MeshStandardMaterial({ map: mapa, bumpMap: mapa, bumpScale: 2, roughness: .62, side: THREE.DoubleSide });
+}
+function matVela() {     // lana teñida rojo pardo, en paños verticales cosidos, con refuerzos y algo de suciedad
+  const mapa = textura(1024, 107, (n, u, v) => {
+    const pano = Math.floor(u * 12), costura = ((u * 12) % 1) < .025 ? .78 : 1, refuerzo = Math.abs(v - .5) < .006 ? .85 : 1;
+    const k = (.86 + hashN(pano) * .1 + fbm(n, u * 24, v * 24, 4, 24) * .14) * costura * refuerzo * (1 - .15 * v * v);
+    return [142 * k, 56 * k, 38 * k];
+  });
+  return new THREE.MeshStandardMaterial({ map: mapa, roughness: .95, side: THREE.DoubleSide });
+}
+function cuerda(a, b, r = .035, mat) {   // cabo o vara entre dos puntos
+  const d = new THREE.Vector3().subVectors(b, a), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 6), mat);
+  m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return m;
+}
+function texHumo() {
+  const n = 256, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), img = g.createImageData(n, n), r2 = ruido2D(5);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const u = x / n * 2 - 1, v = y / n * 2 - 1, r = Math.hypot(u, v), q = r2(x / 22, y / 22) * .5 + .5, i = 4 * (y * n + x);
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = 255; img.data[i + 3] = 255 * Math.max(0, 1 - r) ** 1.6 * (.55 + .45 * q);
+  }
+  g.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function casaLarga(lista, padre, { x = 0, z = 0, rot = 0, L = 36, Wc = 8.6, We = 5.4, d0 = 0, d1 = 1 }) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; padre.add(g);
+  const tabla = matTablaSola(), tejuelas = matTejuelas(), piedra = matPiedra(); piedra.color.set(0x77706a);
+  const oscura = new THREE.MeshStandardMaterial({ color: 0x2b2018, roughness: .9 });
+  const ancho = xx => We + (Wc - We) * (1 - Math.pow(Math.min(1, Math.abs(xx) / (L / 2)), 2));   // planta de barco
+  const piezas = [];   // [malla, modo, orden 0..1, desde?]
+  const zoc = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(L + .5, .4, Wc + .5), 2), piedra); zoc.position.y = .1; piezas.push([zoc, 'emerge', 0]);
+  // muros: tablas verticales de verdad (cada una con su tono y un poco de juego), en tramos que se levantan uno a uno
+  const T = 9, HM = 2.4;
+  const tramo = (cols, orden) => { const geos = [];
+    cols.forEach(([px, pz, ang, h, k]) => { const b = new THREE.BoxGeometry(.3, h, .09); b.rotateY(ang); b.translate(px, .3 + h / 2, pz);
+      const c = new Float32Array(b.attributes.position.count * 3).fill(.78 + k * .35); b.setAttribute('color', new THREE.BufferAttribute(c, 3)); geos.push(b); });
+    const m = new THREE.Mesh(mergeGeometries(geos), tabla); piezas.push([m, 'sube', orden]); };
+  let semilla = 1;
+  for (let k = 0; k < T; k++) for (const lado of [-1, 1]) {
+    const x0 = -L / 2 + L * k / T, x1 = -L / 2 + L * (k + 1) / T, cols = [];
+    for (let xx = x0 + .15; xx < x1; xx += .29) {
+      const zz = lado * ancho(xx) / 2, dz = (ancho(xx + .01) - ancho(xx - .01)) / .02 * lado / 2;
+      cols.push([xx, zz, -Math.atan(dz), HM + (hashN(semilla) - .5) * .12, hashN(semilla++ + 7)]);
+    }
+    tramo(cols, .05 + .3 * (k + (lado > 0 ? .5 : 0)) / T);
+  }
+  for (const s_ of [-1, 1]) { const cols = [];   // hastiales
+    for (let zz = -We / 2 + .15; zz < We / 2; zz += .29) cols.push([s_ * L / 2, zz, Math.PI / 2, HM, hashN(semilla++)]);
+    tramo(cols, .36);
+  }
+  // contrafuertes inclinados contra los muros (como en las casas de Trelleborg)
+  for (const lado of [-1, 1]) for (let xx = -L / 2 + 2; xx <= L / 2 - 2; xx += 3.2) {
+    const w = ancho(xx) / 2, a = new THREE.Vector3(xx, 0, lado * (w + 1.5)), b = new THREE.Vector3(xx, HM + .1, lado * (w + .1));
+    piezas.push([cuerda(a, b, .14, oscura), 'sube', .02 + .3 * (xx / L + .5)]);
+  }
+  // puerta en el muro largo, con marco y dintel
+  const xp = L / 2 - 7, wp = ancho(xp) / 2;
+  const puerta = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.95, .12), new THREE.MeshStandardMaterial({ map: tabla.map, color: 0x6a5a4a, roughness: .9 }));
+  puerta.position.set(xp, .3 + .98, wp + .08); puerta.rotation.y = -Math.atan((ancho(xp + .01) - ancho(xp - .01)) / .04);
+  piezas.push([puerta, 'emerge', .4]);
+  for (const sx of [-.68, .68]) { const p = new THREE.Mesh(new THREE.BoxGeometry(.22, 2.3, .22), oscura); p.position.set(xp + sx, .3 + 1.15, wp + .14); piezas.push([p, 'sube', .4]); }
+  const dintel = new THREE.Mesh(new THREE.BoxGeometry(1.8, .25, .25), oscura); dintel.position.set(xp, .3 + 2.2, wp + .14); piezas.push([dintel, 'baja', .41]);
+  // techo a cuatro aguas sobre la planta curva; la cumbrera se curva como un casco invertido
+  const ALERO = .3 + HM, CUMBRE = 7.8, vuelo = .8, Lt = L / 2 + vuelo;
+  const cumbre = xx => { const a = Math.abs(xx) / Lt, c = CUMBRE - 1.7 * a * a;
+    return a < .8 ? c : c - (c - ALERO) * Math.pow((a - .8) / .2, 1.15); };
+  for (let k = 0; k < T; k++) for (const lado of [-1, 1]) {
+    const x0 = -Lt + 2 * Lt * k / T, x1 = -Lt + 2 * Lt * (k + 1) / T, seg = 8, sv = 8, pos = [], uv = [], idx = [];
+    for (let i = 0; i <= seg; i++) for (let j = 0; j <= sv; j++) {
+      const xx = x0 + (x1 - x0) * i / seg, t = j / sv, w = ancho(clamp(xx, -L / 2, L / 2)) / 2 + vuelo;
+      const yy = ALERO + (cumbre(xx) - ALERO) * t, zz = lado * w * (1 - t);
+      pos.push(xx, yy, zz); uv.push(xx / 6, Math.hypot(w, cumbre(xx) - ALERO) * (1 - t) / 6);
+    }
+    for (let i = 0; i < seg; i++) for (let j = 0; j < sv; j++) { const a = i * (sv + 1) + j, b = a + sv + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+    piezas.push([new THREE.Mesh(geo, tejuelas), 'baja', .46 + .38 * (k + (lado > 0 ? .5 : 0)) / T]);
+  }
+  // tabla de cumbrera y la lumbrera por donde sale el humo del fogón
+  const pts = []; for (let i = 0; i <= 30; i++) { const xx = -Lt * .8 + 1.6 * Lt * i / 30; pts.push(new THREE.Vector3(xx, cumbre(xx) + .08, 0)); }
+  piezas.push([new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, .2, 6), oscura), 'baja', .88]);
+  const xl = 3, lumbrera = new THREE.Mesh(new THREE.BoxGeometry(1.1, .7, 1.1), oscura); lumbrera.position.set(xl, cumbre(xl) + .25, 0);
+  piezas.push([lumbrera, 'baja', .9]);
+  piezas.forEach(([m, modo, o]) => { m.castShadow = m.receiveShadow = true; g.add(m); pieza(lista, m, d0 + (d1 - d0 - .05) * o, .05, modo); });
+  // humo: bocanadas que suben y se tuercen con el viento; aparece cuando la casa está terminada
+  const mh = new THREE.SpriteMaterial({ map: texHumo(), color: 0xcfc8c0, transparent: true, depthWrite: false, opacity: 0 });
+  const humo = [];
+  for (let i = 0; i < 16; i++) { const s = new THREE.Sprite(mh.clone()); s.userData.sinAO = true; g.add(s); humo.push(s); }
+  const salida = new THREE.Vector3(xl, cumbre(xl) + .6, 0);
+  g.userData.humo = (t, k) => {
+    const on = clamp((k - d1) / .05 + .2);
+    humo.forEach((s, i) => {
+      const f = (t * .22 + i / humo.length) % 1;
+      s.position.set(salida.x + f * f * 9 + Math.sin(i * 2.1 + t) * .3, salida.y + f * 16, salida.z + f * 3);
+      s.scale.setScalar(1.4 + f * 7); s.material.opacity = on * .42 * Math.min(1, f * 8) * (1 - f) ** 1.3;
+      s.visible = on > 0;
+    });
+  };
+  return g;
+}
+
+function drakkar(lista, padre, { x = 0, z = 0, rot = 0, d0 = 0, d1 = 1, braceo = .5 }) {   // a la manera del barco de Gokstad
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; padre.add(g);
+  const vela = matVela(), madera = matTablaSola(), cabo = new THREE.MeshStandardMaterial({ color: 0x3a3128, roughness: .9 });
+  madera.vertexColors = false;
+  const LH = 11.6, B = 2.6, piezas = [];   // [malla, modo, orden, desde]
+  const manga = xx => B * Math.pow(Math.max(0, 1 - Math.pow(xx / LH, 2)), .75);
+  const borda = xx => 1.3 + 2.2 * Math.pow(Math.abs(xx) / LH, 3.2);
+  const quilla = xx => -1.0 * (1 - Math.pow(xx / LH, 2)) + .1;
+  const P = (xx, s, lado) => { const a = s * Math.PI / 2;
+    return [xx, quilla(xx) + (borda(xx) - quilla(xx)) * (1 - Math.cos(a)), lado * manga(xx) * Math.pow(Math.sin(a), .6)]; };
+  // quilla
+  const kq = []; for (let i = 0; i <= 40; i++) { const xx = -LH + 2 * LH * i / 40; kq.push(new THREE.Vector3(xx, quilla(xx) - .08, 0)); }
+  piezas.push([new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(kq), 80, .17, 6), madera), 'coloca', 0, [0, -3, 0]]);
+  // roda y codaste: siguen la curva del casco y rematan en una voluta (sin cabeza de dragón)
+  for (const sx of [-1, 1]) {
+    const pts = [];
+    for (let i = 0; i <= 30; i++) { const t = i / 30, a = t * Math.PI * .9;
+      pts.push(new THREE.Vector3(sx * (LH - .1 + Math.sin(a) * 1.4 - (t > .7 ? Math.pow((t - .7) / .3, 2) * 1.1 : 0)), quilla(sx * LH) - .08 + 5.4 * (1 - Math.cos(a)) * .5 + t * 1.6, 0)); }
+    piezas.push([new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 50, .17, 8), madera), 'coloca', .05, [0, -4, 0]]);
+  }
+  // tracas solapadas: 10 por banda, cada una se coloca de la quilla hacia la borda
+  const NT = 10, NX = 56, NS = 3, TH = .07;
+  for (let k = 0; k < NT; k++) for (const lado of [-1, 1]) {
+    const mat = matCasco(); mat.color.setScalar(.86 + hashN(k * 3 + lado) * .22);
+    const pos = [], uv = [], idx = [];
+    for (let i = 0; i <= NX; i++) for (let j = 0; j <= NS; j++) {
+      const xx = -LH + 2 * LH * i / NX, sj = (k + j / NS * 1.12) / NT;   // cada traca monta un poco sobre la anterior
+      const [px, py, pz] = P(xx, Math.min(sj, 1), lado), sal = TH * (1 - j / NS);
+      pos.push(px, py - sal * .4, pz + lado * sal); uv.push((xx / LH + 1) * 3, 1 - j / NS);
+    }
+    for (let i = 0; i < NX; i++) for (let j = 0; j < NS; j++) { const a = i * (NS + 1) + j, b = a + NS + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+    piezas.push([new THREE.Mesh(geo, mat), 'coloca', .1 + .34 * (k + (lado > 0 ? .5 : 0)) / NT, [0, -1.2, lado * 2.2]]);
+  }
+  // cuadernas por dentro y la cubierta de tablas
+  for (let i = 0; i < 15; i++) {
+    const xx = -LH * .8 + LH * 1.6 * i / 14, pts = [];
+    for (let j = 0; j <= 16; j++) { const s = -1 + 2 * j / 16, [px, py, pz] = P(xx, Math.abs(s) * .97, Math.sign(s) || 1); pts.push(new THREE.Vector3(px, py + .05, pz * .93)); }
+    piezas.push([new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, .08, 5), madera), 'emerge', .46 + i * .004]);
+  }
+  { const pos = [], uv = [], idx = [], yd = .35;
+    for (let i = 0; i <= 30; i++) { const xx = -LH * .78 + LH * 1.56 * i / 30, w = manga(xx) * .8; pos.push(xx, yd, -w, xx, yd, w); uv.push(xx / 3, 0, xx / 3, w / 1.5); }
+    for (let i = 0; i < 30; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+    const cub = new THREE.MeshStandardMaterial({ map: matCasco().map, color: 0xb8a890, roughness: .8, side: THREE.DoubleSide });
+    piezas.push([new THREE.Mesh(geo, cub), 'coloca', .53, [0, 3, 0]]); }
+  // mástil: se iza desde tumbado
+  const gm = new THREE.CylinderGeometry(.16, .22, 13, 12); gm.translate(0, 6.5, 0);
+  const mastil = new THREE.Mesh(gm, madera); mastil.position.set(0, .3, 0); piezas.push([mastil, 'iza', .57]);
+  // verga y vela braceadas; la vela baja desplegándose desde la verga, hinchada por el viento
+  const ap = new THREE.Group(); ap.position.set(0, 0, 0); ap.rotation.y = braceo; g.add(ap);
+  const verga = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, 11.4, 10), madera); verga.rotation.x = Math.PI / 2; verga.position.set(0, 12.3, 0);
+  verga.userData.padre = ap; piezas.push([verga, 'baja', .63]);
+  const AV = 10.6, HV = 7.6, gv = new THREE.PlaneGeometry(AV, HV, 24, 18); gv.translate(0, -HV / 2, 0);
+  const pv = gv.attributes.position, bolsa = 2.7;
+  for (let i = 0; i < pv.count; i++) { const u = pv.getX(i) / (AV / 2), v = -pv.getY(i) / HV;
+    pv.setX(i, pv.getX(i) * (1 + .05 * Math.sin(Math.PI * v)));                            // las relingas se abomban hacia afuera
+    pv.setY(i, pv.getY(i) + .55 * (1 - u * u) * Math.pow(v, 3));                          // el pujamen sube al centro, tirado por las escotas
+    pv.setZ(i, bolsa * Math.pow(1 - u * u, .7) * Math.pow(Math.sin(Math.PI * (.05 + .85 * v)), .6) * (v < .02 ? v / .02 : 1)); }
+  gv.computeVertexNormals(); gv.rotateY(Math.PI / 2);
+  const vl = new THREE.Mesh(gv, vela); vl.position.set(.25, 12.2, 0); vl.userData.padre = ap; piezas.push([vl, 'despliega', .68]);
+  // jarcia: obenques, estay, brazas y escotas
+  const tope = new THREE.Vector3(0, 13, 0);
+  for (const lado of [-1, 1]) for (const xx of [-1.2, -2.6, -4]) piezas.push([cuerda(tope, new THREE.Vector3(xx, borda(xx), lado * manga(xx)), .03, cabo), 'emerge', .62]);
+  piezas.push([cuerda(tope, new THREE.Vector3(LH - .6, borda(LH - .6) + .3, 0), .03, cabo), 'emerge', .62]);
+  piezas.push([cuerda(tope, new THREE.Vector3(-LH + .6, borda(-LH + .6) + .3, 0), .03, cabo), 'emerge', .62]);
+  const enAp = (px, py, pz) => new THREE.Vector3(px, py, pz).applyAxisAngle(new THREE.Vector3(0, 1, 0), braceo);
+  for (const lado of [-1, 1]) {
+    piezas.push([cuerda(enAp(.25 + .3, 12.2 - HV, lado * AV / 2), new THREE.Vector3(-5.5, borda(-5.5) + .1, lado * manga(-5.5)), .03, cabo), 'emerge', .74]);
+    piezas.push([cuerda(enAp(0, 12.3, lado * 5.6), new THREE.Vector3(-8, borda(-8) + .2, lado * manga(-8)), .025, cabo), 'emerge', .74]);
+  }
+  // escudos colgados en la borda, amarillos y negros, apenas solapados
+  const amarillo = new THREE.MeshStandardMaterial({ color: 0xb98f2e, roughness: .7 }), negro = new THREE.MeshStandardMaterial({ color: 0x1c1a18, roughness: .7 });
+  const hierro = new THREE.MeshStandardMaterial({ color: 0x4a4742, roughness: .45, metalness: .7 });
+  const gd = new THREE.CylinderGeometry(.46, .46, .05, 24); gd.rotateX(Math.PI / 2);
+  for (const lado of [-1, 1]) for (let i = 0; i < 22; i++) {
+    const xx = -LH * .74 + LH * 1.48 * i / 21, e = new THREE.Group();
+    e.add(new THREE.Mesh(gd, i % 2 ? negro : amarillo));
+    const umbo = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), hierro); umbo.position.z = lado * .04; e.add(umbo);
+    e.position.set(xx, borda(xx) - .22, lado * (manga(xx) + .08));
+    piezas.push([e, 'coloca', .78 + .14 * i / 21, [0, .6, lado * 1.5]]);
+  }
+  // timón de espadilla a estribor, en la popa
+  const timon = new THREE.Mesh(new THREE.BoxGeometry(.9, 4.2, .18), madera); timon.position.set(-LH + 2.6, .6, manga(-LH + 2.6) + .35); timon.rotation.z = -.35;
+  piezas.push([timon, 'coloca', .94, [0, 0, 2]]);
+  piezas.forEach(([m, modo, o, desde]) => { m.castShadow = true; m.receiveShadow = true; (m.userData.padre || g).add(m);
+    pieza(lista, m, d0 + (d1 - d0 - .05) * o, .06, modo); if (desde) lista[lista.length - 1].desde = new THREE.Vector3(...desde); });
+  return g;
+}
+function muelle(lista, padre, { x0, z0, x1, z1, d0 }) {   // muelle de tablas sobre pilotes
+  const g = new THREE.Group(); padre.add(g); const mad = matTablaSola(); mad.vertexColors = false;
+  const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(z1 - z0, x1 - x0);
+  const tab = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(L, .25, 3), 1), mad); tab.position.set((x0 + x1) / 2, 1.1, (z0 + z1) / 2); tab.rotation.y = -a; g.add(tab);
+  pieza(lista, tab, d0 + .05, .06, 'baja');
+  for (let i = 0; i <= 8; i++) for (const s_ of [-1.3, 1.3]) {
+    const t = i / 8, p = new THREE.Mesh(new THREE.CylinderGeometry(.16, .18, 4.4, 8), mad);
+    p.position.set(x0 + (x1 - x0) * t - Math.sin(a) * s_, -1, z0 + (z1 - z0) * t + Math.cos(a) * s_); g.add(p); pieza(lista, p, d0 + t * .05, .05, 'sube');
+  }
+  return g;
+}
+function kaupanger() {
+  const grupo = new THREE.Group(), lista = [];
+  const ESC = .045;
+  const sitio = new THREE.Group(); sitio.scale.setScalar(ESC); grupo.add(sitio);
+  const edificios = [], huellas = [], sobre = [];
+  // el fiordo queda al sur: la casa larga baja de norte a sur hacia la orilla; el drakkar, amarrado de costado al muelle
+  const casa = casaLarga(lista, sitio, { x: 0, z: -14, rot: 0, d0: .42, d1: .95 });   // de este a oeste: de perfil desde el fiordo
+  edificios.push(casa); huellas.push([0, -14, 20, 7]); sobre.push({ agua: .1 });
+  const patio = new THREE.Group(); sitio.add(patio); edificios.push(patio); huellas.push([4, 15, 18, 12]); sobre.push({ agua: .07, bajar: true });
+  const gb = new THREE.Group(); sitio.add(gb); edificios.push(gb); huellas.push([12, 55, 1, 1]); sobre.push('agua');
+  drakkar(lista, gb, { x: 12, z: 55, rot: 0, d0: 0, d1: .5, braceo: .3 });   // proa al este, estribor (con el timón) hacia el fiordo
+  edificios.push(muelle(lista, sitio, { x0: 4, z0: 22, x1: 4, z1: 51, d0: .38 })); huellas.push([4, 36, 1, 1]); sobre.push('agua');
+  return { grupo, lista, escala: ESC, edificios, sobre,
+    armar: k => animar(lista, k, 14),
+    cuadro: (t, k) => casa.userData.humo(t, k),
+    huellas: huellas.map(([x, z, a, b]) => [x * ESC, z * ESC, a * ESC, b * ESC]) };
+}
+
+export async function construirParadas(three, util) {
+  THREE = three; mergeGeometries = util.mergeGeometries; mergeVertices = util.mergeVertices; ANISO = util.aniso || 8;
+  const solo = util.solo;   // construir solo la parada que se va a ver (ahorra memoria y tiempo)
+  const P = {};
+  if (!solo || solo === 'olimpo') P.olimpo = { ...partenon(), lon: 23.79, lat: 38.03,   // Atenas: el punto de tierra firme más cercano a la Acrópolis real donde cabe la maqueta
+    region: 'grecia', base: 'roca', sol: [17, 300], niebla: 0xa9bccf,
+    cam: { ang: [78, 58], dist: [340, 60], alto: [210, 19], mira: [-1.5, .8, -8] },
+    titulo: 'Olimpo', fuente: 'OC Olimpo', colorTitulo: '#E4EEFA', sub: 'Grecia · Partenón, Atenas' };
+  if (!solo || solo === 'nilo') P.nilo = { ...guiza(), lon: 30.994, lat: 29.975,   // Guiza: al borde del desierto, con el valle del Nilo al este
+    region: 'egipto', base: 'meseta', sol: [16, 300], niebla: 0xcbbfa4, cielo: 0xe8d9b8, suelo: 0x8a6a44, luzCielo: .2, luzSol: 7.5, agua: 0x2a5864, exterior: 0xcdb48a, densidadNiebla: .0028,
+    cam: { ang: [96, 62], dist: [360, 72], alto: [220, 22], mira: [-1, 1.5, 15], orbita: [-2, 16] },
+    titulo: 'Nilo', fuente: 'OC Nilo', colorTitulo: '#F4E6C2', sub: 'Egipto · Pirámides de Guiza y la Esfinge' };
+  if (!solo || solo === 'yokai') P.yokai = { ...fuji(), lon: 138.80, lat: 35.485,   // Fujiyoshida, en la falda norte del Fuji
+    region: 'japon', base: 'meseta', nivelMedio: true, transicion: 1.2, hundir: 0, sol: [22, 72], niebla: 0xb9c6d2, cieloPlano: true, densidadNiebla: .002, cielo: 0xc6d4e2, suelo: 0x4b5a3a, luzCielo: .3, luzSol: 6.8,
+    construccion: [.2, 3.6], sombra: 22, aoRadio: .12,
+    cam: { claves: [   // t (s), ángulo, distancia, altura, lente, punto mirado (respecto de la pagoda)
+      { t: 0, ang: -24, dist: 6.4, alto: 1.1, fov: 34, mira: [0, .7, 0] },
+      { t: 3.9, ang: -40, dist: 5.8, alto: 1.35, fov: 34, mira: [0, .78, 0] },
+      { t: 4.5, ang: -43, dist: 7.5, alto: 1.9, fov: 32, mira: [0, .85, 0] },
+      { t: 7.8, ang: -54, dist: 72, alto: 8, fov: 9, mira: [-1, 2.8, 6] } ] },
+    titulo: 'Yōkai', fuente: 'OC Yokai', colorTitulo: '#F3E9E4', sub: 'Japón · Pagoda y torii al pie del Fuji' };
+  if (!solo || solo === 'asgard') P.asgard = { ...kaupanger(), lon: 7.2252, lat: 61.1843,   // Kaupanger, orilla norte del Sognefjord
+    region: 'noruega', base: 'meseta', nivelMedio: true, transicion: 1.6, hundir: 0,
+    ladera: { lod: 3, fino: .5, umbral: [.16, .42] }, zonas: [1.5, 2.25, .95, .92],   // bosque oscuro hasta ~600 m; roca gris en paredes y sobre ~1000 m
+    recortes: [[1.0, 4.9, 1.3, 1.6, .8]],   // el espolón cónico frente al sitio se abre en fiordo: atrás queda la pared sur
+    cascadas: [[3.2, 1.0, .026], [8.6, .8, .034], [3.0, -1.6, .03], [6.0, -2.4, .032]],
+    // atardecer de verano: sol bajo y dorado desde el oeste, sombras azules, bruma baja, agua quieta que refleja
+    cerca: .03, lejos: 1500,
+    sol: [20, 316], colorSol: 0xffbe7e, luzSol: 7.5, cielo: 0x7d9ad0, suelo: 0x39402f, luzCielo: 1.05,
+    niebla: 0xc4beb4, densidadNiebla: .0024, agua: 0x0d2430, reflejo: { tam: 7, distorsion: .4 },
+    bruma: { R: 14, alturas: [.07, .13], opacidad: .24, color: 0xe6e0d8 },
+    construccion: [.2, 5.0], sombra: 22, aoRadio: .12,
+    // la cámara va sobre el agua, baja (pocos metros sobre el fiordo), al oeste del barco y mirando al este: el sol a la espalda
+    cam: { claves: [
+      { t: 0, ang: 92.9, dist: 4.0, alto: -.31, fov: 36, mira: [.54, -.45, 2.47] },    // el drakkar se arma, de cerca y desde el agua
+      { t: 2.6, ang: 97.9, dist: 4.34, alto: -.2, fov: 40, mira: [.3, -.35, 1.2] },
+      { t: 4.7, ang: 94.8, dist: 3.61, alto: 0, fov: 36, mira: [0, -.3, -.5] },          // la casa larga, de perfil
+      { t: 7.8, ang: 105.9, dist: 4.37, alto: .02, fov: 40, mira: [.45, -.33, 1.55] } ] },  // de costado: barco, casa y el fiordo hacia el este
+    titulo: 'Asgard', fuente: 'OC Asgard', colorTitulo: '#E6EEF2', sub: 'Escandinavia · Casa larga y drakkar en el Sognefjord' };
+  return P;
+}

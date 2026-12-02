@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "OC Olimpo"; src: url("fuentes/oc-olimpo.woff"); }
+@font-face { font-family: "OC Asgard"; src: url("fuentes/oc-asgard.woff"); }
+@font-face { font-family: "OC Nilo"; src: url("fuentes/oc-nilo.woff"); }
+@font-face { font-family: "OC Quinto Sol"; src: url("fuentes/oc-quinto-sol.woff"); }
+@font-face { font-family: "OC Yokai"; src: url("fuentes/oc-yokai.woff"); }
+@font-face { font-family: "OC Jade"; src: url("fuentes/oc-jade.woff"); }
+html, body { margin: 0; background: #000; }
+</style>
+<script type="importmap">{ "imports": {
+  "three": "./node_modules/three/build/three.module.js",
+  "three/addons/": "./node_modules/three/examples/jsm/" } }</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { Sky } from 'three/addons/objects/Sky.js';
+import { Water } from 'three/addons/objects/Water.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { construirParadas, rocaAcropolis } from './paradas.js';
+
+const W = 1920, H = 1080;
+// Nitidez: SS = supersampling del render 3D (2 = se dibuja en 3840×2160 y se reduce);
+// SAL = escala de la salida (1 = 1080p, 2 = 4K). Se cambian con ?ss=…&sal=… en la URL.
+const QS = new URLSearchParams(location.search);
+const SS = +(QS.get('ss') || 2), SAL = +(QS.get('sal') || 1);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(SS);
+const ANISO = renderer.capabilities.getMaxAnisotropy();
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .8;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const salida = document.createElement('canvas'); salida.width = W * SAL; salida.height = H * SAL;
+const ctx = salida.getContext('2d'); ctx.scale(SAL, SAL);
+ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const lerp = (a, b, k) => a + (b - a) * k;
+const cargar = url => new Promise((r, e) => new THREE.TextureLoader().load(url, r, undefined, e));
+const imagen = async url => { const im = new Image(); im.src = url; await im.decode(); return im; };
+const pixeles = (im, n) => { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d');
+  g.drawImage(im, 0, 0, n, n); return g.getImageData(0, 0, n, n).data; };
+
+// ---------- Mapa en relieve de una región (1 grado de latitud = 100 unidades) ----------
+const GRADO = 100, EXAGERA = 38;
+async function region(nombre) {
+  const meta = await (await fetch(`region/${nombre}.json`)).json();
+  const alt = new Float32Array(await (await fetch(`region/${nombre}-alt.bin`)).arrayBuffer());
+  const color = await cargar(`region/${nombre}-color.jpg`); color.colorSpace = THREE.SRGBColorSpace; color.anisotropy = ANISO;
+  const kx = Math.cos(meta.lat0 * Math.PI / 180) * GRADO;
+  const ancho = meta.aw * kx, fondo = meta.ah * GRADO, N = meta.N, seg = N - 1;   // un vértice por dato de altura
+  const geo = new THREE.PlaneGeometry(ancho, fondo, seg, seg); geo.rotateX(-Math.PI / 2);
+  const p = geo.attributes.position;
+  const muestra = (u, v) => {   // bilineal sobre la grilla de alturas
+    const x = clamp(u, 0, 1) * (N - 1), y = clamp(v, 0, 1) * (N - 1), i = Math.floor(x), j = Math.floor(y);
+    const fx = x - i, fy = y - j, a = alt[j * N + i], b = alt[j * N + Math.min(i + 1, N - 1)];
+    const c = alt[Math.min(j + 1, N - 1) * N + i], d = alt[Math.min(j + 1, N - 1) * N + Math.min(i + 1, N - 1)];
+    return lerp(lerp(a, b, fx), lerp(c, d, fx), fy);
+  };
+  for (let k = 0; k < p.count; k++) {
+    const u = p.getX(k) / ancho + .5, v = p.getZ(k) / fondo + .5;
+    p.setY(k, muestra(u, v) * EXAGERA);
+  }
+  geo.computeVertexNormals();
+  const det = normalesAgua(7); det.colorSpace = THREE.NoColorSpace; det.repeat.set(28, 28);
+  const mat = new THREE.MeshStandardMaterial({ map: color, roughness: .96, metalness: 0, normalMap: det, normalScale: new THREE.Vector2(1.6, 1.6) });
+  let rio = null; try { rio = await cargar(`region/${nombre}-rio.png`); rio.colorSpace = THREE.NoColorSpace; } catch (e) {}
+  laderas(mat, rio);
+  const malla = new THREE.Mesh(geo, mat); malla.receiveShadow = true; malla.castShadow = true;
+  const aXY = (lon, lat) => new THREE.Vector3((lon - meta.lon0) * kx, 0, -(lat - meta.lat0) * GRADO);
+  const altura = (lon, lat) => muestra((lon - meta.lon0) / meta.aw + .5, (meta.lat0 - lat) / meta.ah + .5) * EXAGERA;
+  // utilidades para mallas locales que se funden con el terreno (la roca de la Acrópolis)
+  const NT = 1024, tierra = pixeles(await imagen(`region/${nombre}-tierra.png`), NT), cpx = pixeles(await imagen(`region/${nombre}-color.jpg`), NT);
+  const enGrilla = (x, z) => [clamp(x / ancho + .5) * (NT - 1), clamp(z / fondo + .5) * (NT - 1)];
+  const tierra1 = (x, z) => { const [gx, gy] = enGrilla(x, z), i = Math.floor(gx), j = Math.floor(gy), fx = gx - i, fy = gy - j;
+    const T = (a, b) => tierra[(Math.min(b, NT - 1) * NT + Math.min(a, NT - 1)) * 4] / 255;
+    return lerp(lerp(T(i, j), T(i + 1, j), fx), lerp(T(i, j + 1), T(i + 1, j + 1), fx), fy); };
+  // r: radio de suavizado (unidades): la roca baja de a poco hacia la costa en vez de cortarse en muro
+  const tierraXZ = (x, z, r = 0) => { if (!r) return clamp((tierra1(x, z) - .35) / .4); let s = 0, k = 0;
+    for (let dz = -r; dz <= r + 1e-6; dz += r / 3) for (let dx = -r; dx <= r + 1e-6; dx += r / 3) { s += tierra1(x + dx, z + dz); k++; }
+    return clamp((s / k - .55) / .4); };
+  // nivelar: fn(x, z, y) devuelve la altura nueva o null; la grilla de alturas se actualiza (alturaXZ la ve)
+  const nivelar = fn => { const q = geo.attributes.position;
+    for (let k = 0; k < q.count; k++) { const y = q.getY(k), n_ = fn(q.getX(k), q.getZ(k), y); if (n_ !== null && n_ !== y) { q.setY(k, n_); alt[k] = n_ / EXAGERA; } }
+    q.needsUpdate = true; geo.computeVertexNormals(); };
+  const aplanar = fn => nivelar((x, z, y) => { const l = fn(x, z); return l !== null && y > l ? l : null; });
+  const alturaXZ = (x, z) => muestra(x / ancho + .5, z / fondo + .5) * EXAGERA;
+  const uvXZ = (x, z) => [x / ancho + .5, .5 - z / fondo];
+  const colorMedio = (x, z, r) => { const s = [0, 0, 0]; let n = 0;
+    for (let dz = -r; dz <= r; dz += r / 12) for (let dx = -r; dx <= r; dx += r / 12) {
+      if (dx * dx + dz * dz > r * r) continue; const [gx, gy] = enGrilla(x + dx, z + dz), k = (Math.round(gy) * NT + Math.round(gx)) * 4;
+      if (tierra[k] < 200) continue; s[0] += cpx[k]; s[1] += cpx[k + 1]; s[2] += cpx[k + 2]; n++; }
+    return s.map(v => v / Math.max(n, 1)); };
+  return { malla, aXY, altura, ancho, fondo, tierraXZ, alturaXZ, uvXZ, colorMedio, aplanar, nivelar, colorTex: color, detalle: det };
+}
+
+// ---------- Laderas empinadas sin estirado ----------
+// La foto satelital mira desde arriba: en una pared casi vertical sus píxeles se estiran en rayas. Ahí se usa
+// el color desenfocado de esa zona (sin rayas) con grano de roca proyectado desde los tres ejes (triplanar).
+let TEX_ROCA = null;
+function granoRoca() {
+  if (TEX_ROCA) return TEX_ROCA;
+  const n = 512, c = document.createElement('canvas'); c.width = c.height = n;
+  const g = c.getContext('2d'), img = g.createImageData(n, n), h = new Float32Array(n * n);
+  let sem = 91; const azar = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+  for (let o = 0; o < 6; o++) {
+    const cel = 4 * 2 ** o, grid = Array.from({ length: cel * cel }, azar), a = .6 ** o;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const gx = x / n * cel, gy = y / n * cel, i = Math.floor(gx), j = Math.floor(gy), fx = gx - i, fy = gy - j;
+      const s = t => t * t * (3 - 2 * t), G = (ii, jj) => grid[((jj % cel) * cel) + (ii % cel)];
+      h[y * n + x] += a * lerp(lerp(G(i, j), G(i + 1, j), s(fx)), lerp(G(i, j + 1), G(i + 1, j + 1), s(fx)), s(fy));
+    }
+  }
+  let mn = 1e9, mx = -1e9; for (const v of h) { mn = Math.min(mn, v); mx = Math.max(mx, v); }
+  for (let k = 0; k < n * n; k++) { const v = (h[k] - mn) / (mx - mn) * 255; img.data[4 * k] = img.data[4 * k + 1] = img.data[4 * k + 2] = v; img.data[4 * k + 3] = 255; }
+  g.putImageData(img, 0, 0);
+  TEX_ROCA = new THREE.CanvasTexture(c); TEX_ROCA.wrapS = TEX_ROCA.wrapT = THREE.RepeatWrapping; TEX_ROCA.colorSpace = THREE.NoColorSpace;
+  return TEX_ROCA;
+}
+function laderas(mat, rio = null) {
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.texRoca = { value: granoRoca() };
+    sh.uniforms.zonas = U_LADERA.zonas;
+    sh.uniforms.detEsc = U_LADERA.detEsc; sh.uniforms.detCerca = U_LADERA.detCerca;
+    sh.uniforms.ladLod = U_LADERA.lod; sh.uniforms.ladFino = U_LADERA.fino; sh.uniforms.ladUmbral = U_LADERA.umbral;
+    sh.uniforms.texRio = { value: rio || granoRoca() }; sh.uniforms.hayRio = { value: rio ? 1 : 0 };
+    sh.vertexShader = 'varying vec3 vPosW;\nvarying vec3 vNorW;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvNorW = normalize(mat3(modelMatrix) * objectNormal);');
+    sh.fragmentShader = 'uniform sampler2D texRoca;\nuniform vec4 zonas;\nuniform float detEsc;\nuniform vec2 detCerca;\nuniform float ladLod;\nuniform float ladFino;\nuniform vec2 ladUmbral;\nuniform sampler2D texRio;\nuniform float hayRio;\nvarying vec3 vPosW;\nvarying vec3 vNorW;\n' + sh.fragmentShader
+      // el río: agua con brillo (lisa y reflejando el cielo), no una zanja oscura
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        float aguaRio = hayRio * texture2D( texRio, vMapUv ).r;
+        roughnessFactor = mix( roughnessFactor, 0.05, aguaRio );`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        #ifdef USE_MAP
+        if ( relieveH != 0.0 ) {   // relieve fino: la luz rasante marca canaletas y bloques en las paredes
+          vec3 sx = dFdx( -vViewPosition ), sy = dFdy( -vViewPosition );
+          vec3 R1 = cross( sy, normal ), R2 = cross( normal, sx ); float det = dot( sx, R1 ) * faceDirection;
+          vec2 dH = vec2( dFdx( relieveH ), dFdy( relieveH ) ) * 0.06;
+          normal = normalize( abs( det ) * normal - sign( det ) * ( dH.x * R1 + dH.y * R2 ) );
+        }
+        #endif`)
+      .replace('#include <map_fragment>', `
+      #ifdef USE_MAP
+        vec4 sampledDiffuseColor = texture2D( map, vMapUv );
+        float relieveH = 0.0;
+        vec3 nw = normalize( vNorW );
+        float empinado = smoothstep( ladUmbral.x, ladUmbral.y, 1.0 - nw.y );   // 0 en plano, 1 en pared
+        vec3 borroso = texture2D( map, vMapUv, ladLod ).rgb;                   // color de la zona, sin rayas
+        vec3 pesos = pow( abs( nw ), vec3( 4.0 ) ); pesos /= ( pesos.x + pesos.y + pesos.z );
+        vec3 q = vPosW * 0.9;
+        float d = texture2D( texRoca, q.zy ).r * pesos.x + texture2D( texRoca, q.xz ).r * pesos.y + texture2D( texRoca, q.xy ).r * pesos.z;
+        float d2 = texture2D( texRoca, q.zy * 3.7 ).r * pesos.x + texture2D( texRoca, q.xz * 3.7 ).r * pesos.y + texture2D( texRoca, q.xy * 3.7 ).r * pesos.z;
+        vec3 roca = borroso * ( 0.72 + 0.42 * d + 0.18 * ( d2 - 0.5 ) );
+        if ( ladFino > 0.0 ) {   // grano fino para planos cercanos (fiordos): grietas y bloques a escala de decenas de metros
+          float d3 = texture2D( texRoca, q.zy * 13.0 ).r * pesos.x + texture2D( texRoca, q.xz * 13.0 ).r * pesos.y + texture2D( texRoca, q.xy * 13.0 ).r * pesos.z;
+          float d4 = texture2D( texRoca, q.zy * 41.0 ).r * pesos.x + texture2D( texRoca, q.xz * 41.0 ).r * pesos.y + texture2D( texRoca, q.xy * 41.0 ).r * pesos.z;
+          roca *= 1.0 + ladFino * ( ( d3 - 0.5 ) * 0.9 + ( d4 - 0.5 ) * 0.6 );
+          sampledDiffuseColor.rgb *= 1.0 + ladFino * 0.5 * ( ( d3 - 0.5 ) + ( d4 - 0.5 ) * 0.7 );
+        }
+        diffuseColor.rgb *= mix( sampledDiffuseColor.rgb, roca, empinado );
+        if ( zonas.z > 0.0 ) {   // fiordo: bosque oscuro en las laderas bajas, roca gris en los farallones y sobre el límite del bosque
+          float hy = vPosW.y, inc = 1.0 - nw.y;
+          float r1 = texture2D( texRoca, q.zy * 2.6 ).r * pesos.x + texture2D( texRoca, q.xz * 2.6 ).r * pesos.y + texture2D( texRoca, q.xy * 2.6 ).r * pesos.z;
+          float r2 = texture2D( texRoca, q.zy * 11.0 ).r * pesos.x + texture2D( texRoca, q.xz * 11.0 ).r * pesos.y + texture2D( texRoca, q.xy * 11.0 ).r * pesos.z;
+          float r3 = texture2D( texRoca, q.zy * 37.0 ).r * pesos.x + texture2D( texRoca, q.xz * 37.0 ).r * pesos.y + texture2D( texRoca, q.xy * 37.0 ).r * pesos.z;
+          float lumS = dot( diffuseColor.rgb, vec3( 0.3, 0.5, 0.2 ) ), nieve = smoothstep( 0.42, 0.6, lumS );
+          // roca: gneis gris con bandas y bloques (contraste por umbrales, no rayas)
+          float bloques = r1 * 0.45 + r2 * 0.35 + r3 * 0.3;
+          vec3 rocaC = mix( vec3( 0.1, 0.106, 0.115 ), vec3( 0.2, 0.205, 0.215 ), smoothstep( 0.25, 0.85, bloques ) );
+          float r0 = texture2D( texRoca, q.zy * 0.8 ).r * pesos.x + texture2D( texRoca, q.xz * 0.8 ).r * pesos.y + texture2D( texRoca, q.xy * 0.8 ).r * pesos.z;
+          float farallon = smoothstep( 0.52, 0.7, inc + ( r0 - 0.5 ) * 0.45 );   // farallones en franjas continuas, no manchas
+          float sobreArboles = smoothstep( zonas.x, zonas.y, hy + ( r1 - 0.5 ) * 0.9 );
+          // brezal de altura: el color satelital apagado, con roca asomando
+          vec3 brezal = mix( vec3( lumS ) * vec3( 0.95, 0.9, 0.8 ), rocaC, 0.45 + 0.4 * r2 );
+          vec3 c = mix( diffuseColor.rgb, brezal, sobreArboles * ( 1.0 - nieve ) );
+          // bosque de pino y abedul: cubre casi todo lo bajo, también las laderas fuertes
+          float bajoArbol = 1.0 - smoothstep( zonas.x * 0.85, zonas.x * 1.1, hy + ( r2 - 0.5 ) * 0.5 );
+          float claros = smoothstep( 0.3, 0.5, r1 * 0.7 + r2 * 0.5 );
+          vec3 bosque = vec3( 0.028, 0.046, 0.026 ) * ( 0.55 + 0.6 * r3 + 0.4 * r2 );
+          c = mix( c, bosque, bajoArbol * claros * smoothstep( 0.06, 0.22, inc ) * zonas.w * ( 1.0 - nieve ) );
+          c = mix( c, rocaC, farallon * zonas.z * ( 1.0 - nieve * 0.7 ) );
+          // nieve en las cumbres: manchones en los planos altos, la roca de los farallones asoma
+          float nieveC = smoothstep( zonas.y - 0.2, zonas.y + 0.35, hy + ( r1 - 0.5 ) * 1.3 + ( r2 - 0.5 ) * 0.4 ) * ( 1.0 - smoothstep( 0.5, 0.78, inc ) );
+          c = mix( c, vec3( 0.82, 0.85, 0.9 ) * ( 0.9 + 0.15 * r3 ), nieveC * zonas.z );
+          diffuseColor.rgb = c;
+          relieveH = ( r1 * 0.5 + r2 * 0.35 + r3 * 0.15 ) * ( 0.3 + farallon ) * zonas.z;
+        }
+        // detalle del suelo de cerca (pasto, grava, tierra): solo a pocos pasos de la cámara, se apaga con la distancia
+        float cerca = 1.0 - smoothstep( detCerca.x, detCerca.y, length( vPosW - cameraPosition ) );
+        if ( cerca > 0.0 ) {
+          vec2 g1 = vPosW.xz * detEsc, g2 = g1 * 4.3, g3 = g1 * 0.23;
+          float pasto = texture2D( texRoca, g2 + vec2( 0.0, texture2D( texRoca, g2 * 0.31 ).r * 0.6 ) ).r;   // matas
+          float grano = texture2D( texRoca, g1 ).r, manchas = texture2D( texRoca, g3 ).r;
+          float fino = texture2D( texRoca, g1 * 17.0 ).r, fino2 = texture2D( texRoca, g1 * 41.0 + 0.37 ).r;   // briznas y guijarros
+          float det = ( pasto - 0.5 ) * 0.5 + ( grano - 0.5 ) * 0.3 + ( manchas - 0.5 ) * 0.3 + ( fino - 0.5 ) * 0.45 + ( fino2 - 0.5 ) * 0.35;
+          diffuseColor.rgb *= 1.0 + det * cerca * ( 1.0 - 0.6 * empinado );
+        }
+        float rioC = hayRio * texture2D( texRio, vMapUv ).r;
+        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.05, 0.12, 0.14 ), rioC * 0.9 );
+      #endif`);
+  };
+}
+
+// ---------- Agua con oleaje (mapa normal generado aquí mismo) ----------
+function normalesAgua(semilla = 3) {   // oleaje: ruido de valor periódico en varias escalas (sin patrón visible)
+  const n = 1024, c = document.createElement('canvas'); c.width = c.height = n;
+  const g = c.getContext('2d'), img = g.createImageData(n, n), h = new Float32Array(n * n);
+  let sem = semilla; const azar = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+  for (let o = 0; o < 6; o++) {
+    const cel = 4 * 2 ** o, grid = Array.from({ length: cel * cel }, azar), a = .55 ** o;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const gx = x / n * cel, gy = y / n * cel, i = Math.floor(gx), j = Math.floor(gy), fx = gx - i, fy = gy - j;
+      const s = t => t * t * (3 - 2 * t), G = (ii, jj) => grid[((jj % cel) * cel) + (ii % cel)];
+      h[y * n + x] += a * lerp(lerp(G(i, j), G(i + 1, j), s(fx)), lerp(G(i, j + 1), G(i + 1, j + 1), s(fx)), s(fy));
+    }
+  }
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const dx = h[y * n + (x + 1) % n] - h[y * n + (x + n - 1) % n], dy = h[((y + 1) % n) * n + x] - h[((y + n - 1) % n) * n + x];
+    const v = new THREE.Vector3(-dx * 6, -dy * 6, 1).normalize(), i = (y * n + x) * 4;
+    img.data[i] = (v.x * .5 + .5) * 255; img.data[i + 1] = (v.y * .5 + .5) * 255; img.data[i + 2] = (v.z * .5 + .5) * 255; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = ANISO; return t;
+}
+
+// ---------- Escena de una parada ----------
+const escena = new THREE.Scene();
+const camara = new THREE.PerspectiveCamera(32, W / H, .5, 6000);
+const cielo = new Sky(); cielo.scale.setScalar(20000); escena.add(cielo);
+const u = cielo.material.uniforms;
+u.turbidity.value = 6; u.rayleigh.value = 1.6; u.mieCoefficient.value = .004; u.mieDirectionalG.value = .85;
+const sol = new THREE.DirectionalLight(0xffdcb0, 6.5); sol.castShadow = true;
+sol.shadow.mapSize.set(4096, 4096); sol.shadow.bias = -.0004; sol.shadow.normalBias = .02;
+escena.add(sol, sol.target);
+const hemi = new THREE.HemisphereLight(0xc9d8ea, 0x7a6448, .45); escena.add(hemi);
+escena.fog = new THREE.FogExp2(0xa9bccf, .0016);
+const pmrem = new THREE.PMREMGenerator(renderer);
+// oclusión ambiental (GTAO): oscurece rincones, juntas, el pie de las columnas y bajo la cornisa
+const composer = new EffectComposer(renderer); composer.setPixelRatio(SS); composer.setSize(W, H);
+composer.addPass(new RenderPass(escena, camara));
+const ao = new GTAOPass(escena, camara, W * SS, H * SS);
+ao.updateGtaoMaterial({ radius: .9, distanceExponent: 1.2, thickness: 1.5, scale: 1.8, samples: 16 });
+ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+ao.blendIntensity = 1;
+composer.addPass(ao); composer.addPass(new OutputPass());
+if (QS.get('ao') === '0') ao.enabled = false;
+// el agua es plana: sin oclusión. A lo lejos la oclusión calculada sobre ella oscurecía el mar a partir de cierta
+// distancia y dejaba una línea tenue en el horizonte; se calcula con el agua oculta
+const aoRender = ao.render.bind(ao);
+const sinAO = [cielo];   // el cielo tampoco lleva oclusión
+ao.render = (...a) => { const v = agua.visible; agua.visible = false; const vs = sinAO.map(o => o.visible); sinAO.forEach(o => o.visible = false);
+  aoRender(...a); agua.visible = v; sinAO.forEach((o, i) => o.visible = vs[i]); };
+let agua;
+
+const animables = [];
+// ---------- Cascada: una cinta de agua blanca que baja por la línea de máxima pendiente hasta el fiordo ----------
+function texCascada() {
+  const w = 128, h = 512, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), img = g.createImageData(w, h);
+  let sem = 7; const az = () => (sem = (sem * 16807) % 2147483647) / 2147483647; const col = Array.from({ length: w }, az);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const u = x / w, borde = Math.sin(Math.PI * u) ** .7, ch = .5 + .5 * Math.sin(y / h * Math.PI * 2 * (3 + Math.floor(col[x] * 4)) + col[x] * 40);
+    const i = 4 * (y * w + x); img.data[i] = img.data[i + 1] = 236; img.data[i + 2] = 242;
+    img.data[i + 3] = 215 * borde * (.25 + .75 * ch * (.5 + .5 * col[(x + 3) % w]));
+  }
+  g.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function cascada(reg, x, z, ancho) {
+  const pts = []; let px = x, pz = z;
+  for (let i = 0; i < 600; i++) {
+    const h = reg.alturaXZ(px, pz); pts.push(new THREE.Vector3(px, h, pz)); if (h < .07) break;
+    const e = .012, gx = (reg.alturaXZ(px + e, pz) - reg.alturaXZ(px - e, pz)) / (2 * e), gz = (reg.alturaXZ(px, pz + e) - reg.alturaXZ(px, pz - e)) / (2 * e);
+    const n = Math.hypot(gx, gz) || 1; px -= gx / n * .012; pz -= gz / n * .012;
+  }
+  if (pts.length < 6) return;
+  const pos = [], uv = [], idx = []; let largo = 0;
+  pts.forEach((p, i) => {
+    const q = pts[Math.min(i + 1, pts.length - 1)], r = pts[Math.max(i - 1, 0)], dir = new THREE.Vector3().subVectors(q, r); dir.y = 0; dir.normalize();
+    const lado = new THREE.Vector3(-dir.z, 0, dir.x), w = ancho * (.35 + .65 * i / pts.length) * (.8 + .35 * Math.sin(i * .37) * Math.sin(i * .13)), sal = new THREE.Vector3(dir.x, .6, dir.z).normalize().multiplyScalar(.012);
+    if (i) largo += p.distanceTo(pts[i - 1]);
+    for (const s of [-1, 1]) { pos.push(p.x + lado.x * w * s + sal.x, p.y + sal.y, p.z + lado.z * w * s + sal.z); uv.push((s + 1) / 2, largo / .25); }
+  });
+  for (let i = 0; i < pts.length - 1; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  const tex = texCascada();
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: .35, emissive: 0x2a3640, side: THREE.DoubleSide }));
+  m.renderOrder = 3; escena.add(m); sinAO.push(m);
+  animables.push(t => { tex.offset.y = t * 1.6; });
+  // rocío donde el agua cae a pique y al pie
+  const rmA = new THREE.SpriteMaterial({ map: texRocio(), color: 0xeef2f4, transparent: true, depthWrite: false, opacity: .3 });
+  for (let i = 8; i < pts.length - 4; i += 7) {
+    const caida = pts[i - 4].y - pts[i + 4].y; if (caida < .08) continue;
+    const sp = new THREE.Sprite(rmA.clone()); sp.position.copy(pts[i]); sp.position.y += .01; escena.add(sp); sinAO.push(sp);
+    const fase = i * .37; animables.push(t => { const f = .5 + .5 * Math.sin(t * 2 + fase); sp.scale.setScalar(ancho * (2.2 + f)); sp.material.opacity = .14 + .12 * f; });
+  }
+  const fin = pts[pts.length - 1], rm = new THREE.SpriteMaterial({ map: texRocio(), color: 0xe8eef2, transparent: true, depthWrite: false, opacity: .5 });
+  for (let i = 0; i < 6; i++) { const sp = new THREE.Sprite(rm.clone()); escena.add(sp); sinAO.push(sp);
+    animables.push(t => { const f = (t * .3 + i / 6) % 1; sp.position.set(fin.x + Math.sin(i * 2.4) * .03, fin.y + .02 + f * .12, fin.z + Math.cos(i * 2.4) * .03);
+      sp.scale.setScalar(.06 + f * .14); sp.material.opacity = .45 * (1 - f) * Math.min(1, f * 6); }); }
+}
+let TEX_ROCIO = null;
+function texRocio() { if (TEX_ROCIO) return TEX_ROCIO;
+  const n = 128, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, n, n); TEX_ROCIO = new THREE.CanvasTexture(c); return TEX_ROCIO; }
+// ---------- Bruma baja: capas tenues sobre el agua que se apagan donde el terreno sube hasta ellas ----------
+function bruma(reg, centro, { R = 14, alturas = [.12, .24, .4], opacidad = .3, color = 0xdfe3e6 }) {
+  const n = 128;
+  alturas.forEach((y, k) => {
+    const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), img = g.createImageData(n, n);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const x = centro.x - R + 2 * R * i / (n - 1), z = centro.z - R + 2 * R * j / (n - 1), h = reg.alturaXZ(x, z);
+      const a = clamp((y - h - .02) / .25) * clamp(1 - Math.hypot(i / n * 2 - 1, j / n * 2 - 1) ** 3), q = 4 * (j * n + i);
+      img.data[q] = img.data[q + 1] = img.data[q + 2] = 255 * a; img.data[q + 3] = 255;
+    }
+    g.putImageData(img, 0, 0); const mascara = new THREE.CanvasTexture(c);
+    const nube = granoRoca();   // manchas de bruma
+    const mat = new THREE.MeshBasicMaterial({ color, alphaMap: mascara, transparent: true, depthWrite: false, opacity: opacidad * (1 - k * .2), fog: true });
+    mat.onBeforeCompile = sh => { sh.uniforms.texNube = { value: nube }; sh.uniforms.desp = { value: new THREE.Vector2() }; mat.userData.desp = sh.uniforms.desp;
+      sh.vertexShader = 'varying vec3 vBW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = 'uniform sampler2D texNube;\nuniform vec2 desp;\nvarying vec3 vBW;\n' + sh.fragmentShader.replace('#include <alphamap_fragment>',
+        '#include <alphamap_fragment>\n diffuseColor.a *= smoothstep( 0.8, 3.5, distance( vBW, cameraPosition ) );\n diffuseColor.a *= smoothstep( 0.3, 0.75, texture2D( texNube, vAlphaMapUv * 2.0 + desp ).r * 0.75 + texture2D( texNube, vAlphaMapUv * 5.0 - desp * 1.7 ).r * 0.45 - 0.1 );'); };
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * R, 2 * R), mat); m.rotation.x = -Math.PI / 2; m.position.set(centro.x, y, centro.z); m.renderOrder = 4;
+    escena.add(m); sinAO.push(m);
+    animables.push(t => { if (mat.userData.desp) mat.userData.desp.value.set(t * .006 * (k + 1), t * .003); });
+  });
+}
+function ponerSol(elev, azim) {
+  const v = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - elev), THREE.MathUtils.degToRad(azim));
+  u.sunPosition.value.copy(v);
+  return v;
+}
+
+let PARADAS, actual = null;
+var U_LADERA = { zonas: { value: new THREE.Vector4(0, 0, 0, 0) }, detEsc: { value: 10 }, detCerca: { value: new THREE.Vector2(5, 18) }, lod: { value: 5 }, fino: { value: 0 }, umbral: { value: new THREE.Vector2(.3, .62) } };   // laderas: por parada
+const PARADA = QS.get('parada') || 'olimpo';
+async function iniciar() {
+  PARADAS = await construirParadas(THREE, { mergeGeometries, mergeVertices, aniso: ANISO, solo: PARADA });
+  const ps = PARADAS[PARADA];
+  const reg = await region(ps.region);
+  escena.add(reg.malla);
+  const nAgua = normalesAgua(); nAgua.colorSpace = THREE.NoColorSpace; nAgua.repeat.set(14, 14);
+  agua = new THREE.Mesh(new THREE.PlaneGeometry(12000, 12000), new THREE.MeshStandardMaterial({
+    color: 0x0c3149, roughness: .22, metalness: .05, normalMap: nAgua, normalScale: new THREE.Vector2(.5, .5) }));
+  agua.rotation.x = -Math.PI / 2; agua.position.y = .05; agua.receiveShadow = true; escena.add(agua);
+  if (QS.get('sinreflejo')) ps.reflejo = null;
+  if (QS.get('sinbruma')) ps.bruma = null;
+  if (ps.reflejo) {   // agua quieta del fiordo: refleja las montañas (espejo plano con oleaje fino)
+    escena.remove(agua);
+    const nW = normalesAgua(11); nW.colorSpace = THREE.NoColorSpace;
+    agua = new Water(new THREE.PlaneGeometry(3000, 3000), { textureWidth: 2048, textureHeight: 2048, waterNormals: nW,
+      sunDirection: new THREE.Vector3(...ponerSol(...ps.sol).toArray()), sunColor: ps.colorSol || 0xffffff,
+      waterColor: ps.agua || 0x0c2a36, distortionScale: ps.reflejo.distorsion ?? .6, fog: true });
+    agua.material.uniforms.size.value = ps.reflejo.tam ?? 6;
+    agua.rotation.x = -Math.PI / 2; agua.position.y = .05; escena.add(agua);
+  }
+  const suelo = reg.aXY(ps.lon, ps.lat); suelo.y = reg.altura(ps.lon, ps.lat);
+  let roca = null, pos = suelo.clone();
+  if (ps.base === 'roca') {             // la Acrópolis: roca fundida con el terreno
+    roca = rocaAcropolis(reg, suelo); escena.add(roca.malla);
+    pos.y = roca.techo + (ps.levante || 0);
+  } else {                              // meseta: cada edificio sobre su terraza nivelada (subiendo o bajando el suelo)
+    const H = ps.huellas, E = ps.escala;
+    const minimo = ([hx, hz, a, b]) => { let mn = 1e9;
+      for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) mn = Math.min(mn, reg.alturaXZ(suelo.x + hx + a * i / 4, suelo.z + hz + b * j / 4));
+      return mn; };
+    const medio = ([hx, hz, a, b]) => { let t = 0, n = 0;
+      for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { t += reg.alturaXZ(suelo.x + hx + a * i / 3, suelo.z + hz + b * j / 3); n++; }
+      return t / n; };
+    const base0 = ps.nivelMedio ? medio(H[0]) : minimo(H[0]);   // en ladera (Japón): terraza a media altura, sin foso
+    // nivel de cada edificio: el de Keops más su diferencia real de altura (Kefrén +10 m), o el suelo natural (Esfinge)
+    const libre = i => ps.sobre && (ps.sobre[i] === 'libre' || ps.sobre[i] === 'agua');   // sin terraza: árboles o cosas a flote
+    const niveles = H.map((h_, i) => ps.sobre && ps.sobre[i] && ps.sobre[i].agua !== undefined ? agua.position.y + ps.sobre[i].agua
+      : ps.sobre && ps.sobre[i] === 'agua' ? agua.position.y : libre(i) ? reg.alturaXZ(suelo.x + h_[0], suelo.z + h_[1]) - .02
+      : ps.sobre && ps.sobre[i] !== null && ps.sobre[i] !== undefined ? base0 + ps.sobre[i] * E : minimo(h_));
+    reg.nivelar((x, z, y) => {
+      if (Math.abs(x - suelo.x) > 90 || Math.abs(z - suelo.z) > 90) return null;
+      let mejor = 0, obj = null;
+      H.forEach(([hx, hz, a, b], i) => { if (libre(i)) return;
+        if (ps.sobre && ps.sobre[i] && ps.sobre[i].bajar && y <= niveles[i]) return;   // solo rebaja (no rellena el agua)
+        const d = Math.hypot(Math.max(0, Math.abs(x - suelo.x - hx) - a), Math.max(0, Math.abs(z - suelo.z - hz) - b));
+        const w = 1 - clamp(d / (ps.transicion || 6)); const w2 = w * w * (3 - 2 * w);
+        if (w2 > mejor) { mejor = w2; obj = niveles[i]; } });
+      return obj === null ? null : y + (obj - .01 - y) * mejor; });
+    pos.y = base0;
+    if (ps.recortes) reg.nivelar((x, z, y) => { let w = 0;
+      for (const [cx, cz, rx, rz, c] of ps.recortes) { const d = Math.hypot((x - suelo.x - cx) / rx, (z - suelo.z - cz) / rz); w = Math.max(w, clamp((1 + c - d) / c)); }
+      if (w <= 0) return null; const ws = w * w * (3 - 2 * w), fondo = -.3; return y > fondo ? y + (fondo - y) * ws : null; });
+    ps.edificios.forEach((g, i) => { g.position.y = (niveles[i] - pos.y) / E - (ps.hundir ?? 1.5); });   // hundidos 1,5 m en la arena
+    if (ps.calzada) {   // la calzada baja de la terraza de Kefrén al templo del valle
+      const c = ps.calzada, m = c.malla, y0 = (niveles[c.de] - pos.y) / E + .5, y1 = (niveles[c.a] - pos.y) / E + .5;
+      const [x0, z0] = c.p0, [x1, z1] = c.p1, L = Math.hypot(x1 - x0, z1 - z0);
+      m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.userData.rehacer(Math.hypot(L, y1 - y0));
+      m.rotation.order = 'YZX'; m.rotation.set(0, -Math.atan2(z1 - z0, x1 - x0), Math.atan2(y1 - y0, L));
+      const e = ps.lista.find(q => q.malla === m); e.pos.copy(m.position); e.rot.copy(m.rotation); e.esc.copy(m.scale);
+    }
+  }
+  ps.grupo.position.copy(pos); escena.add(ps.grupo);
+  ps.grupo.traverse(o => { if (o.userData.sinAO) sinAO.push(o); });
+  if (ps.cascadas) ps.cascadas.forEach(([cx, cz, ancho]) => cascada(reg, pos.x + cx, pos.z + cz, ancho || .035));
+  if (ps.bruma) bruma(reg, pos, ps.bruma);
+  actual = { reg, ps, pos, roca };
+  escena.fog.color.set(ps.niebla);
+
+  { const E = ps.escala || .24; U_LADERA.detEsc.value = .5 / E; U_LADERA.detCerca.value.set(120 * E, 420 * E); }   // a la escala de cada parada
+  if (ps.zonas) U_LADERA.zonas.value.set(...ps.zonas);
+  if (ps.ladera) { const L = ps.ladera; U_LADERA.lod.value = L.lod ?? 5; U_LADERA.fino.value = L.fino ?? 0; U_LADERA.umbral.value.set(...(L.umbral || [.3, .62])); }
+  if (ps.cielo) hemi.color.set(ps.cielo); if (ps.suelo) hemi.groundColor.set(ps.suelo); if (ps.luzCielo) hemi.intensity = ps.luzCielo;
+  if (ps.agua && !ps.reflejo) agua.material.color.set(ps.agua);
+  if (ps.densidadNiebla) escena.fog.density = ps.densidadNiebla;
+  if (ps.exterior) {   // fuera de la región hay tierra (desierto), no mar: el agua queda solo dentro del mapa
+    agua.geometry.dispose(); agua.geometry = new THREE.PlaneGeometry(reg.ancho, reg.fondo);
+    const fuera = new THREE.Mesh(new THREE.PlaneGeometry(12000, 12000), new THREE.MeshStandardMaterial({ color: ps.exterior, roughness: 1 }));
+    fuera.rotation.x = -Math.PI / 2; fuera.position.y = -.02; fuera.receiveShadow = true; escena.add(fuera);
+  }
+  if (ps.luzSol) sol.intensity = ps.luzSol;
+  if (ps.colorSol) sol.color.set(ps.colorSol);
+  if (ps.aoRadio) ao.updateGtaoMaterial({ radius: ps.aoRadio });
+  if (ps.cerca) { camara.near = ps.cerca; camara.far = ps.lejos || 2000; camara.updateProjectionMatrix(); }   // cámara a ras del agua
+  if (ps.cam.fov && !Array.isArray(ps.cam.fov)) { camara.fov = ps.cam.fov; camara.updateProjectionMatrix(); }
+  const sv = ponerSol(...ps.sol);
+  sol.position.copy(pos).addScaledVector(sv, 400); sol.target.position.copy(pos);
+  const S_ = ps.sombra || 70, sc = sol.shadow.camera; sc.left = -S_; sc.right = S_; sc.top = S_; sc.bottom = -S_; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix();
+  const rt = pmrem.fromScene(cielo); escena.environment = rt.texture; escena.environmentIntensity = ps.luzCielo ? .14 : .35;
+  if (ps.cieloPlano) {   // cielo: fondo del color de la niebla, igual que el mar lejano, así el horizonte no tiene corte;
+    cielo.visible = false;  // arriba lo azul lo pone el degradado del cuadro
+    escena.background = new THREE.Color(ps.niebla);   // en el composer el fondo pasa por el mismo tono que la niebla
+  }
+  await document.fonts.load(`120px "${ps.fuente}"`);
+  window.listo = true;
+}
+
+function texto(t, x, y, { fuente = 'Georgia, serif', tam = 60, color = '#F7EFDC', alfa = 1, alin = 'left', sep = 0 } = {}) {
+  ctx.save(); ctx.globalAlpha = alfa; ctx.font = `${tam}px ${fuente}`; ctx.textAlign = alin;
+  if (sep) ctx.letterSpacing = `${sep}px`;
+  ctx.shadowColor = 'rgba(0,0,0,.75)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 3;
+  ctx.fillStyle = color; ctx.fillText(t, x, y); ctx.restore();
+}
+
+window.draw = (t) => {
+  // prueba: la parada de Grecia; u = segundos dentro de la parada
+  const { ps, pos, roca } = actual, c = ps.cam;
+  const u = t, [c0, cd] = ps.construccion || [.5, 4.5], k = clamp((u - c0) / cd);
+  if (roca) roca.armar(clamp(k / .2));          // la roca sale del suelo primero
+  ps.armar(k);
+  if (c.claves) {   // recorrido por claves (Japón: de la pagoda al Fuji)
+    const K = c.claves; let i = 0; while (i < K.length - 2 && u > K[i + 1].t) i++;
+    const a = K[i], b = K[i + 1], f = ease(clamp((u - a.t) / (b.t - a.t))), L_ = (p, q) => p + (q - p) * f;
+    const ang = THREE.MathUtils.degToRad(L_(a.ang, b.ang));
+    const dist = Math.exp(L_(Math.log(a.dist), Math.log(b.dist)));   // el alejamiento se siente parejo
+    camara.fov = L_(a.fov, b.fov); camara.updateProjectionMatrix();
+    camara.position.set(pos.x + Math.cos(ang) * dist, pos.y + L_(a.alto, b.alto), pos.z + Math.sin(ang) * dist);
+    camara.lookAt(pos.x + L_(a.mira[0], b.mira[0]), pos.y + L_(a.mira[1], b.mira[1]), pos.z + L_(a.mira[2], b.mira[2]));
+  } else {
+  // Límite de cercanía (lo aprobado en Grecia): la cámara nunca baja de 60 de distancia ni de 19 de altura
+  const ang = THREE.MathUtils.degToRad(lerp(c.ang[0], c.ang[1], ease(u / 7)));
+  const L = c.llegada || 5;   // segundos que tarda la cámara en llegar
+  const dist = Math.max(60, lerp(c.dist[0], c.dist[1], ease(u / L))), alto = Math.max(c.altoMin || 19, lerp(c.alto[0], c.alto[1], ease(u / L)));
+  const [ox, oz] = c.orbita || [0, 0];
+  if (Array.isArray(c.fov)) { camara.fov = lerp(c.fov[0], c.fov[1], ease(u / (c.llegada || 5))); camara.updateProjectionMatrix(); }
+  camara.position.set(pos.x + ox + Math.cos(ang) * dist, pos.y + alto, pos.z + oz + Math.sin(ang) * dist);
+  camara.lookAt(pos.x + c.mira[0], pos.y + c.mira[1], pos.z + c.mira[2]);
+  }
+  if (agua.material.normalMap) agua.material.normalMap.offset.set(t * .004, t * .002);
+  else if (agua.material.uniforms) agua.material.uniforms.time.value = t * .25;
+  for (const f of animables) f(t);
+  if (ps.cuadro) ps.cuadro(u, k);
+  composer.render();
+  ctx.drawImage(renderer.domElement, 0, 0, W, H);   // reducción de alta calidad = supersampling
+  // cielo: el horizonte se funde en un azul crepuscular
+  const cg = ctx.createLinearGradient(0, 0, 0, H * (ps.cieloPlano ? .5 : .3));
+  cg.addColorStop(0, 'rgba(58,82,118,.95)'); cg.addColorStop(.35, 'rgba(96,124,160,.55)'); cg.addColorStop(1, 'rgba(120,150,185,0)');
+  ctx.fillStyle = cg; ctx.fillRect(0, 0, W, H * (ps.cieloPlano ? .5 : .3));
+  // viñeta
+  const v = ctx.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, H * 1.05);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  const aT = clamp((u - 2.5) / .8);
+  texto(ps.titulo, 120, 190, { fuente: `"${ps.fuente}", Georgia, serif`, tam: 112, alfa: aT, color: ps.colorTitulo });
+  texto(ps.sub, 124, 250, { tam: 38, alfa: aT * .9, sep: 3 });
+  return salida.toDataURL('image/jpeg', .94);
+};
+// depuración: ¿qué hay bajo un píxel del cuadro? (lon, lat, altura)
+window.sondeo = () => { const r = actual.reg, o = []; const P = actual.pos;
+  for (let a = 0; a < 360; a += 20) { const f = [a]; for (const d of [2, 4, 6, 9, 14, 22, 35, 55]) {
+    const x = P.x + Math.cos(a * Math.PI / 180) * d, z = P.z + Math.sin(a * Math.PI / 180) * d; f.push(+(r.alturaXZ(x, z) - P.y).toFixed(2)); } o.push(f.join(' ')); }
+  return 'pos ' + P.x.toFixed(2) + ' ' + P.y.toFixed(2) + ' ' + P.z.toFixed(2) + '\n' + o.join('\n'); };
+window.mapa = (R, n) => { const r = actual.reg, P = actual.pos, o = [];
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) o.push(+r.alturaXZ(P.x - R + 2 * R * i / (n - 1), P.z - R + 2 * R * j / (n - 1)).toFixed(3));
+  return JSON.stringify(o); };
+window.alt = (x, z) => actual.reg.alturaXZ(x, z);
+window.A = () => actual;
+window.camPos = () => camara.position.toArray();
+window.rayo = (px, py) => { const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(px / W * 2 - 1, 1 - py / H * 2), camara);
+  const objs = escena.children.filter(o => o.isMesh || o.isGroup); const hit = r.intersectObjects(objs, true)[0];
+  if (!hit) return null; const p = hit.point; return { obj: hit.object === agua ? 'agua' : hit.object === actual.reg.malla ? 'terreno' : 'otro', x: p.x, y: p.y, z: p.z }; };
+iniciar().catch(e => console.error(e.stack || e));
+</script>
+</body></html>
