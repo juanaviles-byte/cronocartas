@@ -3,6 +3,12 @@
 
 const UMBRAL = 10;   // píxeles antes de considerar que es un arrastre
 const SALIDA = 18;   // con el dedo, cuánto hay que salir de la mano hacia la mesa para arrastrar la carta
+const MARGEN_CANCELAR = 12;   // la mano y un borde alrededor: soltar ahí devuelve la carta sin jugarla
+
+// ¿El punto (x, y) cae dentro del rectángulo, ampliado en `margen` píxeles por lado?
+export function dentroDe(r, x, y, margen = 0) {
+  return !!r && x >= r.left - margen && x <= r.right + margen && y >= r.top - margen && y <= r.bottom + margen;
+}
 
 // Cada carta arrastrable con sus opciones: al repasar la mano con el dedo, se arrastra la carta marcada
 // (puede no ser la que se tocó primero).
@@ -21,7 +27,7 @@ export const ultimaSoltada = { x: 0, y: 0, t: 0 };
 export function hacerArrastrable(el, op) {
   const { girado = false } = op;
   REGISTRO.set(el, op);
-  let inicio = null, fantasma = null, lista = [], encima = null, arrastrando = false;
+  let inicio = null, fantasma = null, lista = [], encima = null, arrastrando = false, manoCancelar = null;
   let origen = el, opActual = op;   // la carta que de verdad se arrastra
 
   // Las ilustraciones son <img>: sin esto, el mouse inicia el arrastre nativo de imagen y cancela el nuestro.
@@ -102,6 +108,8 @@ export function hacerArrastrable(el, op) {
     addEventListener('pointerup', enVentana.up, true);
     addEventListener('pointercancel', enVentana.cancel, true);
     origen.classList.add('origen-arrastre');
+    // Volver a la mano cancela: la mano de donde sale la carta es zona de cancelar.
+    manoCancelar = origen.closest('.mano');
   }
 
   function mover(ev) {
@@ -109,8 +117,12 @@ export function hacerArrastrable(el, op) {
     fantasma.style.left = `${ev.clientX}px`;
     fantasma.style.top = `${ev.clientY}px`;
     const bajo = document.elementFromPoint(ev.clientX, ev.clientY);
+    // Sobre la mano (o fuera de la pantalla) no hay destino: al soltar, la carta vuelve sin jugarse.
+    const cancela = (manoCancelar && dentroDe(manoCancelar.getBoundingClientRect(), ev.clientX, ev.clientY, MARGEN_CANCELAR))
+      || !dentroDe({ left: 0, top: 0, right: innerWidth - 1, bottom: innerHeight - 1 }, ev.clientX, ev.clientY);
+    if (manoCancelar) avisoCancelar(manoCancelar, !!cancela && dentroDe(manoCancelar.getBoundingClientRect(), ev.clientX, ev.clientY, MARGEN_CANCELAR), girado);
     // El objetivo más específico (el más interno) gana: una carta antes que toda la mesa.
-    const nuevo = lista.filter(o => bajo && o.el.contains(bajo)).sort((a, b) => (a.el.contains(b.el) ? 1 : -1))[0] || null;
+    const nuevo = cancela ? null : lista.filter(o => bajo && o.el.contains(bajo)).sort((a, b) => (a.el.contains(b.el) ? 1 : -1))[0] || null;
     if (nuevo !== encima) {
       if (encima) encima.el.classList.remove('destino-encima');
       encima = nuevo;
@@ -123,6 +135,8 @@ export function hacerArrastrable(el, op) {
     removeEventListener('pointercancel', enVentana.cancel, true);
     lista.forEach(o => o.el.classList.remove('destino-posible', 'destino-encima'));
     origen.classList.remove('origen-arrastre');
+    if (manoCancelar) avisoCancelar(manoCancelar, false, girado);
+    manoCancelar = null;
     document.body.classList.remove('arrastrando');
     const f = fantasma;
     fantasma = null; encima = null; lista = []; arrastrando = false;
@@ -135,4 +149,22 @@ export function hacerArrastrable(el, op) {
       setTimeout(() => f.remove(), 220);
     } else f.remove();
   }
+}
+
+// Resalta la mano y muestra «Suelta para cancelar» justo encima de ella (debajo, en la mitad girada).
+// El aviso va en <body>: la fila de la mano recorta lo que sobresale.
+function avisoCancelar(mano, activo, girado) {
+  mano.classList.toggle('zona-cancelar', activo);
+  let aviso = document.querySelector('.aviso-cancelar');
+  if (!activo) { if (aviso) aviso.remove(); return; }
+  if (!aviso) {
+    aviso = document.createElement('div');
+    aviso.className = 'aviso-cancelar' + (girado ? ' girado' : '');
+    aviso.textContent = 'Suelta para cancelar';
+    aviso.setAttribute('role', 'status');
+    document.body.appendChild(aviso);
+  }
+  const r = mano.getBoundingClientRect();
+  aviso.style.left = `${r.left + r.width / 2}px`;
+  aviso.style.top = `${girado ? r.bottom + 8 : r.top - 8}px`;
 }

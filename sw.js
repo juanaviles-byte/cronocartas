@@ -1,7 +1,7 @@
 // Service worker de Cronocartas: guarda la app en la tablet para jugar sin internet.
 // Al publicar una mejora, sube VERSION y agrega aquí los archivos nuevos
 // (la prueba tests/sw.test.js avisa si falta alguno).
-const VERSION = 'cc-v119';
+const VERSION = 'cc-v120';
 const ARCHIVOS = [
   "./",
   "audio/ambientes/CC-5-U1-007.ogg",
@@ -615,7 +615,7 @@ const HUELLAS = {
   "audio/sfx/motivos.ogg": "e3acbd654157",
   "audio/tema/inicio.ogg": "d2c8c512d3d7",
   "audio/tema/ocaso.ogg": "5ed395bb2d82",
-  "css/estilos.css": "e2d12c8b4ca0",
+  "css/estilos.css": "786a7c05c3f1",
   "css/fuentes/oc-asgard.woff": "dabaf160b192",
   "css/fuentes/oc-cristiana.woff": "9c753a35a7e0",
   "css/fuentes/oc-india.woff": "ec2fb3d54329",
@@ -1034,7 +1034,7 @@ const HUELLAS = {
   "js/torneo.js": "b56f306f0b06",
   "js/ui/ambiente.js": "d42499ed6353",
   "js/ui/app.js": "0003255fdddf",
-  "js/ui/arrastre.js": "16846e259ca8",
+  "js/ui/arrastre.js": "49f2a3b18954",
   "js/ui/arte.js": "5499a160edcf",
   "js/ui/banco.js": "73df652d2bdf",
   "js/ui/bitacora.js": "15d0b3a1160c",
