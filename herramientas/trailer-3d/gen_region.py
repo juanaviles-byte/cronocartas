@@ -455,8 +455,8 @@ if A.fuente == 'tiles':
         t_ = np.clip((rk - 20) / 12, 0, 1); t_ = t_ * t_ * (3 - 2 * t_)
         exag_px = A.exag_cumbre + (A.exag - A.exag_cumbre) * t_
     hm = np.maximum(metros, 0) / M_POR_UNIDAD * exag_px / EXAGERA_ESCENA
-    if A.paredes: costa = np.clip(sd / 1.2, 0, 1)
-    h = np.where(sd > 0, hm * ((.7 + .3 * costa) if A.paredes else (.25 + .75 * costa)) * np.clip(sd / (.8 if A.paredes else 1.5), 0, 1) + 0.0045 * np.clip(sd / 2, 0, 1),
+    if A.paredes: costa = np.clip(sd / 2.5, 0, 1) ** .6   # la ladera baja continua y empinada hasta el agua, sin escalón en la orilla
+    h = np.where(sd > 0, hm * (costa if A.paredes else (.25 + .75 * costa) * np.clip(sd / 1.5, 0, 1)) + 0.0045 * np.clip(sd / 2, 0, 1),
                  -0.0016 * np.clip(-sd, 0, 1) - 0.018 * np.clip(-sd / 10, 0, 1))
     if LAGOS[0].any():   # el lago, plano a la cota de su orilla
         lg = np.asarray(Image.fromarray(LAGOS[0].astype(np.float32)).resize((N, N), Image.BOX))

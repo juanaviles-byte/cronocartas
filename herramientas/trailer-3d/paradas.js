@@ -679,7 +679,7 @@ function matTejuelas() { // tejuelas de madera gris parda en hileras solapadas (
 function matCasco() {    // roble embreado, oscuro y gastado; remaches de hierro a lo largo del borde inferior de cada traca
   const mapa = textura(1024, 105, (n, u, v) => {
     const veta = fbm(n, u * 60, v * 3, 4, 60) * .3 + Math.sin(u * 900 + fbm(n, u * 20, v * 2, 3, 20) * 10) * .03;
-    const solape = v < .1 ? .45 + v * 5.5 : 1;                         // sombra del solape de la traca de arriba
+    const solape = v < .14 ? .25 + v * 5.3 : 1;                        // sombra marcada del solape de la traca de arriba
     const remache = v > .12 && v < .2 && ((u * 19) % 1) < .09 ? .5 : 1;
     const k = (.72 + veta) * solape * remache;
     return [64 * k, 46 * k, 32 * k];
@@ -715,7 +715,7 @@ function casaLarga(lista, padre, { x = 0, z = 0, rot = 0, L = 36, Wc = 8.6, We =
   const piezas = [];   // [malla, modo, orden 0..1, desde?]
   const zoc = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(L + .5, .4, Wc + .5), 2), piedra); zoc.position.y = .1; piezas.push([zoc, 'emerge', 0]);
   // muros: tablas verticales de verdad (cada una con su tono y un poco de juego), en tramos que se levantan uno a uno
-  const T = 9, HM = 2.4;
+  const T = 9, HM = 1.7;   // muros bajos
   const tramo = (cols, orden) => { const geos = [];
     cols.forEach(([px, pz, ang, h, k]) => { const b = new THREE.BoxGeometry(.3, h, .09); b.rotateY(ang); b.translate(px, .3 + h / 2, pz);
       const c = new Float32Array(b.attributes.position.count * 3).fill(.78 + k * .35); b.setAttribute('color', new THREE.BufferAttribute(c, 3)); geos.push(b); });
@@ -746,7 +746,7 @@ function casaLarga(lista, padre, { x = 0, z = 0, rot = 0, L = 36, Wc = 8.6, We =
   for (const sx of [-.68, .68]) { const p = new THREE.Mesh(new THREE.BoxGeometry(.22, 2.3, .22), oscura); p.position.set(xp + sx, .3 + 1.15, wp + .14); piezas.push([p, 'sube', .4]); }
   const dintel = new THREE.Mesh(new THREE.BoxGeometry(1.8, .25, .25), oscura); dintel.position.set(xp, .3 + 2.2, wp + .14); piezas.push([dintel, 'baja', .41]);
   // techo a cuatro aguas sobre la planta curva; la cumbrera se curva como un casco invertido
-  const ALERO = .3 + HM, CUMBRE = 7.8, vuelo = .8, Lt = L / 2 + vuelo;
+  const ALERO = .3 + HM, CUMBRE = 8.8, vuelo = .9, Lt = L / 2 + vuelo;   // techo alto y empinado (≈55°)
   const cumbre = xx => { const a = Math.abs(xx) / Lt, c = CUMBRE - 1.7 * a * a;
     return a < .8 ? c : c - (c - ALERO) * Math.pow((a - .8) / .2, 1.15); };
   for (let k = 0; k < T; k++) for (const lado of [-1, 1]) {
@@ -807,7 +807,7 @@ function drakkar(lista, padre, { x = 0, z = 0, rot = 0, d0 = 0, d1 = 1, braceo =
   // tracas solapadas: 10 por banda, cada una se coloca de la quilla hacia la borda
   const NT = 10, NX = 56, NS = 3, TH = .07;
   for (let k = 0; k < NT; k++) for (const lado of [-1, 1]) {
-    const mat = matCasco(); mat.color.setScalar(.86 + hashN(k * 3 + lado) * .22);
+    const mat = matCasco(); mat.color.setScalar((.74 + hashN(k * 3 + lado) * .34) * (k < 2 ? .55 : 1));   // brea oscura bajo la flotación
     const pos = [], uv = [], idx = [];
     for (let i = 0; i <= NX; i++) for (let j = 0; j <= NS; j++) {
       const xx = -LH + 2 * LH * i / NX, sj = (k + j / NS * 1.12) / NT;   // cada traca monta un poco sobre la anterior
@@ -892,17 +892,167 @@ function kaupanger() {
   const sitio = new THREE.Group(); sitio.scale.setScalar(ESC); grupo.add(sitio);
   const edificios = [], huellas = [], sobre = [];
   // el fiordo queda al sur: la casa larga baja de norte a sur hacia la orilla; el drakkar, amarrado de costado al muelle
-  const casa = casaLarga(lista, sitio, { x: 0, z: -14, rot: 0, d0: .42, d1: .95 });   // de este a oeste: de perfil desde el fiordo
-  edificios.push(casa); huellas.push([0, -14, 20, 7]); sobre.push({ agua: .1 });
-  const patio = new THREE.Group(); sitio.add(patio); edificios.push(patio); huellas.push([4, 15, 18, 12]); sobre.push({ agua: .07, bajar: true });
+  const casa = casaLarga(lista, sitio, { x: 0, z: 4, rot: 0, d0: .42, d1: .95 });   // de este a oeste: de perfil desde el fiordo
+  edificios.push(casa); huellas.push([0, 4, 21, 7]); sobre.push({ agua: .12, bajar: true });   // solo rebaja el suelo: sin plataforma que sobresalga al agua   // en la terraza costera, junto al muelle
+  const patio = new THREE.Group(); sitio.add(patio); edificios.push(patio); huellas.push([6, 26, 16, 6]); sobre.push({ agua: .07, bajar: true });
   const gb = new THREE.Group(); sitio.add(gb); edificios.push(gb); huellas.push([12, 55, 1, 1]); sobre.push('agua');
   drakkar(lista, gb, { x: 12, z: 55, rot: 0, d0: 0, d1: .5, braceo: .3 });   // proa al este, estribor (con el timón) hacia el fiordo
-  edificios.push(muelle(lista, sitio, { x0: 4, z0: 22, x1: 4, z1: 51, d0: .38 })); huellas.push([4, 36, 1, 1]); sobre.push('agua');
+  edificios.push(muelle(lista, sitio, { x0: 4, z0: 25, x1: 4, z1: 51, d0: .38 })); huellas.push([4, 36, 1, 1]); sobre.push('agua');
   return { grupo, lista, escala: ESC, edificios, sobre,
     armar: k => animar(lista, k, 14),
     cuadro: (t, k) => casa.userData.humo(t, k),
     huellas: huellas.map(([x, z, a, b]) => [x * ESC, z * ESC, a * ESC, b * ESC]) };
 }
+
+// ---------- Mesoamérica: Teotihuacan (ca. 200–250 d. C.) ----------
+// Pirámide del Sol (≈222 × 225 m, 64 m, cinco cuerpos en talud, escalinata al oeste y plataforma adosada), Calzada de
+// los Muertos (40 m de ancho, 15,5° al este del norte) con plataformas de talud-tablero, y Pirámide de la Luna (≈140 × 150 m,
+// 43 m) con su edificio adosado y la Plaza de la Luna. Núcleo de tierra y piedra; fachadas de piedra volcánica (tezontle,
+// basalto) con enlucido de cal pintado de rojo, en parte perdido.
+function matTezontle(semilla = 61, { cal = -.02, rojo = .32, M = 16 } = {}) {   // piedra volcánica con enlucido de cal que se conserva a manchas
+  const mapa = textura(TEX, semilla, (n, u, v) => {
+    const F = 22, fila = Math.floor(v * F), x = u * 18 + hashN(fila) * 3, fx = x % 1, fy = (v * F) % 1;
+    const j = Math.min(fx, 1 - fx) * 2.2, jy = Math.min(fy, 1 - fy) * 2;
+    const junta = (j < .1 || jy < .14) ? .8 : 1, th = hashN(Math.floor(x) * 7 + fila * 13 + semilla);
+    const piedra = th < .25 ? [84, 64, 56] : th < .8 ? [78, 74, 70] : [92, 80, 70];       // tezontle rojizo, basalto gris
+    const q = fbm(n, u * 2, v * 2, 5, 2), q2 = fbm(n, u * 30, v * 30, 3, 30);
+    const ss = (a0, b0, x0) => { const t = clamp((x0 - a0) / (b0 - a0)); return t * t * (3 - 2 * t); };
+    const enlucido = ss(cal - .12, cal + .12, q + q2 * .25 - .12 * (1 - v));                // la cal se conserva a grandes manchas, de bordes gastados
+    const pintura = ss(rojo - .1, rojo + .1, fbm(n, u * 2 + 7, v * 2, 4, 2)) * .8;
+    const sucio = (.84 + q2 * .28) * (1 - .2 * Math.pow(1 - v, 3));                          // polvo y escurrimientos en la base
+    const pz = piedra.map(z => z * junta * (.92 + th * .16) * (.85 + fbm(n, u * 9, v * 9, 3, 9) * .35) * 1.15);
+    const cal_ = [156, 148, 132].map((z, i) => z + ([124, 86, 72][i] - z) * pintura * .7);   // pintura roja muy gastada
+    const c = pz.map((z, i) => z + (cal_[i] - z) * enlucido);
+    return c.map(z => z * sucio);
+  });
+  mapa.repeat.set(1, 1);
+  return new THREE.MeshStandardMaterial({ map: mapa, bumpMap: mapa, bumpScale: 1.4, roughness: .94 });
+}
+function matEstucoPiso() {   // piso de la calzada y las plazas: cal apisonada, gastada, con juntas de losas
+  const mapa = textura(TEX, 67, (n, u, v) => {
+    const x = u * 10, y = v * 10, j = (x % 1 < .02 || y % 1 < .02) ? .82 : 1;
+    const k = (.7 + fbm(n, u * 12, v * 12, 5, 12) * .32 + fbm(n, u * 2, v * 2, 3, 2) * .22) * j;   // cal gastada, con polvo y manchas
+    const tierra = fbm(n, u * 3 + 5, v * 3, 4, 3) > .58 ? .82 : 1;                                   // tierra arrastrada sobre el piso
+    return [150 * k * tierra, 136 * k * tierra, 112 * k];
+  });
+  return new THREE.MeshStandardMaterial({ map: mapa, bumpMap: mapa, bumpScale: .8, roughness: .97 });
+}
+function tronco(w, d, h, sw, sd = sw) {   // cuerpo en talud: base w×d, techo reducido sw/sd por lado
+  const g = new THREE.BoxGeometry(w, h, d), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { p.setX(i, p.getX(i) - Math.sign(p.getX(i)) * sw); p.setZ(i, p.getZ(i) - Math.sign(p.getZ(i)) * sd); }
+  g.computeVertexNormals(); return g;
+}
+function escalinata(ancho, alto, largo, mat) {   // peldaños macizos apilados: el frente queda hacia -x, el respaldo en x = 0
+  const n = Math.max(6, Math.round(alto / .9)), h = alto / n, geos = [];
+  for (let i = 0; i < n; i++) { const len = largo * (n - i) / n, b = new THREE.BoxGeometry(len, h, ancho); b.translate(-len / 2, (i + .5) * h, 0); geos.push(b); }
+  // alfardas (balaustradas) a los lados
+  for (const s_ of [-1, 1]) { const a = new THREE.BoxGeometry(largo * 1.02, .8, 1.6), p = a.attributes.position;
+    for (let k = 0; k < p.count; k++) { const xx = p.getX(k) - largo * 1.02 / 2; p.setX(k, xx); p.setY(k, p.getY(k) + alto * (1 + xx / largo) + .4); }
+    a.translate(0, 0, s_ * (ancho / 2 + .8)); a.computeVertexNormals(); geos.push(a); }
+  return new THREE.Mesh(uvMetros(mergeGeometries(geos.map(g => g.index ? g.toNonIndexed() : g)), 24), mat);
+}
+function ponerEscalera(e, lado, mitad, y) {   // mitad: distancia del centro al borde superior del cuerpo por ese lado
+  if (lado === 'oeste') e.position.set(-mitad + .5, y, 0);
+  else if (lado === 'este') { e.rotation.y = Math.PI; e.position.set(mitad - .5, y, 0); }
+  else { e.rotation.y = Math.PI / 2; e.position.set(0, y, mitad - .5); }
+}
+function taludTablero(lista, padre, { x, z, w, d, cuerpos = 2, hT = 2.2, hTab = 3.2, mat, matTab = null, d0, d1, escalera = 'sur', rot = 0 }) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; padre.add(g);
+  let y = 0, W = w, D = d; const piezas = [];
+  for (let c = 0; c < cuerpos; c++) {
+    const tal = new THREE.Mesh(uvMetros(tronco(W, D, hT, hT * .55), 30), mat); tal.position.y = y + hT / 2; piezas.push(tal);
+    const Wt = W - hT * 1.1 + .6, Dt = D - hT * 1.1 + .6;
+    const tab = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(Wt, hTab, Dt), 30), matTab || mat); tab.position.y = y + hT + hTab / 2; piezas.push(tab);   // tablero: panel vertical enmarcado
+    const marco = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(Wt + .5, .5, Dt + .5), 6), mat); marco.position.y = y + hT + hTab - .25; piezas.push(marco);
+    y += hT + hTab; W -= hT * 1.6 + 2; D -= hT * 1.6 + 2;
+  }
+  if (escalera) { const e = escalinata(Math.min(w, d) * .3, y, y * 1.15, mat); ponerEscalera(e, escalera, (escalera === 'sur' ? d : w) / 2 - y * .55, 0); piezas.push(e); }
+  piezas.forEach((m, i) => { m.castShadow = m.receiveShadow = true; g.add(m); pieza(lista, m, d0 + (d1 - d0 - .03) * i / piezas.length, .04, 'coloca'); });
+  return g;
+}
+function piramideEscalonada(lista, padre, { x = 0, z = 0, cuerpos, mat, cuerpoMat = null, frente = 'oeste', anchoEsc = 18, d0, d1 }) {
+  // cuerpos: [ancho, fondo, alto, retranqueo por lado del talud, terraza] de abajo hacia arriba
+  const g = new THREE.Group(); g.position.set(x, 0, z); padre.add(g); const piezas = [];
+  let y = 0;
+  cuerpos.forEach(([w, d, h, s, ter], i) => {
+    const m = new THREE.Mesh(uvMetros(tronco(w, d, h, s), 110), cuerpoMat ? cuerpoMat[i % cuerpoMat.length] : mat); m.position.y = y + h / 2; piezas.push([m, i]);
+    // escalinata de este cuerpo, por la cara del frente
+    const esc = escalinata(anchoEsc, h, h * 1.15, mat); ponerEscalera(esc, frente, (frente === 'oeste' ? w : d) / 2 - s, y);
+    piezas.push([esc, i + .5]);
+    y += h;
+  });
+  const tope = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(cuerpos.at(-1)[0] - 2 * cuerpos.at(-1)[3] - 4, 1.2, cuerpos.at(-1)[1] - 2 * cuerpos.at(-1)[3] - 4), 8), mat);
+  tope.position.y = y + .6; piezas.push([tope, cuerpos.length]);
+  const N = cuerpos.length + 1;
+  piezas.forEach(([m, o]) => { m.castShadow = m.receiveShadow = true; g.add(m); pieza(lista, m, d0 + (d1 - d0 - .05) * o / N, .06, 'coloca'); lista.at(-1).desde = new THREE.Vector3(0, -6, 0); });
+  return g;
+}
+function teotihuacan() {
+  const grupo = new THREE.Group(), lista = [];
+  const ESC = .004;   // los edificios conservan sus proporciones y su disposición relativa reales
+  const sitio = new THREE.Group(); sitio.scale.setScalar(ESC); sitio.rotation.y = -15.5 * Math.PI / 180; grupo.add(sitio);   // eje de la ciudad: 15,5° al este del norte
+  const edificios = [], huellas = [], sobre = [];
+  const piedras = [61, 63, 65, 67, 69].map(sm => matTezontle(sm)), piedra = piedras[0], piedra2 = piedras[1];
+  const tablero = matTezontle(71, { cal: -.3, rojo: -.15 }), piso = matEstucoPiso();
+  const EJE = -240, LUNA = -751;   // la calzada pasa 240 m al oeste del centro del Sol; la Luna, 751 m al norte por el eje
+  const gp = new THREE.Group(); sitio.add(gp);
+  // calzada en tramos que suben al norte, con muros transversales entre tramo y tramo (como la real)
+  for (let v = LUNA + 90; v < 560; v += 100) {
+    const t = new THREE.Group(); sitio.add(t); const m = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(40, 9, 101), 40), piso); m.position.set(EJE, -3.9, v + 50);
+    m.receiveShadow = true; t.add(m); pieza(lista, m, .02 * (v - LUNA) / 1300, .05, 'emerge');
+    const muro = new THREE.Mesh(uvMetros(tronco(44, 4, 9, .6), 8), piedras[2]); muro.position.set(EJE, -3.2, v + 100); muro.castShadow = muro.receiveShadow = true; t.add(muro);
+    pieza(lista, muro, .03 + .02 * (v - LUNA) / 1300, .05, 'emerge');
+    edificios.push(t); huellas.push([EJE, v + 50, 45, 50]); sobre.push('medio');   // la huella abarca hasta las plataformas: sin zanjas entre terrazas
+  }
+  // Pirámide del Sol: cinco cuerpos en talud, escalinata al poniente; su plaza, hundida entre plataformas bajas
+  const baseIdx = edificios.length;
+  const plazaSol = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(330, 8, 340), 40), piso); plazaSol.position.set(-30, -3.8, 0);
+  const sol = piramideEscalonada(lista, sitio, { x: 0, z: 0, mat: piedra, cuerpoMat: piedras, frente: 'oeste', anchoEsc: 18, d0: .06, d1: .5,
+    cuerpos: [[222, 225, 20, 20], [174, 177, 17, 16], [134, 137, 12, 11], [100, 103, 9, 8], [72, 75, 6, 5]] });
+  sol.add(plazaSol); plazaSol.position.x = -30; plazaSol.receiveShadow = true; pieza(lista, plazaSol, 0, .06, 'emerge');
+  for (const [px, pz, w, d] of [[-30, -175, 330, 26], [-30, 175, 330, 26], [140, 0, 26, 330]]) {
+    const m = new THREE.Mesh(uvMetros(tronco(w, d, 6, 3), 16), piedras[3]); m.position.set(px, 3, pz); m.castShadow = m.receiveShadow = true; sol.add(m); pieza(lista, m, .5, .06, 'coloca'); }
+  edificios.push(sol); huellas.push([-30, 0, 168, 172]); sobre.push(0);
+  // plataforma adosada al pie de la escalinata (dos cuerpos; dimensiones aproximadas)
+  edificios.push(taludTablero(lista, sitio, { x: -130, z: 0, w: 38, d: 72, cuerpos: 2, hT: 3, hTab: 3, mat: piedras[4], matTab: tablero, escalera: 'oeste', d0: .48, d1: .56 }));
+  huellas.push([-130, 0, 22, 38]); sobre.push(0);
+  // plataformas de talud-tablero en hileras casi continuas a ambos lados de la calzada, con escalinata hacia ella (disposición aproximada)
+  let k = 0;
+  for (const lado of [-1, 1]) {   // conjuntos de distinto tamaño, con vacíos entre grupos (disposición aproximada)
+    let v = LUNA + 225;
+    while (v < 520) {
+      const largo = 34 + 30 * hashN(k * 3.1 + lado), hueco = hashN(k * 7.7 + lado) < .3 ? 40 : 8;
+      const c = v + largo / 2;
+      if (!(lado > 0 && c > -200 && c < 200)) {
+        const ancho = 26 + 12 * hashN(k * 1.9);
+        edificios.push(taludTablero(lista, sitio, { x: EJE + lado * (20 + 4 + ancho / 2), z: c, w: ancho, d: largo, cuerpos: largo > 50 ? 3 : 2, mat: piedras[k % 5], matTab: tablero,
+          escalera: lado < 0 ? 'este' : 'oeste', d0: .56 + .14 * (k % 14) / 14, d1: .62 + .14 * (k % 14) / 14 }));
+        huellas.push([EJE + lado * (24 + ancho / 2), c, ancho / 2 + 3, largo / 2 + 3]); sobre.push('medio');
+      }
+      v += largo + hueco; k++;
+    }
+  }
+  // Plaza de la Luna (hundida), Pirámide de la Luna con su edificio adosado, doce plataformas alrededor y el altar central
+  const tp = new THREE.Group(); sitio.add(tp); const plazaLuna = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(204, 8, 140), 40), piso);
+  plazaLuna.position.set(EJE, -3.8, LUNA + 150); plazaLuna.receiveShadow = true; tp.add(plazaLuna); pieza(lista, plazaLuna, .03, .06, 'emerge');
+  edificios.push(tp); huellas.push([EJE, LUNA + 150, 102, 70]); sobre.push('medio');
+  const luna = piramideEscalonada(lista, sitio, { x: EJE, z: LUNA, mat: piedra2, cuerpoMat: piedras, frente: 'sur', anchoEsc: 16, d0: .72, d1: .9,
+    cuerpos: [[140, 150, 14, 12], [112, 120, 12, 10], [88, 94, 9, 8], [68, 72, 8, 6]] });
+  edificios.push(luna); huellas.push([EJE, LUNA, 76, 81]); sobre.push('medio');
+  edificios.push(taludTablero(lista, sitio, { x: EJE, z: LUNA + 88, w: 64, d: 34, cuerpos: 4, hT: 2, hTab: 2.6, mat: piedra, matTab: tablero, escalera: 'sur', d0: .88, d1: .95 }));
+  huellas.push([EJE, LUNA + 88, 34, 19]); sobre.push('medio');
+  const plaza12 = [[-92, 100], [-92, 135], [-92, 170], [-92, 205], [92, 100], [92, 135], [92, 170], [92, 205], [-55, 225], [-18, 225], [18, 225], [55, 225]];
+  plaza12.forEach(([px, pz], i) => {
+    const lado = px < -60 ? 'este' : px > 60 ? 'oeste' : 'norte';
+    edificios.push(taludTablero(lista, sitio, { x: EJE + px, z: LUNA + pz, w: 26, d: 26, cuerpos: 2, mat: piedras[i % 5], matTab: tablero, escalera: lado === 'norte' ? null : lado, d0: .9 + i * .004, d1: .96 + i * .002 }));
+    huellas.push([EJE + px, LUNA + pz, 15, 15]); sobre.push('medio');
+  });
+  edificios.push(taludTablero(lista, sitio, { x: EJE, z: LUNA + 160, w: 18, d: 18, cuerpos: 1, mat: piedras[3], matTab: tablero, escalera: null, d0: .96, d1: .98 }));   // altar central
+  huellas.push([EJE, LUNA + 160, 10, 10]); sobre.push('medio');
+  return { grupo, lista, armar: k_ => animar(lista, k_, 30), escala: ESC, edificios, sobre, baseIdx, rotHuellas: -15.5 * Math.PI / 180,
+    huellas: huellas.map(([x, z, a, b]) => [x * ESC, z * ESC, a * ESC, b * ESC]) };
+}
+
 
 export async function construirParadas(three, util) {
   THREE = three; mergeGeometries = util.mergeGeometries; mergeVertices = util.mergeVertices; ANISO = util.aniso || 8;
@@ -926,22 +1076,35 @@ export async function construirParadas(three, util) {
       { t: 7.8, ang: -54, dist: 72, alto: 8, fov: 9, mira: [-1, 2.8, 6] } ] },
     titulo: 'Yōkai', fuente: 'OC Yokai', colorTitulo: '#F3E9E4', sub: 'Japón · Pagoda y torii al pie del Fuji' };
   if (!solo || solo === 'asgard') P.asgard = { ...kaupanger(), lon: 7.2252, lat: 61.1843,   // Kaupanger, orilla norte del Sognefjord
-    region: 'noruega', base: 'meseta', nivelMedio: true, transicion: 1.6, hundir: 0,
-    ladera: { lod: 3, fino: .5, umbral: [.16, .42] }, zonas: [1.5, 2.25, .95, .92],   // bosque oscuro hasta ~600 m; roca gris en paredes y sobre ~1000 m
+    region: 'noruega', base: 'meseta', nivelMedio: true, transicion: 1.0, hundir: .5,
+    ladera: { lod: 3, fino: .5, umbral: [.16, .42] }, zonas: [2.3, 3.1, .85, .6],   // bosque hasta ~850 m, roca sobre ~1150 m, nieve desde ~1400 m (exageración 3)   // bosque hasta ~850 m, roca sobre ~1150 m, nieve desde ~1400 m (alturas reales)   // bosque oscuro hasta ~600 m; roca gris en paredes y sobre ~1000 m
     recortes: [[1.0, 4.9, 1.3, 1.6, .8]],   // el espolón cónico frente al sitio se abre en fiordo: atrás queda la pared sur
-    cascadas: [[3.2, 1.0, .026], [8.6, .8, .034], [3.0, -1.6, .03], [6.0, -2.4, .032]],
+    cascadas: [[2.75, 1.78, .05, 2.75, 2.3], [6.1, 1.38, .06, 6.1, 2.08]],   // saltos desde la arista de la pared norte hasta el fiordo
     // atardecer de verano: sol bajo y dorado desde el oeste, sombras azules, bruma baja, agua quieta que refleja
     cerca: .03, lejos: 1500,
-    sol: [20, 316], colorSol: 0xffbe7e, luzSol: 7.5, cielo: 0x7d9ad0, suelo: 0x39402f, luzCielo: 1.05,
-    niebla: 0xc4beb4, densidadNiebla: .0024, agua: 0x0d2430, reflejo: { tam: 7, distorsion: .4 },
-    bruma: { R: 14, alturas: [.07, .13], opacidad: .24, color: 0xe6e0d8 },
+    exposicion: 1.25, degradado: ['rgba(70,92,130,.85)', 'rgba(214,170,120,.35)', 'rgba(240,200,150,0)'],
+    sol: [20, 316], colorSol: 0xffc68a, luzSol: 7.5, cielo: 0x7d9ad0, suelo: 0x39402f, luzCielo: 1.5,
+    niebla: 0xc4beb4, densidadNiebla: .0034, agua: 0x0d2430, reflejo: { tam: 7, distorsion: .1, rf0: .1 },
+    bruma: { R: 16, alturas: [.14, .3], opacidad: .16, color: 0xf2dcc0 },
     construccion: [.2, 5.0], sombra: 22, aoRadio: .12,
     // la cámara va sobre el agua, baja (pocos metros sobre el fiordo), al oeste del barco y mirando al este: el sol a la espalda
+    // tomas aéreas oblicuas (≈45° sobre el barco y la casa); al final sube y mira al noreste, hacia Hurrungane (2.000–2.400 m)
     cam: { claves: [
-      { t: 0, ang: 92.9, dist: 4.0, alto: -.31, fov: 36, mira: [.54, -.45, 2.47] },    // el drakkar se arma, de cerca y desde el agua
-      { t: 2.6, ang: 97.9, dist: 4.34, alto: -.2, fov: 40, mira: [.3, -.35, 1.2] },
-      { t: 4.7, ang: 94.8, dist: 3.61, alto: 0, fov: 36, mira: [0, -.3, -.5] },          // la casa larga, de perfil
-      { t: 7.8, ang: 105.9, dist: 4.37, alto: .02, fov: 40, mira: [.45, -.33, 1.55] } ] },  // de costado: barco, casa y el fiordo hacia el este
-    titulo: 'Asgard', fuente: 'OC Asgard', colorTitulo: '#E6EEF2', sub: 'Escandinavia · Casa larga y drakkar en el Sognefjord' };
+      { t: 0, ang: 101, dist: 6.6, alto: 4.0, fov: 34, mira: [.54, -.45, 2.3] },      // el drakkar se arma
+      { t: 3.2, ang: 100, dist: 5.6, alto: 4.0, fov: 34, mira: [.25, -.3, 1.5] },
+      { t: 4.7, ang: 100, dist: 4.4, alto: 3.6, fov: 34, mira: [0, -.25, .45] },          // la casa larga
+      { t: 7.8, ang: 110.6, dist: 17.1, alto: 16, fov: 40, mira: [3.5, -.3, -10.5] } ] },  // el fiordo, Jostedalsbreen (NNO) y Hurrungane (NE)
+    titulo: 'Asgard', fuente: 'OC Asgard', colorTitulo: '#E6EEF2', sub: 'Escandinavia · Casa larga y drakkar en Kaupanger, Sognefjord' };
+  if (!solo || solo === 'quintosol') P.quintosol = { ...teotihuacan(), lon: -98.8438, lat: 19.6925,   // centro de la Pirámide del Sol
+    region: 'teotihuacan', base: 'meseta', transicion: .3, hundir: 2.6, exterior: 0x8a7c64,
+    suavizado: [-.4, -.55, 1.3, 3.0, .35],   // la ciudad nivelada: sin la quebrada bajo la calzada
+    sol: [34, 255], colorSol: 0xfff0dc, luzSol: 7, cielo: 0xbcd0e6, suelo: 0x8a7a60, luzCielo: 1.15, niebla: 0xcfd1d2, densidadNiebla: .0045,
+    degradado: ['rgba(96,128,166,.55)', 'rgba(186,194,202,.3)', 'rgba(214,210,204,0)'],
+    exposicion: .95, construccion: [.2, 5.2], sombra: 8, aoRadio: .1,
+    cam: { claves: [
+      { t: 0, ang: 162, dist: 3.4, alto: 2.6, fov: 34, mira: [-.15, .05, -.1] },      // la Pirámide del Sol se levanta (≈45°)
+      { t: 3.0, ang: 168, dist: 3.8, alto: 2.9, fov: 34, mira: [-.4, .05, -.6] },
+      { t: 7.8, ang: 118, dist: 5.6, alto: 4.6, fov: 38, mira: [-.35, .2, -2.9] } ] },  // la calzada hacia la Luna y el Cerro Gordo al fondo
+    titulo: 'Quinto Sol', fuente: 'OC Quinto Sol', colorTitulo: '#F3E6CF', sub: 'Mesoamérica · Pirámide del Sol y Calzada de los Muertos, Teotihuacan' };
   return P;
 }
