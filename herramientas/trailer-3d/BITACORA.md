@@ -81,6 +81,9 @@ No resuelto
 No resuelto
 - En la salida, unos puntos claros del mosaico satelital se leen como luces con la luz naranja; el paso del día al ocaso
   en ~1,8 s puede verse brusco (hay que mirarlo en movimiento); el mar termina en una línea dura en el horizonte.
+- 3.ª vuelta: el revisor todavía ve la luz del día fría y apagada (parece día nublado), la pagoda muy chica en el inicio
+  y el terreno cercano blando; en la salida, la cara nevada del Fuji iluminada aunque el sol está detrás, y la mitad
+  inferior casi negra. También marcó parcelas y trazos modernos en la imagen satelital del inicio.
 
 ## Vuelo sobre el globo y cierre (`globo.html?tramo=vuelo` / `?tramo=cierre`; 3 vueltas)
 - Globo con la textura Blue Marble (NASA), nubes procedurales, atmósfera y terminador. Sin luces de ciudades.
