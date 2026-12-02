@@ -222,6 +222,54 @@ export async function montarMesa(contenedor, opciones) {
   // (por ejemplo, en una partida del torneo), se retoma con su configuración.
   if (partidaNueva) guardar();
 
+  // Mantener presionada una carta de la mesa (activo, reserva, descarte, Lugar; también las del rival) la muestra
+  // en grande mientras dure el toque. Las de la mano ya lo hacen al repasarla (repaso.js).
+  let cartasDibujadas = new WeakMap();   // elemento → { carta, inst }
+  const verla = (el, carta, inst) => { cartasDibujadas.set(el, { carta, inst: inst || null }); return el; };
+  let lupa = null, soltarLupa = () => {};
+  const ESPERA_LUPA = 380;
+  {
+    let toque = null;
+    const quitarLupa = () => { if (lupa) { lupa.remove(); lupa = null; } };
+    const soltar = () => {
+      if (!toque) return;
+      clearTimeout(toque.reloj);
+      if (toque.mostrando) {
+        // El clic que sigue al soltar no debe abrir la carta ni el descarte.
+        const tragar = e => { e.stopPropagation(); e.preventDefault(); };
+        addEventListener('click', tragar, { capture: true, once: true });
+        setTimeout(() => removeEventListener('click', tragar, { capture: true }), 450);
+      }
+      quitarLupa();
+      toque = null;
+    };
+    raiz.addEventListener('pointerdown', ev => {
+      if (ev.button !== 0 || toque) return;
+      const el = ev.target.closest && ev.target.closest('.carta, .pila-descarte, .lugar-en-juego');
+      if (!el || el.closest('.mano')) return;
+      const objetivo = cartasDibujadas.get(el) || cartasDibujadas.get(el.querySelector && el.querySelector('.carta'));
+      if (!objetivo) return;
+      toque = { x: ev.clientX, y: ev.clientY, id: ev.pointerId, mostrando: false };
+      toque.reloj = setTimeout(() => {
+        if (!toque || document.body.classList.contains('arrastrando')) return;
+        toque.mostrando = true;
+        lupa = h('div', 'lupa-carta');
+        lupa.appendChild(renderCarta(objetivo.carta, { tamano: 'normal', instancia: objetivo.inst }));
+        document.body.appendChild(lupa);
+      }, ESPERA_LUPA);
+    });
+    raiz.addEventListener('pointermove', ev => {
+      if (!toque || ev.pointerId !== toque.id) return;
+      if (Math.hypot(ev.clientX - toque.x, ev.clientY - toque.y) > 10 || document.body.classList.contains('arrastrando')) {
+        clearTimeout(toque.reloj); if (!toque.mostrando) toque = null; else quitarLupa();
+      }
+    });
+    addEventListener('pointerup', soltar, true);
+    addEventListener('pointercancel', soltar, true);
+    soltarLupa = () => { soltar(); removeEventListener('pointerup', soltar, true); removeEventListener('pointercancel', soltar, true); };
+    raiz.addEventListener('contextmenu', ev => { if (ev.target.closest && ev.target.closest('.carta')) ev.preventDefault(); });
+  }
+
   // Con mouse, pasar el cursor por una carta de la mano muestra una vista previa grande encima.
   let previa = null;
   const quitarPrevia = () => { if (previa) { previa.remove(); previa = null; } };
@@ -257,6 +305,7 @@ export async function montarMesa(contenedor, opciones) {
     if (!vivo) return quitarPrevia();
     quitarPrevia();
     raiz.innerHTML = '';
+    cartasDibujadas = new WeakMap();
     raiz.classList.toggle('de-noche', estado.ciclo === 'noche');   // ciclo de día y noche (El Ocaso de los Dioses)
     pintarFondo();
     raiz.appendChild(lado('B'));
@@ -547,7 +596,7 @@ export async function montarMesa(contenedor, opciones) {
     if (l) {
       // Placa horizontal: la ilustración del Lugar de fondo, con su nombre y su efecto encima.
       const arte = imagenCarta(l.carta);
-      const placa = h('span', 'placa-lugar carta');
+      const placa = verla(h('span', 'placa-lugar carta'), l.carta);
       if (arte) placa.style.setProperty('--arte-lugar', urlCompleta(arte));
       placa.innerHTML = `<span class="nombre-lugar"><small>Lugar en juego</small><b>${esc(l.carta.nombre)}</b><i>${esc(l.carta.texto || textoEfecto(l.carta.efecto))}</i></span>`;
       lugar.appendChild(placa);
@@ -698,7 +747,7 @@ export async function montarMesa(contenedor, opciones) {
     const campo = h('div', 'campo');
     const zonaActivo = h('div', 'zona-activo');
     if (yo.activo) {
-      const ca = renderCarta(yo.activo.carta, { tamano: 'mini', instancia: yo.activo });
+      const ca = verla(renderCarta(yo.activo.carta, { tamano: 'mini', instancia: yo.activo }), yo.activo.carta, yo.activo);
       ca.dataset.uid = yo.activo.uid;
       ca.classList.add('en-activo');
       ca.onclick = () => tocarEnMesa(j, yo.activo);
@@ -746,7 +795,7 @@ export async function montarMesa(contenedor, opciones) {
     for (let i = 0; i < 3; i++) {
       const r = yo.reserva[i];
       if (r) {
-        const cr = renderCarta(r.carta, { tamano: 'mini', instancia: r });
+        const cr = verla(renderCarta(r.carta, { tamano: 'mini', instancia: r }), r.carta, r);
         cr.dataset.uid = r.uid;
         cr.onclick = () => tocarEnMesa(j, r);
         reserva.appendChild(cr);
@@ -783,7 +832,7 @@ export async function montarMesa(contenedor, opciones) {
     if (!yo.mazo.length) mazo.classList.add('vacia');
     const desc = h('button', 'pila pila-descarte');
     const tope = yo.descarte[yo.descarte.length - 1];
-    if (tope) desc.appendChild(renderCarta(tope.carta, { tamano: 'mini' }));
+    if (tope) desc.appendChild(verla(renderCarta(tope.carta, { tamano: 'mini' }), tope.carta));
     else desc.appendChild(h('div', 'hueco', '<span>Descarte</span>'));
     desc.appendChild(h('small', '', `Descarte · ${yo.descarte.length}`));
     desc.setAttribute('aria-label', `Ver el descarte (${yo.descarte.length} cartas)`);
@@ -1655,6 +1704,7 @@ export async function montarMesa(contenedor, opciones) {
     vivo = false;
     clearTimeout(temporizador);
     removeEventListener('resize', alCambiarTamano);
+    soltarLupa();
   }
 
   const api = { destruir, get estado() { return estado; } };
