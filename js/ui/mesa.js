@@ -12,7 +12,8 @@ import { almacen, CLAVES } from '../almacen.js';
 import { renderCarta, textoParaLeer, imagenCarta, escenarioCarta, textoEfecto } from './carta.js';
 import { botonEscuchar, botonEscucharCarta, leer, detener, reproducir, rutaCronista, rutaNarrador, hablarPersonaje } from './voz.js';
 import { esc, pips } from '../html.js';
-import { sonidos, sonidoActivo, alternarSonido } from './sonido.js';
+import { sonidos, vocesActivas } from './sonido.js';
+import { panelAjustes } from './ajustes.js';
 import { ambiente, rutaAmbiente, ambientesListos } from './ambiente.js';
 import { FUERZAS, coleccion } from '../colecciones.js';
 import { tablerosDisponibles, mazosDePartida } from '../eleccion.js';
@@ -84,8 +85,6 @@ export const FRASES_VENTAJA = {
   ...Object.fromEntries(Object.entries(FUERZAS).map(([k, f]) => [k, f.frase])),
 };
 
-const ICONO_SONIDO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
-const ICONO_SILENCIO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
 
 // Celular en vertical (vista del jugador): los botones no van en el borde de abajo, donde suelen estar los del sistema.
 const celularVertical = () => typeof matchMedia === 'function' && matchMedia('(orientation: portrait) and (max-width: 600px)').matches;
@@ -580,22 +579,6 @@ export async function montarMesa(contenedor, opciones) {
       c.classList.add('con-pasar');
     }
     c.appendChild(h('div', 'registro', ''));
-    const son = h('button', 'boton-sonido', sonidoActivo() ? ICONO_SONIDO : ICONO_SILENCIO);
-    son.setAttribute('aria-label', 'Sonido');
-    son.onclick = () => { son.innerHTML = alternarSonido() ? ICONO_SONIDO : ICONO_SILENCIO; ambiente.refrescar(); };
-    c.appendChild(son);
-    if (config.modo !== 'tutorial') {
-      const cr = h('button', `boton-guia${config.cronista ? ' encendida' : ''}`, '<img src="img/cronista/cara.jpg" alt="">');
-      cr.setAttribute('aria-label', config.cronista ? 'Apagar a La Cronista' : 'Encender a La Cronista');
-      cr.title = config.cronista ? 'La Cronista: encendida' : 'La Cronista: apagada';
-      cr.onclick = () => {
-        config.cronista = !config.cronista;
-        almacen.guardar(CLAVES.ajustes, { ...(almacen.leer(CLAVES.ajustes, {}) || {}), cronista: config.cronista });
-        if (!config.cronista) globo = null;
-        render();
-      };
-      c.appendChild(cr);
-    }
     const uro = h('button', 'boton-uroboros', UROBOROS);
     uro.setAttribute('aria-label', 'Ronda de ventajas: quién le gana a quién');
     uro.title = 'Ronda de ventajas';
@@ -660,18 +643,25 @@ export async function montarMesa(contenedor, opciones) {
     const capa = h('div', `capa capa-menu${girado(estado.turno) ? ' girado' : ''}`);
     const panel = h('div', 'panel-aviso menu-partida');
     panel.setAttribute('role', 'dialog');
-    const cerrar = () => capa.remove();
+    let redibujar = false;   // si cambió La Cronista, la mesa se redibuja al cerrar el menú
+    const cerrar = () => { capa.remove(); if (redibujar) render(); };
     const opciones = () => {
       panel.innerHTML = '<div class="titulo-sabias">Partida en pausa</div>';
       const seguir = h('button', 'boton-principal', 'Seguir jugando');
       seguir.onclick = cerrar;
       const salir = h('button', 'boton-secundario', config.torneo ? 'Volver al torneo' : 'Volver al inicio');
       salir.appendChild(h('small', '', 'La partida queda guardada para continuar después.'));
-      salir.onclick = () => { cerrar(); location.hash = config.torneo ? '#torneo' : '#inicio'; };
+      salir.onclick = () => { capa.remove(); location.hash = config.torneo ? '#torneo' : '#inicio'; };
       const terminar = h('button', 'boton-secundario boton-peligro', 'Terminar partida');
       terminar.appendChild(h('small', '', 'Se borra y no se podrá continuar.'));
       terminar.onclick = preguntar;
-      panel.append(seguir, salir, terminar);
+      // Sonido y La Cronista: lo que antes eran botones sueltos en la franja central.
+      const aj = panelAjustes({
+        cronista: config.modo === 'tutorial' ? null : config.cronista,
+        alCambiarCronista: activa => { config.cronista = activa; if (!activa) globo = null; redibujar = true; },
+        alCambiarSonido: () => ambiente.refrescar(),
+      });
+      panel.append(seguir, aj, salir, terminar);
       seguir.focus();
     };
     const preguntar = () => {
@@ -680,7 +670,7 @@ export async function montarMesa(contenedor, opciones) {
       const no = h('button', 'boton-secundario', 'Cancelar');
       no.onclick = cerrar;   // vuelve directo a la partida
       const si = h('button', 'boton-principal boton-peligro', 'Sí, terminar');
-      si.onclick = () => { cerrar(); terminarPartida(); };
+      si.onclick = () => { capa.remove(); terminarPartida(); };
       botones.append(no, si);
       panel.appendChild(botones);
       no.focus();
@@ -922,7 +912,7 @@ export async function montarMesa(contenedor, opciones) {
   // Si La Cronista tiene grabada esa frase y el sonido está activo, la dice en voz alta.
   function voz(clave) {
     const ruta = rutaCronista(clave);
-    if (ruta && sonidoActivo()) reproducir(ruta);
+    if (ruta && vocesActivas()) reproducir(ruta);
   }
 
   function hablar(j, dicho, { auto = false } = {}) {
@@ -930,7 +920,7 @@ export async function montarMesa(contenedor, opciones) {
     globo = { j, ...dicho, auto };
     voz(globo.audio || globo.clave);
     // Se cierra sola: con voz grabada, cuando termina la frase (~11 s); sin voz, a los 6 s.
-    const conVoz = !!rutaCronista(globo.audio || globo.clave) && sonidoActivo();
+    const conVoz = !!rutaCronista(globo.audio || globo.clave) && vocesActivas();
     if (auto) temporizadorGlobo = setTimeout(() => { if (globo && globo.auto) { globo = null; dibujarGlobo(); } }, conVoz ? 11000 : 6000);
     dibujarGlobo();
   }
@@ -1224,7 +1214,7 @@ export async function montarMesa(contenedor, opciones) {
       ? `<small>${plan.carta.tipo === 'personaje' ? (plan.carta.coleccion ? 'Presencia sagrada' : 'Personaje') : plan.carta.tipo === 'aula' ? 'Aula' : plan.carta.coleccion ? 'Relato' : 'Acontecimiento'}</small><b>${esc(plan.carta.nombre)}</b>${efecto ? `<span>${esc(efecto)}</span>` : ''}`
       : plan.destino === 'evolucion' ? `<small>Evolución</small><b>${esc(plan.carta.nombre)}</b>` : '';
     sonidos.invocar(plan.carta.tipo, dimensionDeInvocacion(plan.carta), motivoDeCarta(plan.carta));   // lo que la carta es, su dimensión o su tipo
-    const espera = plan.carta.tipo === 'personaje' && sonidoActivo() ? hablarPersonaje(plan.carta) : null;
+    const espera = plan.carta.tipo === 'personaje' && vocesActivas() ? hablarPersonaje(plan.carta) : null;
     await escenaInvocacion({ grande: renderCarta(plan.carta, { tamano: 'normal' }), desde, destino, plan, girado: girado(j), detalle, espera });
     if (plan.destino !== 'efecto') entradasDirigidas.add(plan.destino === 'lugar' ? 'lugar' : plan.uid);
   }

@@ -5,8 +5,27 @@ import { almacen, CLAVES } from '../almacen.js';
 
 let ctx = null, salida = null;
 const ajustes = () => almacen.leer(CLAVES.ajustes, {}) || {};
-export const sonidoActivo = () => ajustes().sonido !== false;
+// Tres canales que se apagan por separado: música (ambientes y temas), efectos (con vibración) y voces
+// (Cronista y Personajes que hablan solos). Antes había un solo interruptor, «sonido»: si la música o las
+// voces nunca se tocaron, siguen a ese.
+export const canalActivo = (a, canal) => {
+  a = a || {};
+  if (canal === 'efectos') return a.sonido !== false;
+  const propio = canal === 'musica' ? a.musica : a.voces;
+  return propio === undefined ? a.sonido !== false : propio !== false;
+};
+const CLAVE_CANAL = { efectos: 'sonido', musica: 'musica', voces: 'voces' };
+export const sonidoActivo = () => canalActivo(ajustes(), 'efectos');
+export const musicaActiva = () => canalActivo(ajustes(), 'musica');
+export const vocesActivas = () => canalActivo(ajustes(), 'voces');
 export const vibracionActiva = () => ajustes().vibracion !== false;
+
+export function ponerCanal(canal, activo) {
+  const a = ajustes();
+  const cambio = { [CLAVE_CANAL[canal]]: !!activo };
+  if (canal === 'efectos') cambio.vibracion = !!activo;
+  almacen.guardar(CLAVES.ajustes, { ...a, ...cambio });
+}
 
 export function alternarSonido() {
   const a = ajustes();

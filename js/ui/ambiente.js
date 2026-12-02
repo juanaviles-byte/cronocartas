@@ -1,7 +1,7 @@
 // Ambiente sonoro de cada escenario: un sonido de fondo en bucle (puerto, cordillera, palacio…).
 // Entra y sale con fundido, baja cuando habla una voz y respeta el botón de sonido.
 // Si el audio falla (sin archivo, bloqueado por el navegador), el juego sigue en silencio.
-import { sonidoActivo } from './sonido.js';
+import { musicaActiva } from './sonido.js';
 
 const PASO = 50;   // ms entre pasos de fundido
 const ATENUADO = 0.3;
@@ -72,7 +72,7 @@ export const ambientesListos = (typeof fetch === 'function' && typeof location !
   : Promise.resolve();
 export const rutaAmbiente = lugarId => rutaDeAmbiente(AMBIENTES, lugarId);
 
-export const ambiente = crearAmbiente({ activo: sonidoActivo });
+export const ambiente = crearAmbiente({ activo: musicaActiva });
 
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => ambiente.pausar(document.hidden));

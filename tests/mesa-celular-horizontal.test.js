@@ -12,8 +12,8 @@ test('teléfono horizontal: «Pasar turno» va a la derecha de la franja central
   assert.match(ultimo, /\.lado-A \.controles \.boton-pasar \{ display: none; \}/);
 });
 
-test('teléfono horizontal: Sonido, La Cronista y Menú van a la izquierda', () => {
-  for (const b of ['boton-sonido', 'boton-guia', 'boton-menu']) {
+test('teléfono horizontal: el Menú va a la izquierda', () => {
+  for (const b of ['boton-menu']) {
     assert.match(ultimo, new RegExp(`\\.centro > \\.${b} \\{ grid-column: 1;[^}]*justify-self: start;`), b);
   }
 });

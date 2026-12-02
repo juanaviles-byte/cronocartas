@@ -8,6 +8,7 @@ import { cargarCursoCompleto } from './datos.js';
 import { confirmar } from './confirmar.js';
 import { COLECCIONES_VISIBLES as COLECCIONES, coleccion } from '../colecciones.js';
 import { sonidos, precargarSonidos } from './sonido.js';
+import { abrirAjustes } from './ajustes.js';
 import { ambiente } from './ambiente.js';
 import { almacen, CLAVES } from '../almacen.js';
 import { esc } from '../html.js';
@@ -100,6 +101,9 @@ const vistas = {
     const docente = boton('Panel docente', 'enlace pastilla', () => { location.hash = '#docente'; });
     docente.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.6.2 4.6 2 5.1 4.8"/></svg>');
     pie.append(docente);
+    const aj = boton('Ajustes', 'enlace pastilla', () => abrirAjustes({ alCambiarSonido: () => ambiente.refrescar() }));
+    aj.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>');
+    pie.appendChild(aj);
     pie.appendChild(boton('Créditos', 'enlace pastilla', () => { location.hash = '#creditos'; }));
     pie.appendChild(h('span', 'pastilla', '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5C5.5 5 8.5 5 12 7c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 7v12.5"/></svg>Escuela Gabriela Mistral · Mostazal'));
     principal.appendChild(pie);
