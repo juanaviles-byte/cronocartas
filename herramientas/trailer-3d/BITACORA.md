@@ -1,4 +1,111 @@
-# Bitácora — sesión nocturna del tráiler 3D (2 de diciembre de 2026)
+# Bitácora — ajustes del 2 de diciembre de 2026 (ciclo de día y noche, cierre del sol)
+
+Mismo protocolo: cada parada se revisó con un subagente que solo vio los cuadros y la lista de reglas, máximo 3 vueltas.
+Cuadros de cada vuelta en `revision2/<parada>/` (`v1..v3`, `final-*`) y la hoja nueva en `revision2/hoja-de-contacto.jpg`.
+
+## Regla de cámara de los inicios
+«No más baja que el inicio de Grecia» se tradujo a una medida: cuántos píxeles de la imagen satelital caben en el alto del
+cuadro. En el inicio de Grecia caben ≈515 px de textura en 1.080 px de pantalla (aumento ≈2,1×). Cada inicio se alejó hasta
+no pasar ese aumento según la resolución real de su región (Japón ≈27 unidades, Escandinavia ≈19, Teotihuacan ≈14,
+China ≈12; Egipto ya cumplía). Consecuencia: los edificios se ven más chicos en el inicio. En Teotihuacan y China se
+compensó en parte con la escala (ver abajo); en Japón y Escandinavia no se tocó la geometría.
+
+## Línea de tiempo supuesta para el ciclo (64 s)
+Grecia 0–8,5 · Egipto 8,5–17 · Japón 17–26,5 (el ocaso, en los últimos ~1,8 s) · vuelo sobre el globo 26,5–31 (la noche
+cruza Asia y Europa entre los s 28 y 30) · Escandinavia 31–39,5 · Teotihuacan 39,5–48 · China 48–56,5 · cierre 56,5–64.
+Se ajusta cuando elijas el tramo de música.
+
+## Egipto (3 vueltas)
+Hecho
+- Luz, bruma y contraste vuelven a lo aprobado: bruma 0,0028 → 0,0018 (la de la noche anterior era 0,0042), exposición
+  0,64, gradación de contraste y saturación cálida; viñeta más suave.
+- Los «triángulos oscuros semitransparentes» eran las sombras largas de las pirámides (sol a 16° desde el oeste), que desde
+  la cámara alta se leían como láminas. El sol pasó a 32° desde el sur-suroeste: las sombras caen detrás de las pirámides.
+- Pirámides de las reinas de Keops (G1-a, G1-b, G1-c) en fila norte-sur al este de Keops. Posición de G1-b de sus
+  coordenadas (29,97833 N, 31,13611 E: 187 m al este y 93 m al sur del centro de Keops); G1-a y G1-c aproximadas.
+- Templos funerarios al pie de Keops y Kefrén y dos calzadas en terraplén (sus muros llegan al suelo, ya no flotan).
+- La degradación del cielo ya no se pinta sobre el terreno cuando el horizonte queda fuera del cuadro (era el «velo azul»).
+Decisiones / aproximaciones
+- **Inventado/aproximado**: la calzada de Keops (dirección ≈14° al norte del este, largo acortado para terminar al pie de la
+  meseta de este mapa) y su templo del valle (hoy bajo el pueblo; solo se conocen restos), y las medidas de los templos.
+No resuelto
+- El revisor siguió viendo algo lavado el desierto frente a la referencia (la cámara alta muestra mucho más desierto).
+- Base de granito de Micerinos y tamaño de la Esfinge: vienen de la versión aprobada, no se tocaron.
+
+## Teotihuacan (3 vueltas)
+Hecho
+- Pirámide del Sol: cinco cuerpos en talud (≈48°) con terrazas de 6–7 m; piedra de grano fino sin la cuadrícula de bloques.
+- Escala de la ciudad 0,004 → 0,006 (más presencia; la disposición sigue siendo la real).
+- Antes del alba: cielo propio (estrellas, resplandor naranja al este-noreste), luz azul difusa sin sombras en el inicio; al
+  final el primer rayo enciende pirámides y plataformas mientras el valle sigue en sombra.
+- Final desde el oeste-noroeste mirando al este: la calzada cruza por delante, la Luna a la izquierda, el sol en el
+  horizonte. Terreno lejano real alrededor del mapa (nuevo), así el horizonte son cerros y no el borde.
+No resuelto
+- La pirámide sigue chica en el cuadro (≈11 % del ancho) por la regla de cámara.
+- Las plataformas de la calzada se leen como cajas repetidas.
+- El tono general del final es más sepia que azul.
+
+## China (3 vueltas)
+Hecho
+- Pabellón de estela (beiting) nuevo: planta cuadrada, muros rojos con puertas en arco en los cuatro lados, doble alero y
+  techo a media cola de teja rígida con perfil cóncavo, esquinas levantadas, tejas canal en relieve, aristas y hastial
+  integrado. El techo alto llega al final del armado, así se ve la estela adentro mientras se arma.
+- Estela sobre una tortuga (bixi) en lugar del disco; el «jade» queda en el verde de la teja.
+- Amanecer: sol bajo desde el este (izquierda del final), niebla en los valles, terreno lejano real en el horizonte.
+- Escala 0,045 → 0,07.
+Decisiones
+- La estela es una losa lisa con remate semicircular, sin los dragones tallados; la tortuga, sin rasgos.
+No resuelto
+- El revisor pide el conjunto del Palacio Zixiao (patios y salas); solo se hizo el pabellón, como pediste.
+- El pico Tianzhu no destaca; el bosque se ve pardo con la luz del amanecer; la terraza todavía se lee algo como losa.
+
+## Escandinavia (3 vueltas)
+Hecho
+- Noche: luz de luna fría desde el oeste, estrellas, aurora boreal al norte (también en el reflejo del fiordo) y el fogón
+  de la casa larga encendido (luz por la puerta entreabierta, resplandor en el humo y sobre el suelo).
+- Relieve regenerado con exageración 2,0 (antes 3,0) y terreno lejano real: desapareció el cerro piramidal.
+- Inicio a ≈40–45° desde el oeste-suroeste; final a ≈18° sobre el fiordo mirando al norte, con la casa y el barco al centro.
+- Cascadas sin brillo propio de noche; agua más oscura.
+No resuelto
+- Relieve todavía «redondeado», sin paredes rocosas marcadas (resolución del DEM).
+- La casa y el barco son chicos en ambos cuadros; el techo alto de la casa no se distingue a esa distancia.
+- La aurora todavía se lee como una franja a lo ancho del cielo; el revisor la quiere en cortinas plegadas.
+- El drakkar aparece con la vela ya izada en el cuadro de inicio.
+
+## Japón (3 vueltas; solo luz y cámara, sin tocar la geometría)
+- Día con el sol alto; al salir (≈1,8 s después del final aprobado) la cámara baja al este-noreste del Fuji y el sol se pone
+  justo detrás de la cumbre (como el «Fuji diamante»). Desde Fujiyoshida el sol real no se pone tras el Fuji: por eso la
+  salida se mira desde el este-noreste.
+- Inicio más alejado por la regla de cámara. El sol sale del sureste y recorre el cielo hasta el oeste-suroeste durante la
+  parada (las sombras giran), para que la pagoda no quede a contraluz en el inicio.
+No resuelto
+- En la salida, unos puntos claros del mosaico satelital se leen como luces con la luz naranja; el paso del día al ocaso
+  en ~1,8 s puede verse brusco (hay que mirarlo en movimiento); el mar termina en una línea dura en el horizonte.
+
+## Vuelo sobre el globo y cierre (`globo.html?tramo=vuelo` / `?tramo=cierre`; 3 vueltas)
+- Globo con la textura Blue Marble (NASA), nubes procedurales, atmósfera y terminador. Sin luces de ciudades.
+- Vuelo: sube desde Japón ya de noche, la noche cruza Asia y Europa y se baja sobre Noruega a la luz de la luna.
+- Cierre: sin anillo. Sale de las nubes de China, sube hasta ver la curvatura y el sol aparece al ras del horizonte con
+  halo, rayos suaves y la atmósfera dorada; encima el logo y el título, abajo los créditos (Natural Earth, NASA (Blue
+  Marble), AWS Terrain Tiles, EOX Sentinel-2 cloudless 2016, «Ignis»).
+- Las paradas como puntos de luz: se probaron y no se leían bien (desde esa vista solo entran 3–4 de las 6 y caen bajo los
+  créditos); se quitaron.
+- `cierre.html` (el anillo) se borró.
+- Después de la 3.ª vuelta: el sol ahora sube a lo largo del cierre (antes bajaba hacia el limbo y se leía como ocaso).
+No resuelto (el revisor aprobó solo el último cuadro del cierre)
+- Vuelo: Groenlandia y el hielo del norte quedan iluminados cerca de la llegada; la llegada a Noruega es muy oscura y
+  no se reconocen los fiordos; las nubes procedurales se ven blandas.
+- Cierre: al comienzo, el mar de nubes se ve gris sepia y no se reconoce China; la cara de la Tierra queda oscura (el sol
+  está detrás); los rayos se dibujan por encima del planeta.
+
+## Cambios de motor
+- Luz por claves en cada parada (`luces`): sol o luna, cielo, niebla, exposición, entorno, degradado y fogón cambian con el
+  tiempo; cúpula propia para noche y alba (estrellas, aurora, luna, resplandor y disco del sol).
+- Terreno lejano de baja resolución alrededor del mapa (`terrenoLejano`): `teotihuacan-lejos`, `china-lejos`, `noruega-lejos`.
+- `solTerreno`: el valle queda en sombra mientras lo alto recibe el primer sol.
+- `gradacion`, `vineta`, `banda`, `resplandor` por parada; niebla en valles configurable (`bruma`).
+
+## Sesión anterior (noche del 1 al 2 de diciembre)
 
 Trabajo sin supervisión según el protocolo: cada parada se revisó con un subagente revisor que solo vio los cuadros
 (no el código), con la lista de reglas del cliente; máximo 3 vueltas por parada. Cuadros de cada vuelta en `revision/<parada>/`.

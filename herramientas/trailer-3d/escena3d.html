@@ -129,11 +129,14 @@ function laderas(mat, rio = null) {
     sh.uniforms.zonas = U_LADERA.zonas; sh.uniforms.ladNieve = U_LADERA.nieve;
     sh.uniforms.detEsc = U_LADERA.detEsc; sh.uniforms.detCerca = U_LADERA.detCerca;
     sh.uniforms.ladLod = U_LADERA.lod; sh.uniforms.ladFino = U_LADERA.fino; sh.uniforms.ladUmbral = U_LADERA.umbral;
+    sh.uniforms.solTerreno = U_LADERA.solTerreno;
     sh.uniforms.texRio = { value: rio || granoRoca() }; sh.uniforms.hayRio = { value: rio ? 1 : 0 };
     sh.vertexShader = 'varying vec3 vPosW;\nvarying vec3 vNorW;\n' + sh.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvNorW = normalize(mat3(modelMatrix) * objectNormal);');
-    sh.fragmentShader = 'uniform sampler2D texRoca;\nuniform vec4 zonas;\nuniform float ladNieve;\nuniform float detEsc;\nuniform vec2 detCerca;\nuniform float ladLod;\nuniform float ladFino;\nuniform vec2 ladUmbral;\nuniform sampler2D texRio;\nuniform float hayRio;\nvarying vec3 vPosW;\nvarying vec3 vNorW;\n' + sh.fragmentShader
+    sh.fragmentShader = 'uniform sampler2D texRoca;\nuniform vec4 zonas;\nuniform float ladNieve;\nuniform float detEsc;\nuniform vec2 detCerca;\nuniform float ladLod;\nuniform float ladFino;\nuniform vec2 ladUmbral;\nuniform sampler2D texRio;\nuniform float hayRio;\nuniform float solTerreno;\nvarying vec3 vPosW;\nvarying vec3 vNorW;\n' + sh.fragmentShader
       // el río: agua con brillo (lisa y reflejando el cielo), no una zanja oscura
+      // primeros rayos: el valle todavía en sombra mientras lo alto (los edificios) ya recibe el sol
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directDiffuse *= solTerreno; reflectedLight.directSpecular *= solTerreno;')
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         float aguaRio = hayRio * texture2D( texRio, vMapUv ).r;
         roughnessFactor = mix( roughnessFactor, 0.05, aguaRio );`)
@@ -260,6 +263,98 @@ const sinAO = [cielo];   // el cielo tampoco lleva oclusión
 ao.render = (...a) => { const v = agua.visible; agua.visible = false; const vs = sinAO.map(o => o.visible); sinAO.forEach(o => o.visible = false);
   aoRender(...a); agua.visible = v; sinAO.forEach((o, i) => o.visible = vs[i]); };
 let agua;
+// ---------- Cielo propio para noche y alba: degradado, resplandor hacia el sol bajo el horizonte, estrellas, aurora, luna ----------
+const cupula = new THREE.Mesh(new THREE.SphereGeometry(900, 64, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { cenit: { value: new THREE.Color(0x0a1426) }, horiz: { value: new THREE.Color(0x1c2a40) }, bajo: { value: new THREE.Color(0x0d1520) },
+    brillo: { value: new THREE.Color(0) }, dirSol: { value: new THREE.Vector3(0, -.1, 1) }, anchoBrillo: { value: .25 }, altoBrillo: { value: .12 },
+    estrellas: { value: 0 }, aurora: { value: 0 }, dirAurora: { value: new THREE.Vector3(0, 0, -1) }, tiempo: { value: 0 },
+    dirLuna: { value: new THREE.Vector3(0, .5, 1) }, luna: { value: 0 }, fuerza: { value: 1 }, disco: { value: 0 } },
+  vertexShader: `varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform vec3 cenit, horiz, bajo, brillo, dirSol, dirAurora, dirLuna; uniform float anchoBrillo, altoBrillo, estrellas, aurora, tiempo, luna, fuerza, disco;
+    varying vec3 vDir;
+    float hash(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+    float h1(float x){ return fract(sin(x * 127.1) * 43758.5453); }
+    float ruido(float x){ float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(h1(i), h1(i + 1.), f); }
+    void main(){
+      vec3 d = normalize(vDir); float h = d.y;
+      vec3 c = mix(horiz, cenit, pow(clamp(h, 0., 1.), .5));
+      c = mix(c, bajo, clamp(-h * 6., 0., 1.));
+      // resplandor del sol aún bajo el horizonte: concentrado en su acimut y pegado al horizonte
+      vec2 a = normalize(d.xz + 1e-5), sa = normalize(dirSol.xz + 1e-5); float ca = max(dot(a, sa), 0.);
+      float g = pow(ca, 1. / anchoBrillo) * exp(-max(h, 0.) / altoBrillo) * smoothstep(-.06, .0, h);
+      c += brillo * g * fuerza;
+      float cs = dot(d, normalize(dirSol));   // disco del sol naciente, cortado por el horizonte
+      c += vec3(1., .78, .5) * disco * (smoothstep(.99985, .99992, cs) * 6. + pow(max(cs, 0.), 300.) * 1.2) * smoothstep(-.002, .004, h);
+      // estrellas (se apagan cerca del horizonte y con el resplandor)
+      vec3 q = d * 420.; vec3 cel = floor(q); float r = hash(cel);
+      float est = step(.9965, r) * smoothstep(.45, .0, length(fract(q) - .5)) * (.4 + 1.6 * hash(cel + 3.1));
+      c += vec3(.85, .9, 1.) * est * estrellas * smoothstep(.02, .25, h) * (1. - clamp(g * 3., 0., 1.));
+      // aurora boreal: cortinas de rayos verticales hacia el norte, verde abajo y violeta arriba
+      if (aurora > 0.) {
+        vec2 an = normalize(dirAurora.xz); float lado = dot(a, vec2(an.y, -an.x)), frente = dot(a, an);
+        float x = atan(lado, frente) * 3.2;
+        float base = .05 + .13 * ruido(x * .7 + 4.) + .04 * sin(x * 1.3 + tiempo * .15);
+        float onda = x + .35 * sin(x * 1.7 + tiempo * .2) + .2 * ruido(x * 3. - tiempo * .1);
+        float rayos = .35 + .65 * pow(ruido(onda * 26. + tiempo * .6), 2.) * (.5 + .5 * ruido(onda * 7. - tiempo * .3));
+        float cort = .1 + .9 * smoothstep(.15, .75, ruido(onda * 1.1 + 1.)) * (.6 + .4 * ruido(onda * 4. + 7.));
+        float alto = h - base, vert = smoothstep(-.035, .04, alto) * exp(-max(alto, 0.) / (.07 + .14 * ruido(onda * .7 + 2.))) * smoothstep(.015, .07, h);
+        float masc = smoothstep(.15, .75, frente);
+        vec3 col = mix(vec3(.15, 1., .45), vec3(.55, .25, .85), smoothstep(.03, .14, alto));
+        c += col * vert * rayos * cort * masc * aurora;
+      }
+      // luna: disco con halo
+      float cl = dot(d, normalize(dirLuna));
+      c += vec3(1., .97, .9) * luna * (smoothstep(.99993, .99996, cl) * 3. + pow(max(cl, 0.), 900.) * .35 + pow(max(cl, 0.), 40.) * .04);
+      gl_FragColor = vec4(c, 1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }` }));
+cupula.visible = false; cupula.renderOrder = -1; escena.add(cupula); sinAO.push(cupula);
+// ---------- Luz por claves: el sol (o la luna) y el cielo cambian a lo largo de la parada ----------
+const colorDe = v => new THREE.Color(v);
+const mezclaC = (a, b, f) => colorDe(a).lerp(colorDe(b), f);
+const rgba = s_ => s_.match(/[\d.]+/g).map(Number);
+const mezclaRGBA = (a, b, f) => { const A = rgba(a), B = rgba(b); return `rgba(${A.map((v, i) => (i < 3 ? Math.round(lerp(v, B[i], f)) : lerp(v, B[i], f).toFixed(3))).join(',')})`; };
+let ultimaLuz = '';
+function aplicarLuz(ps, pos, tt) {
+  const K = ps.luces; let i = 0; while (i < K.length - 2 && tt > K[i + 1].t) i++;
+  const a = K[i], b = K[Math.min(i + 1, K.length - 1)], f = b === a ? 0 : clamp((tt - a.t) / (b.t - a.t)), fs = f * f * (3 - 2 * f);
+  const val = (k, def) => a[k] === undefined ? def : (b[k] === undefined || typeof a[k] !== 'number' ? a[k] : lerp(a[k], b[k], fs));
+  const col = k => a[k] === undefined ? null : b[k] === undefined ? colorDe(a[k]) : mezclaC(a[k], b[k], fs);
+  const sl = a.sol.map((v, j) => lerp(v, b.sol[j], fs));
+  const sv = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - sl[0]), THREE.MathUtils.degToRad(sl[1]));
+  sol.position.copy(pos).addScaledVector(sv, 400); sol.target.position.copy(pos);
+  // el cielo de Preetham sigue al sol (o al sol real si la luz es de luna)
+  const cs = a.cieloSol ? a.cieloSol.map((v, j) => lerp(v, (b.cieloSol || a.cieloSol)[j], fs)) : sl;
+  const csv = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - cs[0]), THREE.MathUtils.degToRad(cs[1]));
+  u.sunPosition.value.copy(csv);
+  if (agua.material.uniforms && agua.material.uniforms.sunDirection) { agua.material.uniforms.sunDirection.value.copy(sv);
+    const cg = col('brilloAgua'); if (cg) agua.material.uniforms.sunColor.value.copy(cg); }
+  const c1 = col('colorSol'); if (c1) sol.color.copy(c1);
+  sol.intensity = val('luzSol', sol.intensity); sol.shadow.intensity = val('sombraInt', 1); U_LADERA.solTerreno.value = val('solTerreno', 1);
+  const c2 = col('cielo'); if (c2) hemi.color.copy(c2); const c3 = col('suelo'); if (c3) hemi.groundColor.copy(c3);
+  hemi.intensity = val('luzCielo', hemi.intensity);
+  const c4 = col('niebla'); if (c4) { escena.fog.color.copy(c4); if (escena.background && escena.background.isColor) escena.background.copy(c4); }
+  escena.fog.density = val('densidadNiebla', escena.fog.density);
+  renderer.toneMappingExposure = val('exposicion', renderer.toneMappingExposure);
+  escena.environmentIntensity = val('entorno', escena.environmentIntensity);
+  ps.dirCieloSol = csv.clone(); ps.hogarAhora = val('hogar', 0);
+  if (a.resplandor) { const B_ = b.resplandor || a.resplandor; ps.resplandorAhora = [a.resplandor[0], lerp(a.resplandor[1], B_[1], fs), lerp(a.resplandor[2], B_[2], fs), lerp(a.resplandor[3], B_[3], fs)]; }
+  if (a.banda) ps.bandaAhora = [b.banda ? mezclaRGBA(a.banda[0], b.banda[0], fs) : a.banda[0], b.banda ? lerp(a.banda[1], b.banda[1], fs) : a.banda[1]];
+  if (a.degradado) ps.degradadoAhora = b.degradado ? a.degradado.map((x, j) => mezclaRGBA(x, b.degradado[j], fs)) : a.degradado;
+  // cúpula propia (noche y alba)
+  if (a.cupula) { cupula.visible = true; cielo.visible = false; const U = cupula.material.uniforms, A = a.cupula, B = b.cupula || a.cupula;
+    for (const k of ['cenit', 'horiz', 'bajo', 'brillo']) if (A[k] !== undefined) U[k].value.copy(mezclaC(A[k], B[k] ?? A[k], fs));
+    for (const k of ['anchoBrillo', 'altoBrillo', 'estrellas', 'aurora', 'luna', 'fuerza', 'disco']) if (A[k] !== undefined) U[k].value = lerp(A[k], B[k] ?? A[k], fs);
+    U.dirSol.value.copy(csv);
+    if (A.dirLuna) U.dirLuna.value.setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - A.dirLuna[0]), THREE.MathUtils.degToRad(A.dirLuna[1]));
+    if (A.dirAurora !== undefined) U.dirAurora.value.set(Math.sin(THREE.MathUtils.degToRad(A.dirAurora)), 0, Math.cos(THREE.MathUtils.degToRad(A.dirAurora)));
+    U.tiempo.value = tt; }
+  // el reflejo ambiental sigue al cielo: se rehace cuando el sol se mueve (a pasos de medio grado)
+  const clave = (a.cupula ? 'c' : 'p') + cs.map(v => Math.round(v * 2)).join(',');
+  if (clave !== ultimaLuz) { ultimaLuz = clave; const vis = cupula.visible;
+    const rt = pmrem.fromScene(vis ? cupula : cielo); escena.environment = rt.texture; }
+}
 
 const animables = [];
 // ---------- Cascada: una cinta de agua blanca que baja por la línea de máxima pendiente hasta el fiordo ----------
@@ -273,7 +368,7 @@ function texCascada() {
   }
   g.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-function cascada(reg, x, z, ancho, x1, z1) {
+function cascada(reg, x, z, ancho, x1, z1, brillo = 1) {
   const pts = []; let px = x, pz = z;
   if (x1 !== undefined) {   // salto: cae casi a plomo desde la arista de la pared hasta el agua
     const h0 = reg.alturaXZ(x, z);
@@ -300,23 +395,23 @@ function cascada(reg, x, z, ancho, x1, z1) {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals(); return geo; };
   const tex = texCascada(), tex2 = texCascada(); tex2.repeat.set(1, .35);
-  const m = new THREE.Mesh(cinta(1, .012), new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: .3, emissive: 0x3a4650, side: THREE.DoubleSide }));
+  const m = new THREE.Mesh(cinta(1, .012), new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: .3, emissive: new THREE.Color(0x3a4650).multiplyScalar(brillo), side: THREE.DoubleSide }));
   m.renderOrder = 3; escena.add(m); sinAO.push(m);
-  const velo = new THREE.Mesh(cinta(2.8, .016), new THREE.MeshStandardMaterial({ map: tex2, transparent: true, opacity: .32, depthWrite: false, roughness: .6, emissive: 0x303a42, side: THREE.DoubleSide }));
+  const velo = new THREE.Mesh(cinta(2.8, .016), new THREE.MeshStandardMaterial({ map: tex2, transparent: true, opacity: .32, depthWrite: false, roughness: .6, emissive: new THREE.Color(0x303a42).multiplyScalar(brillo), side: THREE.DoubleSide }));
   velo.renderOrder = 3; escena.add(velo); sinAO.push(velo);
   animables.push(t => { tex2.offset.y = t * .9; });
   animables.push(t => { tex.offset.y = t * 1.6; });
   // rocío donde el agua cae a pique y al pie
-  const rmA = new THREE.SpriteMaterial({ map: texRocio(), color: 0xeef2f4, transparent: true, depthWrite: false, opacity: .3 });
+  const rmA = new THREE.SpriteMaterial({ map: texRocio(), color: new THREE.Color(0xeef2f4).multiplyScalar(.35 + .65 * brillo), transparent: true, depthWrite: false, opacity: .3 });
   for (let i = 8; i < pts.length - 4; i += 7) {
     const caida = pts[i - 4].y - pts[i + 4].y; if (caida < .08) continue;
     const sp = new THREE.Sprite(rmA.clone()); sp.position.copy(pts[i]); sp.position.y += .01; escena.add(sp); sinAO.push(sp);
-    const fase = i * .37; animables.push(t => { const f = .5 + .5 * Math.sin(t * 2 + fase); sp.scale.setScalar(ancho * (2.2 + f)); sp.material.opacity = .14 + .12 * f; });
+    const fase = i * .37; animables.push(t => { const f = .5 + .5 * Math.sin(t * 2 + fase); sp.scale.setScalar(ancho * (2.2 + f)); sp.material.opacity = (.14 + .12 * f) * (.3 + .7 * brillo); });
   }
-  const fin = pts[pts.length - 1], rm = new THREE.SpriteMaterial({ map: texRocio(), color: 0xe8eef2, transparent: true, depthWrite: false, opacity: .5 });
+  const fin = pts[pts.length - 1], rm = new THREE.SpriteMaterial({ map: texRocio(), color: new THREE.Color(0xe8eef2).multiplyScalar(.4 + .6 * brillo), transparent: true, depthWrite: false, opacity: .5 });
   for (let i = 0; i < 6; i++) { const sp = new THREE.Sprite(rm.clone()); escena.add(sp); sinAO.push(sp);
     animables.push(t => { const f = (t * .3 + i / 6) % 1; sp.position.set(fin.x + Math.sin(i * 2.4) * .03, fin.y + .02 + f * .12, fin.z + Math.cos(i * 2.4) * .03);
-      sp.scale.setScalar(.08 + f * .3); sp.material.opacity = .22 * (1 - f) * Math.min(1, f * 6); }); }
+      sp.scale.setScalar(.08 + f * .3); sp.material.opacity = .22 * (.3 + .7 * brillo) * (1 - f) * Math.min(1, f * 6); }); }
 }
 let TEX_ROCIO = null;
 function texRocio() { if (TEX_ROCIO) return TEX_ROCIO;
@@ -324,13 +419,13 @@ function texRocio() { if (TEX_ROCIO) return TEX_ROCIO;
   const gr = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = gr; g.fillRect(0, 0, n, n); TEX_ROCIO = new THREE.CanvasTexture(c); return TEX_ROCIO; }
 // ---------- Bruma baja: capas tenues sobre el agua que se apagan donde el terreno sube hasta ellas ----------
-function bruma(reg, centro, { R = 14, alturas = [.12, .24, .4], opacidad = .3, color = 0xdfe3e6 }) {
+function bruma(reg, centro, { R = 14, alturas = [.12, .24, .4], opacidad = .3, color = 0xdfe3e6, corte = [.62, .92], cerca = [.8, 3.5], borde = .25, escala = [1.6, 5.0] }) {
   const n = 128;
   alturas.forEach((y, k) => {
     const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), img = g.createImageData(n, n);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const x = centro.x - R + 2 * R * i / (n - 1), z = centro.z - R + 2 * R * j / (n - 1), h = reg.alturaXZ(x, z);
-      const a = clamp((y - h - .02) / .25) * clamp(1 - Math.hypot(i / n * 2 - 1, j / n * 2 - 1) ** 3), q = 4 * (j * n + i);
+      const a = clamp((y - h - .02) / borde) * clamp(1 - Math.hypot(i / n * 2 - 1, j / n * 2 - 1) ** 3), q = 4 * (j * n + i);
       img.data[q] = img.data[q + 1] = img.data[q + 2] = 255 * a; img.data[q + 3] = 255;
     }
     g.putImageData(img, 0, 0); const mascara = new THREE.CanvasTexture(c);
@@ -339,7 +434,7 @@ function bruma(reg, centro, { R = 14, alturas = [.12, .24, .4], opacidad = .3, c
     mat.onBeforeCompile = sh => { sh.uniforms.texNube = { value: nube }; sh.uniforms.desp = { value: new THREE.Vector2() }; mat.userData.desp = sh.uniforms.desp;
       sh.vertexShader = 'varying vec3 vBW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       sh.fragmentShader = 'uniform sampler2D texNube;\nuniform vec2 desp;\nvarying vec3 vBW;\n' + sh.fragmentShader.replace('#include <alphamap_fragment>',
-        '#include <alphamap_fragment>\n diffuseColor.a *= smoothstep( 0.8, 3.5, distance( vBW, cameraPosition ) );\n diffuseColor.a *= smoothstep( 0.62, 0.92, texture2D( texNube, vAlphaMapUv * vec2( 1.6, 5.0 ) + desp ).r * 0.8 + texture2D( texNube, vAlphaMapUv * vec2( 4.0, 13.0 ) - desp * 1.7 ).r * 0.4 - 0.08 );'); };
+        `#include <alphamap_fragment>\n diffuseColor.a *= smoothstep( ${cerca[0].toFixed(3)}, ${cerca[1].toFixed(3)}, distance( vBW, cameraPosition ) );\n diffuseColor.a *= smoothstep( ${corte[0].toFixed(3)}, ${corte[1].toFixed(3)}, texture2D( texNube, vAlphaMapUv * vec2( ${escala[0].toFixed(2)}, ${escala[1].toFixed(2)} ) + desp ).r * 0.8 + texture2D( texNube, vAlphaMapUv * vec2( ${(escala[0] * 2.5).toFixed(2)}, ${(escala[1] * 2.6).toFixed(2)} ) - desp * 1.7 ).r * 0.4 - 0.08 );`); };
     const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * R, 2 * R), mat); m.rotation.x = -Math.PI / 2; m.position.set(centro.x, y, centro.z); m.renderOrder = 4;
     escena.add(m); sinAO.push(m);
     animables.push(t => { if (mat.userData.desp) mat.userData.desp.value.set(t * .006 * (k + 1), t * .003); });
@@ -352,13 +447,20 @@ function ponerSol(elev, azim) {
 }
 
 let PARADAS, actual = null;
-var U_LADERA = { nieve: { value: 1 }, zonas: { value: new THREE.Vector4(0, 0, 0, 0) }, detEsc: { value: 10 }, detCerca: { value: new THREE.Vector2(5, 18) }, lod: { value: 5 }, fino: { value: 0 }, umbral: { value: new THREE.Vector2(.3, .62) } };   // laderas: por parada
+var U_LADERA = { nieve: { value: 1 }, zonas: { value: new THREE.Vector4(0, 0, 0, 0) }, detEsc: { value: 10 }, detCerca: { value: new THREE.Vector2(5, 18) }, lod: { value: 5 }, fino: { value: 0 }, umbral: { value: new THREE.Vector2(.3, .62) }, solTerreno: { value: 1 } };   // laderas: por parada
 const PARADA = QS.get('parada') || 'olimpo';
 async function iniciar() {
   PARADAS = await construirParadas(THREE, { mergeGeometries, mergeVertices, aniso: ANISO, solo: PARADA });
   const ps = PARADAS[PARADA];
   const reg = await region(ps.region);
   escena.add(reg.malla);
+  if (ps.terrenoLejano) {   // terreno lejano de menor resolución alrededor del mapa: el horizonte es relieve real, no el borde del mapa
+    const lej = await region(ps.terrenoLejano), m = lej.malla.material, prev = m.onBeforeCompile, a = reg.ancho / 2 - .4, f = reg.fondo / 2 - .4;
+    m.onBeforeCompile = (sh, r) => { prev(sh, r); sh.fragmentShader = sh.fragmentShader.replace('void main() {',
+      `void main() {\n if (abs(vPosW.x) < ${a.toFixed(3)} && abs(vPosW.z) < ${f.toFixed(3)}) discard;`); };
+    m.customProgramCacheKey = () => 'lejos';
+    lej.malla.position.y = -.015; lej.malla.castShadow = false; escena.add(lej.malla);
+  }
   const nAgua = normalesAgua(); nAgua.colorSpace = THREE.NoColorSpace; nAgua.repeat.set(14, 14);
   agua = new THREE.Mesh(new THREE.PlaneGeometry(12000, 12000), new THREE.MeshStandardMaterial({
     color: 0x0c3149, roughness: .22, metalness: .05, normalMap: nAgua, normalScale: new THREE.Vector2(.5, .5) }));
@@ -421,8 +523,8 @@ async function iniciar() {
       for (const [cx, cz, rx, rz, c] of ps.recortes) { const d = Math.hypot((x - suelo.x - cx) / rx, (z - suelo.z - cz) / rz); w = Math.max(w, clamp((1 + c - d) / c)); }
       if (w <= 0) return null; const ws = w * w * (3 - 2 * w), fondo = -.3; return y > fondo ? y + (fondo - y) * ws : null; });
     ps.edificios.forEach((g, i) => { g.position.y = (niveles[i] - pos.y) / E - (ps.hundir ?? 1.5); });   // hundidos 1,5 m en la arena
-    if (ps.calzada) {   // la calzada baja de la terraza de Kefrén al templo del valle
-      const c = ps.calzada, m = c.malla, y0 = (niveles[c.de] - pos.y) / E + .5, y1 = (niveles[c.a] - pos.y) / E + .5;
+    for (const c of ps.calzadas || []) {   // cada calzada baja de la terraza del templo funerario al templo del valle
+      const m = c.malla, y0 = (niveles[c.de] - pos.y) / E + .5, y1 = (niveles[c.a] - pos.y) / E + .5;
       const [x0, z0] = c.p0, [x1, z1] = c.p1, L = Math.hypot(x1 - x0, z1 - z0);
       m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.userData.rehacer(Math.hypot(L, y1 - y0));
       m.rotation.order = 'YZX'; m.rotation.set(0, -Math.atan2(z1 - z0, x1 - x0), Math.atan2(y1 - y0, L));
@@ -431,7 +533,7 @@ async function iniciar() {
   }
   ps.grupo.position.copy(pos); escena.add(ps.grupo);
   ps.grupo.traverse(o => { if (o.userData.sinAO) sinAO.push(o); });
-  if (ps.cascadas) ps.cascadas.forEach(([cx, cz, ancho, cx1, cz1]) => cascada(reg, pos.x + cx, pos.z + cz, ancho || .035, cx1 === undefined ? undefined : pos.x + cx1, cz1 === undefined ? undefined : pos.z + cz1));
+  if (ps.cascadas) ps.cascadas.forEach(([cx, cz, ancho, cx1, cz1]) => cascada(reg, pos.x + cx, pos.z + cz, ancho || .035, cx1 === undefined ? undefined : pos.x + cx1, cz1 === undefined ? undefined : pos.z + cz1, ps.brilloCascada ?? 1));
   if (ps.bruma) bruma(reg, pos, ps.bruma);
   actual = { reg, ps, pos, roca };
   escena.fog.color.set(ps.niebla);
@@ -497,20 +599,42 @@ window.draw = (t) => {
   camara.position.set(pos.x + ox + Math.cos(ang) * dist, pos.y + alto, pos.z + oz + Math.sin(ang) * dist);
   camara.lookAt(pos.x + c.mira[0], pos.y + c.mira[1], pos.z + c.mira[2]);
   }
+  if (ps.luces) aplicarLuz(ps, pos, u);
+  cupula.position.copy(camara.position);
   if (agua.material.normalMap) agua.material.normalMap.offset.set(t * .004, t * .002);
   else if (agua.material.uniforms) agua.material.uniforms.time.value = t * .25;
   for (const f of animables) f(t);
-  if (ps.cuadro) ps.cuadro(u, k);
+  if (ps.cuadro) ps.cuadro(u, k, ps);
   composer.render();
+  ctx.filter = ps.gradacion || 'none';   // gradación de color por parada (contraste y saturación)
   ctx.drawImage(renderer.domElement, 0, 0, W, H);   // reducción de alta calidad = supersampling
-  // cielo: el horizonte se funde en un azul crepuscular
-  const cg = ctx.createLinearGradient(0, 0, 0, H * (ps.cieloPlano ? .5 : .3));
-  const dg = ps.degradado || ['rgba(58,82,118,.95)', 'rgba(96,124,160,.55)', 'rgba(120,150,185,0)'];
-  cg.addColorStop(0, dg[0]); cg.addColorStop(.35, dg[1]); cg.addColorStop(1, dg[2]);
-  ctx.fillStyle = cg; ctx.fillRect(0, 0, W, H * (ps.cieloPlano ? .5 : .3));
+  ctx.filter = 'none';
+  // cielo: el horizonte se funde en un azul crepuscular. Solo sobre el cielo: el degradado termina en la línea del
+  // horizonte (si la cámara mira hacia abajo y el horizonte queda fuera de cuadro, no se pinta nada sobre el terreno)
+  { const dir = new THREE.Vector3(); camara.getWorldDirection(dir); const inc = Math.asin(clamp(-dir.y, -1, 1));
+    const yH = H / 2 - Math.tan(inc) / Math.tan(THREE.MathUtils.degToRad(camara.fov / 2)) * H / 2;   // fila del horizonte
+    const hasta = ps.cieloPlano ? H * .5 : Math.min(H * .3, yH + H * .04);
+    if (hasta > 0) { const cg = ctx.createLinearGradient(0, 0, 0, hasta);
+      const dg = ps.degradadoAhora || ps.degradado || ['rgba(58,82,118,.95)', 'rgba(96,124,160,.55)', 'rgba(120,150,185,0)'];
+      cg.addColorStop(0, dg[0]); cg.addColorStop(.35, dg[1]); cg.addColorStop(1, dg[2]);
+      ctx.fillStyle = cg; ctx.fillRect(0, 0, W, hasta); }
+    // resplandor del sol bajo (alba): una elipse de luz sobre el horizonte, centrada en el acimut del sol; tiñe a la vez
+    // el cielo y la bruma lejana, así no queda un corte entre ambos
+    const rs = ps.resplandorAhora;
+    if (rs && rs[1] > 0) { const sp = ps.dirCieloSol.clone().multiplyScalar(800).add(camara.position).project(camara);
+      if (sp.z < 1) { const sx = (sp.x + 1) / 2 * W, rx = W * rs[2], ry = H * rs[3];
+        ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.translate(sx, yH); ctx.scale(1, ry / rx);
+        const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, rs[0].replace(/[\d.]+\)$/, rs[1] + ')'));
+        gr.addColorStop(.35, rs[0].replace(/[\d.]+\)$/, (rs[1] * .45).toFixed(3) + ')')); gr.addColorStop(1, rs[0].replace(/[\d.]+\)$/, '0)'));
+        ctx.fillStyle = gr; ctx.fillRect(-rx, -rx, 2 * rx, 2 * rx); ctx.restore(); } }
+    // bruma del horizonte: funde el último plano de tierra con el cielo (sin línea dura)
+    const bh = ps.bandaAhora || ps.banda;
+    if (bh && yH > -H * .1 && yH < H * 1.1) { const a = bh[1] * H, g2 = ctx.createLinearGradient(0, yH - a, 0, yH + a);
+      g2.addColorStop(0, bh[0].replace(/[\d.]+\)$/, '0)')); g2.addColorStop(.5, bh[0]); g2.addColorStop(1, bh[0].replace(/[\d.]+\)$/, '0)'));
+      ctx.fillStyle = g2; ctx.fillRect(0, yH - a, W, 2 * a); } }
   // viñeta
   const v = ctx.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, H * 1.05);
-  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${ps.vineta ?? .55})`); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
   const aT = clamp((u - 2.5) / .8);
   texto(ps.titulo, 120, 190, { fuente: `"${ps.fuente}", Georgia, serif`, tam: 112, alfa: aT, color: ps.colorTitulo });
   texto(ps.sub, 124, 250, { tam: 38, alfa: aT * .9, sep: 3 });
@@ -526,6 +650,7 @@ window.mapa = (R, n) => { const r = actual.reg, P = actual.pos, o = [];
   return JSON.stringify(o); };
 window.alt = (x, z) => actual.reg.alturaXZ(x, z);
 window.A = () => actual;
+window.dbg = { sol, hemi, renderer, escena, camara, cupula, cielo };
 window.camPos = () => camara.position.toArray();
 window.rayo = (px, py) => { const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(px / W * 2 - 1, 1 - py / H * 2), camara);
   const objs = escena.children.filter(o => o.isMesh || o.isGroup); const hit = r.intersectObjects(objs, true)[0];

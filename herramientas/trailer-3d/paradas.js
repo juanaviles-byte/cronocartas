@@ -447,18 +447,38 @@ function guiza() {
   pir({ B: 104.6, H: 65.5, capas: 16, x: mx, z: mz, d0: .3, d1: .8, revest: tura, bajo: granito, bajoHasta: 65.5 / 6, nucleo }, 4);   // Micerinos: hiladas inferiores de granito de Asuán
   [[62, 28.4], [0, 21.2], [-62, 21.2]].forEach(([dx, H], i) =>                                                                 // reinas G3-a, b, c al sur
     pir({ B: H > 25 ? 44.3 : 31.5, H, capas: 8, x: mx + dx, z: mz + 52 + 22 + 30, d0: .6 + i * .05, d1: .8 + i * .05, revest: tura, nucleo }, 4));
+  // reinas de Keops G1-a, b, c: en fila de norte a sur frente a la mitad sur de la cara este (posición aproximada)
+  // (G1-b: 29,97833 N 31,13611 E → 187 m al este y 93 m al sur del centro de Keops; G1-a 10 m al norte, G1-c al sur)
+  [[187, 33, 49.5, 30.3], [187, 93, 50, 30.0], [182, 152, 46.3, 29.6]].forEach(([qx, qz, B, H], i) => {
+    pir({ B, H, capas: 9, x: qx, z: qz, d0: .5 + i * .05, d1: .72 + i * .05, revest: tura, nucleo }, 0); });
   const [ex, ez] = P(328, 433); const ESF = 2.2;
   edificios.push(esfinge(lista, sitio, { x: ex, z: ez, d0: .72, d1: .96, esc: ESF })); huellas.push([ex, ez, 40 * ESF + 8, 14 * ESF + 6]); sobre.push(null);
   // templo del valle de Kefrén, al sur de la Esfinge: núcleo de caliza revestido de granito
   const tv = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(45, 13, 45), 16), matGranitoBloques()); tv.position.set(ex - 34, 6.5, ez + 14 * ESF + 40);
   const gtv = new THREE.Group(); gtv.add(tv); sitio.add(gtv); pieza(lista, tv, .7, .08);
   edificios.push(gtv); huellas.push([ex - 34, ez + 14 * ESF + 40, 30, 30]); sobre.push(null);
-  // calzada de Kefrén: de la cara este de la pirámide al templo del valle (la escena la orienta según los niveles)
-  const calzada = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(1, 3, 9), 16), nucleo); sitio.add(calzada);
-  calzada.userData.rehacer = L => { calzada.geometry.dispose(); calzada.geometry = uvMetros(new THREE.BoxGeometry(L, 3, 9), 16); };
-  pieza(lista, calzada, .66, .1, 'emerge');
-  return { grupo, lista, armar: k => animar(lista, k, 70), escala: ESC, edificios, sobre,
-    calzada: { malla: calzada, de: 1, a: edificios.length - 1, p0: [kx + 215.3 / 2 + 10, kz], p1: [ex - 34 - 20, ez + 14 * ESF + 40] },
+  const iTV = edificios.length - 1;
+  // templos funerarios al pie de la cara este de Keops y de Kefrén (planta rectangular baja, medidas aproximadas)
+  const templo = (x, z, a, b, h, d) => { const m = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(a, h, b), 16), nucleo); m.position.set(x, h / 2, z);
+    const g_ = new THREE.Group(); g_.add(m); sitio.add(g_); pieza(lista, m, d, .08, 'emerge'); return g_; };
+  edificios.push(templo(230.3 / 2 + 24, 0, 48, 40, 8, .7)); huellas.push([230.3 / 2 + 24, 0, 30, 26]); sobre.push(0);
+  const iTK = edificios.length - 1;
+  edificios.push(templo(kx + 215.3 / 2 + 28, kz, 56, 46, 9, .74)); huellas.push([kx + 215.3 / 2 + 28, kz, 34, 29]); sobre.push(10);
+  const iTF = edificios.length - 1;
+  // templo del valle de Keops (bajo el pueblo actual; solo se conocen restos): bloque bajo de caliza, aproximado
+  const ang = THREE.MathUtils.degToRad(14), LK = 330, kvx = 230.3 / 2 + 52 + Math.cos(ang) * LK * C, kvz = -Math.sin(ang) * LK * C;
+  edificios.push(templo(kvx, kvz, 40, 40, 9, .78)); huellas.push([kvx, kvz, 26, 26]); sobre.push(null);
+  const iVK = edificios.length - 1;
+  // calzadas: de cada templo funerario al templo del valle (la escena las inclina según los niveles)
+  // terraplén: la calzada baja en línea recta; donde el suelo queda más bajo, sus muros llegan hasta el suelo (no flota)
+  const caja = L => { const g_ = new THREE.BoxGeometry(L, 40, 9); g_.translate(0, -18.5, 0); return uvMetros(g_, 16); };
+  const calzada = (d) => { const m = new THREE.Mesh(caja(1), nucleo); sitio.add(m);
+    m.userData.rehacer = L => { m.geometry.dispose(); m.geometry = caja(L); };
+    pieza(lista, m, d, .1, 'emerge'); return m; };
+  const calzadas = [
+    { malla: calzada(.8), de: iTF, a: iTV, p0: [kx + 215.3 / 2 + 56, kz], p1: [ex - 34 - 22, ez + 14 * ESF + 40] },     // Kefrén
+    { malla: calzada(.76), de: iTK, a: iVK, p0: [230.3 / 2 + 52, 0], p1: [kvx - 20 * Math.cos(ang), kvz + 20 * Math.sin(ang)] } ];   // Keops
+  return { grupo, lista, armar: k => animar(lista, k, 70), escala: ESC, edificios, sobre, calzadas,
     huellas: huellas.map(([x, z, a, b]) => [x * ESC, z * ESC, a * ESC, b * ESC]) };
 }
 function xz([x, z]) { return { x, z }; }
@@ -740,9 +760,12 @@ function casaLarga(lista, padre, { x = 0, z = 0, rot = 0, L = 36, Wc = 8.6, We =
   }
   // puerta en el muro largo, con marco y dintel
   const xp = L / 2 - 7, wp = ancho(xp) / 2;
-  const puerta = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.95, .12), new THREE.MeshStandardMaterial({ map: tabla.map, color: 0x6a5a4a, roughness: .9 }));
-  puerta.position.set(xp, .3 + .98, wp + .08); puerta.rotation.y = -Math.atan((ancho(xp + .01) - ancho(xp - .01)) / .04);
+  const rotP = -Math.atan((ancho(xp + .01) - ancho(xp - .01)) / .04);
+  const puerta = new THREE.Mesh(new THREE.BoxGeometry(.5, 1.95, .12), new THREE.MeshStandardMaterial({ map: tabla.map, color: 0x6a5a4a, roughness: .9 }));
+  puerta.position.set(xp - .3, .3 + .98, wp + .08); puerta.rotation.y = rotP;   // entreabierta: por el resto del vano sale la luz del fogón
   piezas.push([puerta, 'emerge', .4]);
+  const vano = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.95), new THREE.MeshBasicMaterial({ color: 0xff9a48, transparent: true, opacity: 0, depthWrite: false }));
+  vano.position.set(xp, .3 + .98, wp + .03); vano.rotation.y = rotP; vano.userData.sinAO = true; g.add(vano);
   for (const sx of [-.68, .68]) { const p = new THREE.Mesh(new THREE.BoxGeometry(.22, 2.3, .22), oscura); p.position.set(xp + sx, .3 + 1.15, wp + .14); piezas.push([p, 'sube', .4]); }
   const dintel = new THREE.Mesh(new THREE.BoxGeometry(1.8, .25, .25), oscura); dintel.position.set(xp, .3 + 2.2, wp + .14); piezas.push([dintel, 'baja', .41]);
   // techo a cuatro aguas sobre la planta curva; la cumbrera se curva como un casco invertido
@@ -772,6 +795,13 @@ function casaLarga(lista, padre, { x = 0, z = 0, rot = 0, L = 36, Wc = 8.6, We =
   const humo = [];
   for (let i = 0; i < 16; i++) { const s = new THREE.Sprite(mh.clone()); s.userData.sinAO = true; g.add(s); humo.push(s); }
   const salida = new THREE.Vector3(xl, cumbre(xl) + .6, 0);
+  // el fogón de noche: luz por la puerta entreabierta, reflejo sobre el suelo y el humo encendido sobre la lumbrera
+  const luzFuego = new THREE.PointLight(0xff8a3a, 0, 9, 2); luzFuego.position.set(xp + .2, 1.2, wp + 2.2); g.add(luzFuego);
+  const brasa = new THREE.Sprite(new THREE.SpriteMaterial({ map: texHumo(), color: 0xff8a40, transparent: true, depthWrite: false, opacity: 0, blending: THREE.AdditiveBlending }));
+  brasa.position.set(xl, cumbre(xl) + .9, 0); brasa.scale.setScalar(3.2); brasa.userData.sinAO = true; g.add(brasa);
+  g.userData.hogar = (v, k) => { const on = v * clamp((k - d1) / .05 + .3);
+    vano.material.opacity = on; luzFuego.intensity = on * 1.6; brasa.material.opacity = on * .5;
+    humo.forEach((s, i) => s.material.color.setRGB(.55 + .45 * (1 - v), .5 + .3 * (1 - v), .5 + .3 * (1 - v))); };
   g.userData.humo = (t, k) => {
     const on = clamp((k - d1) / .05 + .2);
     humo.forEach((s, i) => {
@@ -876,7 +906,7 @@ function drakkar(lista, padre, { x = 0, z = 0, rot = 0, d0 = 0, d1 = 1, braceo =
   return g;
 }
 function muelle(lista, padre, { x0, z0, x1, z1, d0 }) {   // muelle de tablas sobre pilotes
-  const g = new THREE.Group(); padre.add(g); const mad = matTablaSola(); mad.vertexColors = false;
+  const g = new THREE.Group(); padre.add(g); const mad = matTablaSola(); mad.vertexColors = false; mad.color.set(0x9a8a74);
   const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(z1 - z0, x1 - x0);
   const tab = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(L, .25, 3), 1), mad); tab.position.set((x0 + x1) / 2, 1.1, (z0 + z1) / 2); tab.rotation.y = -a; g.add(tab);
   pieza(lista, tab, d0 + .05, .06, 'baja');
@@ -892,15 +922,15 @@ function kaupanger() {
   const sitio = new THREE.Group(); sitio.scale.setScalar(ESC); grupo.add(sitio);
   const edificios = [], huellas = [], sobre = [];
   // el fiordo queda al sur: la casa larga baja de norte a sur hacia la orilla; el drakkar, amarrado de costado al muelle
-  const casa = casaLarga(lista, sitio, { x: 0, z: 4, rot: 0, d0: .42, d1: .95 });   // de este a oeste: de perfil desde el fiordo
+  const casa = casaLarga(lista, sitio, { x: 0, z: 4, rot: 0, d0: .6, d1: .97 });   // de este a oeste: de perfil desde el fiordo
   edificios.push(casa); huellas.push([0, 4, 21, 7]); sobre.push({ agua: .12, bajar: true });   // solo rebaja el suelo: sin plataforma que sobresalga al agua   // en la terraza costera, junto al muelle
   const patio = new THREE.Group(); sitio.add(patio); edificios.push(patio); huellas.push([6, 26, 16, 6]); sobre.push({ agua: .07, bajar: true });
   const gb = new THREE.Group(); sitio.add(gb); edificios.push(gb); huellas.push([12, 55, 1, 1]); sobre.push('agua');
-  drakkar(lista, gb, { x: 12, z: 55, rot: 0, d0: 0, d1: .5, braceo: .3 });   // proa al este, estribor (con el timón) hacia el fiordo
+  drakkar(lista, gb, { x: 12, z: 55, rot: 0, d0: 0, d1: .72, braceo: .3 });   // proa al este, estribor (con el timón) hacia el fiordo
   edificios.push(muelle(lista, sitio, { x0: 4, z0: 25, x1: 4, z1: 51, d0: .38 })); huellas.push([4, 36, 1, 1]); sobre.push('agua');
   return { grupo, lista, escala: ESC, edificios, sobre,
     armar: k => animar(lista, k, 14),
-    cuadro: (t, k) => casa.userData.humo(t, k),
+    cuadro: (t, k, ps) => { casa.userData.humo(t, k); casa.userData.hogar(ps.hogarAhora ?? 0, k); },
     huellas: huellas.map(([x, z, a, b]) => [x * ESC, z * ESC, a * ESC, b * ESC]) };
 }
 
@@ -928,12 +958,27 @@ function matTezontle(semilla = 61, { cal = -.02, rojo = .32, M = 16 } = {}) {   
   mapa.repeat.set(1, 1);
   return new THREE.MeshStandardMaterial({ map: mapa, bumpMap: mapa, bumpScale: 1.4, roughness: .94 });
 }
+function matPiedraSol(semilla = 81, tono = 1) {   // mampostería de tezontle y basalto: grano fino (las piedras miden ~0,4 m: a esta distancia son textura),
+  // manchas grandes y suaves de tono, chorreados verticales y restos tenues de cal; sin bloques ni cuadrícula
+  const mapa = textura(TEX, semilla, (n, u, v) => {
+    const g1 = fbm(n, u * 64, v * 64, 3, 64), g2 = fbm(n, u * 220, v * 220, 2, 220);   // piedras y su sombra
+    const m = fbm(n, u * 3, v * 3, 5, 3);                                                 // manchas grandes
+    const chorro = fbm(n, u * 40, v * 2.5, 4, 40);                                        // escurrimientos verticales
+    const rojo = clamp((fbm(n, u * 4 + 9, v * 4, 4, 4) - .55) * 3);                       // tezontle rojizo a manchas
+    const cal = clamp((fbm(n, u * 5 + 3, v * 5 + 1, 5, 5) - .6) * 2.5) * .5;               // restos de enlucido
+    const k = (.78 + g1 * .3 + g2 * .16 + (m - .5) * .22 - (chorro - .5) * .12) * tono;
+    const base = [124, 114, 102].map((z, i) => z + ([140, 100, 84][i] - z) * rojo * .6);
+    return base.map((z, i) => (z + ([176, 168, 152][i] - z) * cal) * k);
+  });
+  mapa.repeat.set(1, 1);
+  return new THREE.MeshStandardMaterial({ map: mapa, bumpMap: mapa, bumpScale: 2.2, roughness: .96 });
+}
 function matEstucoPiso() {   // piso de la calzada y las plazas: cal apisonada, gastada, con juntas de losas
   const mapa = textura(TEX, 67, (n, u, v) => {
     const x = u * 10, y = v * 10, j = (x % 1 < .02 || y % 1 < .02) ? .82 : 1;
     const k = (.7 + fbm(n, u * 12, v * 12, 5, 12) * .32 + fbm(n, u * 2, v * 2, 3, 2) * .22) * j;   // cal gastada, con polvo y manchas
     const tierra = fbm(n, u * 3 + 5, v * 3, 4, 3) > .58 ? .82 : 1;                                   // tierra arrastrada sobre el piso
-    return [150 * k * tierra, 136 * k * tierra, 112 * k];
+    return [172 * k * tierra, 160 * k * tierra, 136 * k];
   });
   return new THREE.MeshStandardMaterial({ map: mapa, bumpMap: mapa, bumpScale: .8, roughness: .97 });
 }
@@ -989,11 +1034,12 @@ function piramideEscalonada(lista, padre, { x = 0, z = 0, cuerpos, mat, cuerpoMa
 }
 function teotihuacan() {
   const grupo = new THREE.Group(), lista = [];
-  const ESC = .004;   // los edificios conservan sus proporciones y su disposición relativa reales
+  const ESC = .006;   // los edificios conservan sus proporciones y su disposición relativa reales
   const sitio = new THREE.Group(); sitio.scale.setScalar(ESC); sitio.rotation.y = -15.5 * Math.PI / 180; grupo.add(sitio);   // eje de la ciudad: 15,5° al este del norte
   const edificios = [], huellas = [], sobre = [];
-  const piedras = [61, 63, 65, 67, 69].map(sm => matTezontle(sm)), piedra = piedras[0], piedra2 = piedras[1];
-  const tablero = matTezontle(71, { cal: -.3, rojo: -.15 }), piso = matEstucoPiso();
+  const ps0 = matPiedraSol(81), piedraSol = [0, 1, 2, 3, 4].map(i => { const m = ps0.clone(); m.color.setScalar(1 - i * .025); return m; });
+  const piedras = piedraSol.map(m => { const c = m.clone(); c.color.multiplyScalar(.92); return c; }), piedra = piedras[0], piedra2 = piedras[1];
+  const tablero = ps0.clone(); tablero.color.setRGB(1.05, 1.0, .96); const piso = matEstucoPiso();
   const EJE = -240, LUNA = -751;   // la calzada pasa 240 m al oeste del centro del Sol; la Luna, 751 m al norte por el eje
   const gp = new THREE.Group(); sitio.add(gp);
   // calzada en tramos que suben al norte, con muros transversales entre tramo y tramo (como la real)
@@ -1007,11 +1053,12 @@ function teotihuacan() {
   // Pirámide del Sol: cinco cuerpos en talud, escalinata al poniente; su plaza, hundida entre plataformas bajas
   const baseIdx = edificios.length;
   const plazaSol = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(330, 8, 340), 40), piso); plazaSol.position.set(-30, -3.8, 0);
-  const sol = piramideEscalonada(lista, sitio, { x: 0, z: 0, mat: piedra, cuerpoMat: piedras, frente: 'oeste', anchoEsc: 18, d0: .06, d1: .5,
-    cuerpos: [[222, 225, 20, 20], [174, 177, 17, 16], [134, 137, 12, 11], [100, 103, 9, 8], [72, 75, 6, 5]] });
+  // cinco cuerpos en talud (≈48°) con terrazas de 6–7 m entre uno y otro; 222 × 225 m de base y 64 m de alto
+  const sol = piramideEscalonada(lista, sitio, { x: 0, z: 0, mat: piedraSol[0], cuerpoMat: piedraSol, frente: 'oeste', anchoEsc: 18, d0: .06, d1: .5,
+    cuerpos: [[222, 225, 20, 18], [172, 175, 17, 14], [130, 133, 12, 10], [98, 101, 9, 7], [72, 75, 6, 5]] });
   sol.add(plazaSol); plazaSol.position.x = -30; plazaSol.receiveShadow = true; pieza(lista, plazaSol, 0, .06, 'emerge');
   for (const [px, pz, w, d] of [[-30, -175, 330, 26], [-30, 175, 330, 26], [140, 0, 26, 330]]) {
-    const m = new THREE.Mesh(uvMetros(tronco(w, d, 6, 3), 16), piedras[3]); m.position.set(px, 3, pz); m.castShadow = m.receiveShadow = true; sol.add(m); pieza(lista, m, .5, .06, 'coloca'); }
+    const m = new THREE.Mesh(uvMetros(tronco(w, d, 6, 3), 110), piedraSol[2]); m.position.set(px, 3, pz); m.castShadow = m.receiveShadow = true; sol.add(m); pieza(lista, m, .5, .06, 'coloca'); }
   edificios.push(sol); huellas.push([-30, 0, 168, 172]); sobre.push(0);
   // plataforma adosada al pie de la escalinata (dos cuerpos; dimensiones aproximadas)
   edificios.push(taludTablero(lista, sitio, { x: -130, z: 0, w: 38, d: 72, cuerpos: 2, hT: 3, hTab: 3, mat: piedras[4], matTab: tablero, escalera: 'oeste', d0: .48, d1: .56 }));
@@ -1063,16 +1110,17 @@ function matTejaVidriada() {   // teja curva vidriada verde: canales, juntas, br
     const canal = Math.pow(Math.abs(Math.sin(u * Math.PI * 22)), .45), hil = (v * 18) % 1 < .08 ? .6 : 1;
     const sucio = (.78 + fbm(n, u * 6, v * 6, 4, 6) * .3) * (.9 + hashN(Math.floor(u * 22) * 3 + Math.floor(v * 18)) * .2), oscuro = 1 - .22 * v;
     const k = (.55 + canal * .45) * hil * sucio * oscuro;
-    return [52 * k, 104 * k, 70 * k];
+    return [60 * k, 118 * k, 92 * k];   // verde jade
   });
   return new THREE.MeshStandardMaterial({ map: mapa, bumpMap: mapa, bumpScale: .35, roughness: .5, metalness: .0, side: THREE.DoubleSide });
 }
 function matMuroRojo() {   // enlucido de cal pintado de rojo óxido, desteñido y con manchas de humedad abajo
   const mapa = textura(1024, 133, (n, u, v) => {
     const k = (.82 + fbm(n, u * 6, v * 6, 5, 6) * .2) * (1 - .25 * clamp(fbm(n, u * 20, v * 3, 3, 20) * 2 - .3) * (1 - v));
-    return [122 * k, 44 * k, 36 * k];
+    const sal = clamp(fbm(n, u * 9 + 4, v * 9, 4, 9) - .45) * .9;   // eflorescencia y cal que asoma bajo la pintura
+    return [118 * k + 60 * sal, 52 * k + 50 * sal, 44 * k + 44 * sal];
   });
-  return new THREE.MeshStandardMaterial({ map: mapa, roughness: .85 });
+  return new THREE.MeshStandardMaterial({ map: mapa, roughness: .9 });
 }
 function matDougong() {   // ménsulas pintadas: bloques verde azulados y azules con líneas claras, gastados
   const mapa = textura(1024, 135, (n, u, v) => {
@@ -1098,79 +1146,146 @@ function matJade() {   // nefrita verde con vetas claras y oscuras
   });
   return new THREE.MeshStandardMaterial({ map: mapa, roughness: .18, metalness: .0 });
 }
-function techoXieshan(ancho, yBase, alto, largoCumbre) {   // parte alta del techo a media cola: dos faldones hasta la cumbrera
-  const pos = [], uv = [], idx = [], N = 12;
-  for (const s of [-1, 1]) {
-    const b0 = pos.length / 3;
-    for (let j = 0; j <= N; j++) for (let i = 0; i <= 1; i++) {
-      const t = j / N, x = (i * 2 - 1) * largoCumbre / 2;
-      const z = s * ancho / 2 * (1 - t), y = yBase + alto * (1 - Math.pow(1 - t, 1.7));   // faldón cóncavo
-      pos.push(x, y, z); uv.push(x / 6, t * ancho / 12);
+// Techo chino de teja rígida: faldones con perfil cóncavo (juzhe: tendido abajo, empinado arriba), esquinas que se levantan
+// (qiqiao), hileras de tejas canal (tongwa) en relieve, aristas (chuiji) y borde de alero con su espesor.
+// Planta rectangular: semiejes A (x) y B (z) en el alero. 'gablete' (xieshan): los faldones laterales terminan a la distancia g
+// del alero y arriba queda el hastial vertical (shanhua) integrado al techo; sin gablete es a cuatro aguas.
+// 'anillo': solo hasta la distancia D del alero (alero inferior de un techo de doble alero).
+function techoChino({ A, B, alto, yAlero, g = null, anillo = null, levanta = .9, paso = .9 }) {
+  const P = d => yAlero + alto * Math.pow(Math.max(0, d) / B, 2.2);   // perfil cóncavo a lo largo del faldón (d: distancia al alero)
+  const sube = (u, d) => levanta * Math.pow(Math.abs(u), 5) * Math.max(0, 1 - d / 2.2);   // las esquinas se levantan cerca del alero
+  const lim = anillo ?? B;                     // hasta dónde sube cada faldón
+  const caras = [], tejas = [];
+  const pos = [], uv = [], idx = [];
+  const NU = 28, NT = 14;
+  // faldones largos (frente y fondo, normal ±z) y cortos (lados, normal ±x)
+  for (const [eje, semi, otro] of [['z', B, A], ['x', A, B]]) {
+    const dMax = eje === 'x' && g !== null ? Math.min(g, lim) : lim;
+    for (const s of [-1, 1]) {
+      const b0 = pos.length / 3;
+      for (let j = 0; j <= NT; j++) for (let i = 0; i <= NU; i++) {
+        const d = dMax * j / NT;
+        // ancho del faldón a esta distancia: hasta la arista (d) o, en un xieshan, hasta el plano del hastial
+        let w = otro - d; if (eje === 'z' && g !== null && d > g) w = otro - g; w = Math.max(w, .001);
+        const u = i / NU * 2 - 1, t = u * w;
+        const y = P(d) + sube(t / otro, d);
+        const x = eje === 'z' ? t : s * (semi - d), z = eje === 'z' ? s * (semi - d) : t;
+        pos.push(x, y, z); uv.push(t / 3, d / 3);
+      }
+      for (let j = 0; j < NT; j++) for (let i = 0; i < NU; i++) { const q = b0 + j * (NU + 1) + i;
+        if (s > 0) idx.push(q, q + 1, q + NU + 1, q + 1, q + NU + 2, q + NU + 1); else idx.push(q, q + NU + 1, q + 1, q + 1, q + NU + 1, q + NU + 2); }
+      // tejas canal: hileras que bajan por el faldón, siguiendo su curva
+      for (let t = -otro + paso / 2; t < otro; t += paso) {
+        const pts = [];
+        for (let j = 0; j <= NT; j++) { const d = dMax * j / NT; let w = otro - d; if (eje === 'z' && g !== null && d > g) w = otro - g;
+          if (Math.abs(t) > w - .15) { if (pts.length) break; else continue; }
+          const y = P(d) + sube(t / otro, d) + .14;
+          pts.push(new THREE.Vector3(eje === 'z' ? t : s * (semi - d), y, eje === 'z' ? s * (semi - d) : t)); }
+        if (pts.length >= 3) tejas.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 2, .13, 5, false));
+      }
     }
-    for (let j = 0; j < N; j++) { const a = b0 + j * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  const sup = new THREE.BufferGeometry(); sup.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  sup.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); sup.setIndex(idx); sup.computeVertexNormals();
+  // aristas (chuiji) en las cuatro esquinas, del alero hacia arriba
+  const aristas = [];
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const pts = [], dMax = g !== null ? Math.min(g, lim) : lim;
+    for (let j = 0; j <= NT; j++) { const d = dMax * j / NT; pts.push(new THREE.Vector3(sx * (A - d), P(d) + sube(1, d) + .25, sz * (B - d))); }
+    aristas.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, .2, 6, false)); }
+  // espesor del alero: una banda vertical bajo el borde, con las puntas de las tejas
+  const borde = [];
+  for (const [eje, semi, otro] of [['z', B, A], ['x', A, B]]) for (const s of [-1, 1]) {
+    const pts = []; for (let i = 0; i <= 40; i++) { const t = (i / 40 * 2 - 1) * otro; pts.push(new THREE.Vector3(eje === 'z' ? t : s * semi, P(0) + sube(t / otro, 0) - .2, eje === 'z' ? s * semi : t)); }
+    borde.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, .18, 4, false)); }
+  const res = { superficie: sup, tejas: mergeGeometries(tejas), aristas: mergeGeometries(aristas), borde: mergeGeometries(borde), P };
+  if (g !== null && !anillo) {   // hastial (shanhua): triángulo curvo vertical en el plano x = ±(A − g), integrado al faldón; tablas de borde (bofeng)
+    const yg = P(g), ws = B - g, hast = [], bof = [];
+    for (const s of [-1, 1]) {
+      const sh = new THREE.Shape(); sh.moveTo(-ws, 0); for (let i = 0; i <= 24; i++) { const z = -ws + 2 * ws * i / 24; sh.lineTo(z, P(B - Math.abs(z)) - yg + .05); } sh.lineTo(ws, 0); sh.closePath();
+      const gg = new THREE.ShapeGeometry(sh, 24); gg.rotateY(Math.PI / 2); gg.translate(s * (A - g), yg, 0); hast.push(gg);
+      for (const sz of [-1, 1]) { const pts = []; for (let i = 0; i <= 16; i++) { const z = sz * ws * i / 16; pts.push(new THREE.Vector3(s * (A - g + .12), P(B - Math.abs(z)) + .12, z)); }
+        bof.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, .22, 4, false)); }
+    }
+    res.hastial = mergeGeometries(hast); res.bofeng = mergeGeometries(bof);
+    // caballete principal y caballetes del hastial
+    res.cumbrera = new THREE.BoxGeometry(2 * (A - g) + .6, .9, .7); res.cumbrera.translate(0, P(B) + .45, 0);
+    res.yCumbre = P(B) + .9; res.largoCumbre = 2 * (A - g);
+  }
+  return res;
+}
+function bixiEstela(mat, matEstela) {   // estela imperial sobre una tortuga (bixi), sobre su zócalo; ≈ 7,5 m de alto
+  const g = new THREE.Group(), partes = [];
+  const zoc = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(6.2, .5, 3.4), 3), mat); zoc.position.y = .25; partes.push(zoc);
+  const capa = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), mat); capa.scale.set(2.5, 1.25, 1.45); capa.position.set(-.2, .5, 0); partes.push(capa);   // caparazón
+  const cab = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), mat); cab.scale.set(.85, .6, .55); cab.position.set(2.75, 1.15, 0); partes.push(cab);   // cabeza alzada, sin rasgos
+  const cue = new THREE.Mesh(new THREE.CylinderGeometry(.42, .5, .9, 16), mat); cue.rotation.z = -1.1; cue.position.set(2.15, .95, 0); partes.push(cue);
+  for (const [px, pz] of [[1.3, 1.25], [1.3, -1.25], [-1.6, 1.2], [-1.6, -1.2]]) { const p = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), mat); p.scale.set(.6, .35, .45); p.position.set(px, .62, pz); partes.push(p); }
+  const base = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(1.9, .35, 1.1), 2), matEstela); base.position.set(-.2, 1.85, 0); partes.push(base);
+  const cuerpo = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(2.0, 6.0, .8), 2), matEstela); cuerpo.position.set(-.2, 2.0 + 3.0, 0); partes.push(cuerpo);
+  const copete = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, .75, 28, 1, false, 0, Math.PI), matEstela); copete.rotation.x = Math.PI / 2; copete.rotation.y = Math.PI / 2; copete.scale.set(1, 1, 1);
+  copete.position.set(-.2, 8.0, 0); copete.scale.set(1.12, 1, 1.1); partes.push(copete);   // remate semicircular (beishou), sin el relieve de dragones
+  partes.forEach(m => { m.castShadow = m.receiveShadow = true; g.add(m); });
+  g.rotation.y = -Math.PI / 2;   // la tortuga mira al sur, hacia la puerta principal
+  return { g, partes };
 }
 function pabellonEstela(lista, padre, { x = 0, z = 0, d0 = 0, d1 = 1 }) {
+  // Pabellón de estela imperial (beiting) de planta cuadrada, muros de cal roja con puertas en arco en los cuatro lados y techo
+  // de doble alero a media cola (chongyan xieshan) de teja vidriada verde; adentro, la estela sobre su tortuga.
+  // Proporciones de los beiting Ming: muro ≈ 1/3 de la altura total, el techo manda; ≈ 14 m de alto y 17 m de alero a alero.
   const g = new THREE.Group(); g.position.set(x, 0, z); padre.add(g);
-  const teja = matTejaVidriada(), muro = matMuroRojo(), dou = matDougong(), marmol = matMarmol(), piedra = matPiedra(); piedra.color.set(0x77736b); marmol.color.set(0xb2aea4);
-  const laca = new THREE.MeshStandardMaterial({ map: matBermellon().map, color: 0x8a3428, roughness: .78 });
-  const caballete = new THREE.MeshStandardMaterial({ color: 0x3f7a52, roughness: .3 }), oscuro = new THREE.MeshStandardMaterial({ color: 0x1c1512, roughness: .9 });
+  const teja = matTejaVidriada(), muro = matMuroRojo(), dou = matDougong(), marmol = matMarmol(), piedra = matPiedra(); piedra.color.set(0x4e4c46); marmol.color.set(0x6e6c66);
+  const tejaRollo = teja.clone(); tejaRollo.map = teja.map; tejaRollo.color.set(0xc8d8c8);
+  const caballete = new THREE.MeshStandardMaterial({ color: 0x24483a, roughness: .45 }), oscuro = new THREE.MeshStandardMaterial({ color: 0x1c1512, roughness: .9 });
+  const estelaMat = new THREE.MeshStandardMaterial({ map: matMarmol().map, color: 0x9a968e, roughness: .75 });
   const piezas = [];   // [malla, modo, orden]
-  // terraza con escalinatas al sur y al norte
-  const ter = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(24, 5.4, 24), 6), piedra); ter.position.y = -1.3; piezas.push([ter, 'emerge', 0]);
-  const borde = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(24.6, .35, 24.6), 6), marmol); borde.position.y = 1.55; piezas.push([borde, 'emerge', .05]);
-  for (const s of [-1, 1]) { const e = escalinata(5, 1.6, 3.6, piedra, { h: .3, w: .7 }); e.rotation.y = s > 0 ? Math.PI / 2 : -Math.PI / 2; e.position.set(0, 0, s * 12); piezas.push([e, 'coloca', .08]); }
-  // muros rojos con un vano en arco en cada lado, columnas lacadas embutidas
-  const W = 13, HM = 4.6;
-  const cuerpo = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(W, HM, W), 6), [muro, muro, oscuro, muro, muro, muro]); cuerpo.position.y = 1.7 + HM / 2; piezas.push([cuerpo, 'sube', .15]);
-  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, arco = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, .3, 20, 1, false, 0, Math.PI), oscuro);
-    const vano = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.4, .3), oscuro);
-    const gv = new THREE.Group(); gv.add(vano); vano.position.y = 1.2; gv.add(arco); arco.rotation.z = Math.PI / 2; arco.rotation.y = Math.PI / 2; arco.position.y = 2.4;
-    gv.position.set(Math.sin(a) * (W / 2 + .05), 1.7, Math.cos(a) * (W / 2 + .05)); gv.rotation.y = a; piezas.push([gv, 'emerge', .2]); }
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { if (i > 0 && i < 3 && j > 0 && j < 3) continue;
-    const c = new THREE.Mesh(new THREE.CylinderGeometry(.38, .42, HM, 14), laca); c.position.set(-W / 2 + W * i / 3, 1.7 + HM / 2, -W / 2 + W * j / 3); piezas.push([c, 'sube', .18 + .02 * (i + j) / 6]); }
-  // ménsulas y alero inferior
-  const dou6 = [dou, dou, oscuro, oscuro, dou, dou];   // la cara de arriba de las ménsulas es madera oscura
-  const b1 = new THREE.Mesh(new THREE.BoxGeometry(W + 1.6, 1.1, W + 1.6), dou6); b1.position.y = 1.7 + HM + .55; piezas.push([b1, 'sube', .3]);
-  const y1 = 1.7 + HM + 1.1;
-  piezas.push([new THREE.Mesh(techoJapones(9.4 / 2 - .1, W / 2 + 3.2, y1 + 1.1, 1.7, .8, 32, 14), teja), 'baja', .42]);
-  piezas.push([new THREE.Mesh(techoJapones(9.4 / 2 - .1, W / 2 + 3.15, y1 + .75, 1.7, .8, 32, 14), dou), 'baja', .41]);   // espesor del alero: cabios pintados bajo la teja   // alero inferior: sobre el muro, sube hasta el cuerpo alto
-  // cuerpo alto, ménsulas y techo a media cola (xieshan)
-  const W2 = 9.4, H2 = 2.4, yb = y1 + 1.0;
-  const alto = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(W2, H2, W2), 6), [muro, muro, oscuro, muro, muro, muro]); alto.position.y = yb + H2 / 2; piezas.push([alto, 'sube', .52]);
-  const b2 = new THREE.Mesh(new THREE.BoxGeometry(W2 + 1.4, .9, W2 + 1.4), dou6); b2.position.y = yb + H2 + .45; piezas.push([b2, 'sube', .58]);
-  const y2 = yb + H2 + .9;
-  piezas.push([new THREE.Mesh(techoJapones(W2 / 2 + .6, W2 / 2 + 3.1, y2 + .6, 1.5, .8, 32, 14), teja), 'baja', .64]);
-  piezas.push([new THREE.Mesh(techoJapones(W2 / 2 + .6, W2 / 2 + 3.05, y2 + .25, 1.5, .8, 32, 14), dou), 'baja', .63]);
-  piezas.push([new THREE.Mesh(techoXieshan(W2 + 1.6, y2 + .5, 3.4, W2 - .6), teja), 'baja', .72]);
-  for (const s of [-1, 1]) {   // hastiales triangulares de la media cola
-    const sh = new THREE.Shape(); sh.moveTo(-(W2 + 1.6) / 2 + .3, 0); sh.lineTo((W2 + 1.6) / 2 - .3, 0); sh.lineTo(0, 3.3); sh.closePath();   // hastial de la media cola
-    const tri = new THREE.Mesh(new THREE.ShapeGeometry(sh), muro); tri.rotation.y = Math.PI / 2; tri.position.set(s * ((W2 - .6) / 2 - .15), y2 + .5, 0); tri.material.side = THREE.DoubleSide; piezas.push([tri, 'emerge', .7]); }
-  const cumbrera = new THREE.Mesh(new THREE.BoxGeometry(.7, .8, W2 - .2), caballete); cumbrera.position.set(0, y2 + 4.0, 0); cumbrera.rotation.y = Math.PI / 2; piezas.push([cumbrera, 'baja', .8]);
-  for (const s of [-1, 1]) {   // remates (chiwen) en los extremos de la cumbrera, simplificados
-    const r = new THREE.Mesh(new THREE.TorusGeometry(.6, .22, 8, 16, Math.PI * 1.3), caballete); r.position.set(s * (W2 / 2 - .4), y2 + 4.7, 0); r.rotation.y = Math.PI / 2 * 0; r.rotation.z = s > 0 ? .4 : Math.PI - .4;
-    piezas.push([r, 'baja', .84]); }
-  // balaustrada de piedra blanca alrededor de la terraza (abierta en las escalinatas)
-  const geos = [];
-  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2;
-    for (let i = -6; i <= 6; i++) { if (Math.abs(i) <= 1 && (k === 0 || k === 2)) continue;
-      const p = new THREE.BoxGeometry(.32, 1.2, .32); p.translate(i * 1.9, 2.3, 11.6); p.rotateY(a); geos.push(p);
-      if (i < 6 && !(Math.abs(i + .5) <= 1.5 && (k === 0 || k === 2))) { const r = new THREE.BoxGeometry(1.9, .18, .2); r.translate(i * 1.9 + .95, 2.6, 11.6); r.rotateY(a); geos.push(r); } } }
-  piezas.push([new THREE.Mesh(mergeGeometries(geos), marmol), 'sube', .9]);
-  // disco bi de jade sobre su pedestal, delante del pabellón (elemento simbólico añadido)
-  const ped = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(3.2, 1.8, 2), 3), marmol); ped.position.set(0, 2.3, 10.6); piezas.push([ped, 'emerge', .3]);
-  const bi = new THREE.Mesh(new THREE.TorusGeometry(1.8, .85, 20, 56), matJade()); bi.scale.z = .3; bi.position.set(0, 5.8, 10.6); piezas.push([bi, 'baja', .34]);
-  piezas.forEach(([m, modo, o]) => { m.castShadow = m.receiveShadow = true; g.add(m); pieza(lista, m, d0 + (d1 - d0 - .05) * o, .06, modo); });
+  const T = 1.2;   // terraza
+  const ter = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(20, 3.6, 20), 6), piedra); ter.position.y = T - 1.8; piezas.push([ter, 'emerge', 0]);
+  const borde = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(20.4, .3, 20.4), 6), marmol); borde.position.y = T - .1; piezas.push([borde, 'emerge', .03]);
+  for (const s of [-1, 1]) { const e = escalinata(4.2, T, 2.6, piedra, { h: .25, w: .6 }); e.rotation.y = s > 0 ? Math.PI / 2 : -Math.PI / 2; e.position.set(0, 0, s * 10); piezas.push([e, 'coloca', .05]); }
+  // la estela y su tortuga, lo primero que se levanta
+  const bixiMat = piedra.clone(); bixiMat.color.set(0x5a5650); const be = bixiEstela(bixiMat, estelaMat); be.g.position.y = T; g.add(be.g);
+  be.partes.forEach((m, i) => piezas.push([m, i < 7 ? 'emerge' : 'sube', .08 + i * .012, true]));
+  // muros rojos (13 m de lado, 5 m de alto) con su zócalo de piedra y puertas en arco en los cuatro lados
+  const W = 13, HM = 5.0;
+  const zoc = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(W + .4, .8, W + .4), 4), piedra); zoc.position.y = T + .4; piezas.push([zoc, 'emerge', .2]);
+  const lados = [];
+  for (let k = 0; k < 4; k++) {   // cada muro con su vano en arco (forma recortada), así se ve el interior en sombra
+    const sh = new THREE.Shape(); sh.moveTo(-W / 2, 0); sh.lineTo(W / 2, 0); sh.lineTo(W / 2, HM); sh.lineTo(-W / 2, HM); sh.closePath();
+    const h = new THREE.Path(); h.moveTo(-1.4, 0); h.lineTo(-1.4, 2.6); h.absarc(0, 2.6, 1.4, Math.PI, 0, true); h.lineTo(1.4, 0); h.closePath(); sh.holes.push(h);
+    const ge = new THREE.ExtrudeGeometry(sh, { depth: 1.2, bevelEnabled: false, curveSegments: 16 }); ge.translate(0, 0, -.6);
+    uvMetros(ge, 6); const m = new THREE.Mesh(ge, muro); const a = k * Math.PI / 2;
+    m.position.set(Math.sin(a) * (W / 2 - .6), T + .8, Math.cos(a) * (W / 2 - .6)); m.rotation.y = a; m.scale.x = (W - 1.2) / W; piezas.push([m, 'sube', .24 + k * .015]); }
+  // ménsulas (dougong) bajo el alero inferior y el alero inferior (anillo): sube del alero al cuerpo alto
+  const yM = T + .8 + HM;
+  const dou6 = [dou, dou, oscuro, oscuro, dou, dou];
+  const b1 = new THREE.Mesh(new THREE.BoxGeometry(W + 1.4, 1.0, W + 1.4), dou6); b1.position.y = yM + .5; piezas.push([b1, 'sube', .34]);
+  const W2 = 9.0;   // cuerpo alto (tambor entre los dos aleros)
+  const r1 = techoChino({ A: W / 2 + 2.6, B: W / 2 + 2.6, alto: 3.2, yAlero: yM + 1.0, anillo: W / 2 + 2.6 - W2 / 2 + .2, levanta: .8 });
+  const pon = (geo, mat, modo, o) => piezas.push([new THREE.Mesh(geo, mat), modo, o]);
+  pon(r1.superficie, teja, 'baja', .42); pon(r1.tejas, tejaRollo, 'baja', .43); pon(r1.aristas, caballete, 'baja', .44); pon(r1.borde, oscuro, 'baja', .41);
+  const yC = r1.P(W / 2 + 2.6 - W2 / 2 + .2) - .3;
+  for (let k = 0; k < 4; k++) {   // cuerpo alto: cuatro muros (abierto arriba hasta que llega el techo: se ve la estela adentro)
+    const a = k * Math.PI / 2, m = new THREE.Mesh(uvMetros(new THREE.BoxGeometry(W2, 1.6, .8), 6), muro);
+    m.position.set(Math.sin(a) * (W2 / 2 - .4), yC + .8, Math.cos(a) * (W2 / 2 - .4)); m.rotation.y = a; piezas.push([m, 'sube', .52]); }
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, m = new THREE.Mesh(new THREE.BoxGeometry(W2 + 1.2, .9, 1.4), dou6);
+    m.position.set(Math.sin(a) * (W2 / 2 - .1), yC + 1.6 + .45, Math.cos(a) * (W2 / 2 - .1)); m.rotation.y = a; piezas.push([m, 'sube', .56]); }
+  // techo alto a media cola (xieshan), cumbrera de este a oeste, hastiales al este y al oeste
+  const A2 = W2 / 2 + 2.5, r2 = techoChino({ A: A2, B: A2, alto: 5.0, yAlero: yC + 2.5, g: 2.7, levanta: .9 });
+  pon(r2.superficie, teja, 'baja', .74); pon(r2.tejas, tejaRollo, 'baja', .76); pon(r2.aristas, caballete, 'baja', .78); pon(r2.borde, oscuro, 'baja', .73);
+  pon(r2.hastial, muro, 'emerge', .8); pon(r2.bofeng, oscuro, 'emerge', .82); pon(r2.cumbrera, caballete, 'baja', .85);
+  for (const s of [-1, 1]) {   // remates (zhengwen) en los extremos de la cumbrera: pieza alta y curvada hacia adentro, simplificada
+    const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(1.0, 0); sh.quadraticCurveTo(1.25, 1.2, .6, 1.8); sh.quadraticCurveTo(.2, 1.9, .1, 1.5); sh.quadraticCurveTo(.5, 1.2, .3, .7); sh.lineTo(0, .6); sh.closePath();
+    const gz = new THREE.ExtrudeGeometry(sh, { depth: .4, bevelEnabled: false }); gz.translate(-.5, 0, -.2); if (s < 0) gz.rotateY(Math.PI);
+    gz.translate(s * (r2.largoCumbre / 2 + .1), r2.yCumbre - .1, 0); pon(gz, caballete, 'baja', .88); }
+  piezas.forEach(([m, modo, o, ya]) => { m.castShadow = m.receiveShadow = true; if (!ya) g.add(m); pieza(lista, m, d0 + (d1 - d0 - .05) * o, .06, modo); });
   return g;
 }
 function wudang() {
   const grupo = new THREE.Group(), lista = [];
-  const ESC = .045;
+  const ESC = .07;
   const sitio = new THREE.Group(); sitio.scale.setScalar(ESC); grupo.add(sitio);
   const edificios = [pabellonEstela(lista, sitio, { x: 0, z: 0, d0: 0, d1: 1 })];
-  return { grupo, lista, armar: k => animar(lista, k, 14), escala: ESC, edificios, sobre: [0], huellas: [[0, 0, 13 * ESC, 13 * ESC]] };
+  return { grupo, lista, armar: k => animar(lista, k, 14), escala: ESC, edificios, sobre: [0], huellas: [[0, 0, 10.5 * ESC, 10.5 * ESC]] };
 }
 
 
@@ -1187,61 +1302,107 @@ export async function construirParadas(three, util) {
       { t: 7.8, ang: 48, dist: 190, alto: 118, fov: 36, mira: [-6, 0, -24] } ] },
     titulo: 'Olimpo', fuente: 'OC Olimpo', colorTitulo: '#E4EEFA', sub: 'Grecia · Partenón, Atenas' };
   if (!solo || solo === 'nilo') P.nilo = { ...guiza(), lon: 30.994, lat: 29.975,   // Guiza: al borde del desierto, con el valle del Nilo al este
-    region: 'egipto', base: 'meseta', sol: [16, 300], niebla: 0xcbbfa4, cielo: 0xe8d9b8, suelo: 0x8a6a44, luzCielo: .2, luzSol: 7.5, agua: 0x2a5864, exterior: 0xcdb48a, densidadNiebla: .0042,
+    region: 'egipto', base: 'meseta', sol: [32, 338], niebla: 0xcbbfa4, cielo: 0xe8d9b8, suelo: 0x8a6a44, luzCielo: .2, luzSol: 7.5, agua: 0x2a5864, exterior: 0xcdb48a, densidadNiebla: .0018, exposicion: .64, gradacion: 'contrast(1.22) saturate(1.14)', vineta: .3,
     cam: { claves: [   // ≈45° sobre las pirámides mientras se arman; al final se abre al desierto y al valle del Nilo (≈32°)
-      { t: 0, ang: 100, dist: 80, alto: 76, fov: 34, mira: [-1, 1.5, 15] },
-      { t: 4.4, ang: 90, dist: 92, alto: 84, fov: 34, mira: [-1, 1.5, 15] },
-      { t: 7.8, ang: 105, dist: 150, alto: 98, fov: 36, mira: [0, 0, 6] } ] },
+      { t: 0, ang: 100, dist: 90, alto: 70, fov: 34, mira: [-1, 1.5, 12] },
+      { t: 4.4, ang: 92, dist: 100, alto: 76, fov: 34, mira: [-1, 1.5, 12] },
+      { t: 7.8, ang: 97, dist: 128, alto: 92, fov: 31, mira: [-3, 0, 14] } ] },
     titulo: 'Nilo', fuente: 'OC Nilo', colorTitulo: '#F4E6C2', sub: 'Egipto · Pirámides de Guiza y la Esfinge' };
   if (!solo || solo === 'yokai') P.yokai = { ...fuji(), lon: 138.80, lat: 35.485,   // Fujiyoshida, en la falda norte del Fuji
-    region: 'japon', base: 'meseta', nivelMedio: true, transicion: 1.2, hundir: 0, sol: [22, 72], niebla: 0xb9c6d2, cieloPlano: true, densidadNiebla: .002, cielo: 0xc6d4e2, suelo: 0x4b5a3a, luzCielo: .8, luzSol: 6.8, exposicion: 1.05,
+    region: 'japon', base: 'meseta', nivelMedio: true, transicion: 1.2, hundir: 0, sol: [45, 40], gradacion: 'saturate(1.12) contrast(1.05)', niebla: 0xb9c6d2, cieloPlano: true, densidadNiebla: .002, cielo: 0xc6d4e2, suelo: 0x4b5a3a, luzCielo: .8, luzSol: 6.8, exposicion: 1.05,
     construccion: [.2, 3.6], sombra: 22, aoRadio: .12,
+    // de día; la tarde avanza y, al salir, el sol se pone detrás del Fuji (visto desde el este-noreste, como el «Fuji diamante»)
+    luces: [
+      { t: 0, sol: [45, 40], colorSol: 0xfff4e4, luzSol: 7.2, cielo: 0xd0dce8, luzCielo: 1.0, niebla: 0xc4ced6, exposicion: 1.15,
+        cupula: { cenit: 0x7f9cc4, horiz: 0xc2ceda, bajo: 0xb9c6d2, brillo: 0x000000, fuerza: 0, disco: 0, estrellas: 0 } },
+      { t: 7.8, sol: [32, 330], colorSol: 0xffeed6, luzSol: 7, cielo: 0xd0dce8, luzCielo: 1.0, niebla: 0xc4ccd2, exposicion: 1.15,
+        cupula: { cenit: 0x7f9cc4, horiz: 0xc2ceda, bajo: 0xbcc6d0, brillo: 0x000000, fuerza: 0, disco: 0, estrellas: 0 } },
+      { t: 8.8, sol: [4.5, 296], colorSol: 0xffa060, luzSol: 5, cielo: 0x9aa2c0, luzCielo: .7, niebla: 0xc4a490, exposicion: 1.05,
+        degradado: ['rgba(60,70,110,.5)', 'rgba(200,140,110,.25)', 'rgba(230,160,110,0)'],
+        cupula: { cenit: 0x4a5c8c, horiz: 0xd8a47a, bajo: 0xc4a490, brillo: 0xff9040, anchoBrillo: .25, altoBrillo: .1, fuerza: 1.6, disco: 1, estrellas: 0 } },
+      { t: 9.6, sol: [.3, 295], colorSol: 0xff7a3a, luzSol: 2.2, cielo: 0x8890b8, luzCielo: 2.2, niebla: 0xa87a6c, exposicion: 1.15, banda: ['rgba(200,130,100,.78)', .07],
+        degradado: ['rgba(40,46,86,.55)', 'rgba(170,100,90,.25)', 'rgba(220,130,90,0)'],
+        cupula: { cenit: 0x2c3a6a, horiz: 0xc8805c, bajo: 0xa87a6c, brillo: 0xff8030, anchoBrillo: .2, altoBrillo: .08, fuerza: 2.2, disco: 1, estrellas: 0 } } ],
     cam: { claves: [   // t (s), ángulo, distancia, altura, lente, punto mirado (respecto de la pagoda)
-      { t: 0, ang: -24, dist: 5.6, alto: 5.2, fov: 34, mira: [0, .7, 0] },           // ≈43° sobre la pagoda mientras se arma
-      { t: 3.9, ang: -40, dist: 6.2, alto: 5.6, fov: 34, mira: [0, .78, 0] },
-      { t: 7.8, ang: -54, dist: 30, alto: 17, fov: 28, mira: [-1, 2.2, 8] } ] },    // se abre hacia el Fuji (≈25°)
+      { t: 0, ang: -24, dist: 23, alto: 23, fov: 34, mira: [0, .7, 0] },             // ≈45° sobre la pagoda mientras se arma (altura mínima de la regla)
+      { t: 3.9, ang: -40, dist: 23, alto: 22.5, fov: 34, mira: [0, .78, 0] },
+      { t: 7.8, ang: -54, dist: 30, alto: 17, fov: 28, mira: [-1, 2.2, 8] },         // se abre hacia el Fuji (≈25°)
+      { t: 9.6, ang: -8.4, dist: 30.7, alto: 2.7, fov: 28, mira: [-5.8, 3.85, 12.4] } ] },  // salida: baja al este-noreste y el sol se pone tras la cumbre
     titulo: 'Yōkai', fuente: 'OC Yokai', colorTitulo: '#F3E9E4', sub: 'Japón · Pagoda y torii al pie del Fuji' };
   if (!solo || solo === 'asgard') P.asgard = { ...kaupanger(), lon: 7.2252, lat: 61.1843,   // Kaupanger, orilla norte del Sognefjord
-    region: 'noruega', base: 'meseta', nivelMedio: true, transicion: 1.0, hundir: .5,
-    ladera: { lod: 3, fino: .5, umbral: [.16, .42] }, zonas: [2.3, 3.1, .85, .6],   // bosque hasta ~850 m, roca sobre ~1150 m, nieve desde ~1400 m (exageración 3)   // bosque hasta ~850 m, roca sobre ~1150 m, nieve desde ~1400 m (alturas reales)   // bosque oscuro hasta ~600 m; roca gris en paredes y sobre ~1000 m
+    region: 'noruega', terrenoLejano: 'noruega-lejos', base: 'meseta', exterior: 0x0e1828, nivelMedio: true, transicion: 1.0, hundir: .5,
+    ladera: { lod: 3, fino: .5, umbral: [.16, .42] }, zonas: [1.53, 2.07, .85, .6],   // (exageración 2)   // bosque hasta ~850 m, roca sobre ~1150 m, nieve desde ~1400 m (exageración 3)   // bosque hasta ~850 m, roca sobre ~1150 m, nieve desde ~1400 m (alturas reales)   // bosque oscuro hasta ~600 m; roca gris en paredes y sobre ~1000 m
     recortes: [[1.0, 4.9, 1.3, 1.6, .8]],   // el espolón cónico frente al sitio se abre en fiordo: atrás queda la pared sur
     cascadas: [[2.75, 1.78, .05, 2.75, 2.3], [6.1, 1.38, .06, 6.1, 2.08]],   // saltos desde la arista de la pared norte hasta el fiordo
     // atardecer de verano: sol bajo y dorado desde el oeste, sombras azules, bruma baja, agua quieta que refleja
     cerca: .03, lejos: 1500,
     exposicion: 1.25, degradado: ['rgba(70,92,130,.85)', 'rgba(214,170,120,.35)', 'rgba(240,200,150,0)'],
     sol: [20, 316], colorSol: 0xffc68a, luzSol: 7.5, cielo: 0x7d9ad0, suelo: 0x39402f, luzCielo: 1.5,
-    niebla: 0xc4beb4, densidadNiebla: .0034, agua: 0x0d2430, reflejo: { tam: 7, distorsion: .1, rf0: .1 },
-    bruma: { R: 16, alturas: [.14, .3], opacidad: .16, color: 0xf2dcc0 },
+    niebla: 0xc4beb4, densidadNiebla: .0034, agua: 0x0f2236, reflejo: { tam: 7, distorsion: .1, rf0: .12 }, brilloCascada: .25, gradacion: 'saturate(.8)',
+    bruma: { R: 16, alturas: [.14, .3], opacidad: .08, color: 0x8a9ab4, corte: [.55, .95] },
     construccion: [.2, 5.0], sombra: 22, aoRadio: .12,
+    // noche de luna: luz fría desde el sur-suroeste, aurora boreal al norte, estrellas; el fogón encendido en la casa larga
+    luces: [
+      { t: 0, sol: [26, 262], colorSol: 0x9db4e6, luzSol: 3.4, sombraInt: .6, cielo: 0x2c4070, suelo: 0x0c1018, luzCielo: 1.5, entorno: .6,
+        niebla: 0x0e1828, densidadNiebla: .0062, banda: ['rgba(20,32,52,.7)', .05], exposicion: 1.5, brilloAgua: 0x9db4e6, hogar: 1,
+        degradado: ['rgba(2,6,16,.55)', 'rgba(8,18,36,.2)', 'rgba(14,26,46,0)'],
+        cupula: { cenit: 0x01040b, horiz: 0x0b1628, bajo: 0x070c16, brillo: 0x000000, estrellas: 1, aurora: 2.6, dirAurora: 180, luna: 1, dirLuna: [26, 262], fuerza: 0, disco: 0 } },
+      { t: 7.8, sol: [26, 262], colorSol: 0x9db4e6, luzSol: 3.4, sombraInt: .6, cielo: 0x2c4070, suelo: 0x0c1018, luzCielo: 1.5, entorno: .6,
+        niebla: 0x0e1828, densidadNiebla: .0062, banda: ['rgba(20,32,52,.7)', .05], exposicion: 1.5, brilloAgua: 0x9db4e6, hogar: 1,
+        degradado: ['rgba(2,6,16,.55)', 'rgba(8,18,36,.2)', 'rgba(14,26,46,0)'],
+        cupula: { cenit: 0x01040b, horiz: 0x0b1628, bajo: 0x070c16, brillo: 0x000000, estrellas: 1, aurora: 3.0, dirAurora: 180, luna: 1, dirLuna: [26, 262], fuerza: 0, disco: 0 } } ],
     // la cámara va sobre el agua, baja (pocos metros sobre el fiordo), al oeste del barco y mirando al este: el sol a la espalda
     // tomas aéreas oblicuas (≈45° sobre el barco y la casa); al final sube y mira al noreste, hacia Hurrungane (2.000–2.400 m)
+    // tomas aéreas a ≈45° desde el oeste-suroeste, a la altura mínima de la regla (el terreno nítido); al final baja
+    // a ≈18° sobre el fiordo y mira al norte: la casa y el barco al centro, las montañas nevadas y la aurora arriba
     cam: { claves: [
-      { t: 0, ang: 101, dist: 6.6, alto: 4.0, fov: 34, mira: [.54, -.45, 2.3] },      // el drakkar se arma
-      { t: 3.2, ang: 100, dist: 5.6, alto: 4.0, fov: 34, mira: [.25, -.3, 1.5] },
-      { t: 4.7, ang: 100, dist: 4.4, alto: 3.6, fov: 34, mira: [0, -.25, .45] },          // la casa larga
-      { t: 7.8, ang: 110.6, dist: 17.1, alto: 16, fov: 40, mira: [3.5, -.3, -10.5] } ] },  // el fiordo, Jostedalsbreen (NNO) y Hurrungane (NE)
+      { t: 0, ang: 150, dist: 15, alto: 12, fov: 34, mira: [.5, 0, 2] },        // el drakkar se arma
+      { t: 3.2, ang: 140, dist: 15, alto: 12, fov: 34, mira: [.3, 0, 1.4] },
+      { t: 4.7, ang: 128, dist: 15, alto: 11.8, fov: 34, mira: [0, 0, .6] },      // la casa larga
+      { t: 7.8, ang: 100, dist: 13.5, alto: 6, fov: 44, mira: [.3, 3.1, -1.0] } ] },  // la casa y el barco al centro; la aurora sobre las montañas del norte
     titulo: 'Asgard', fuente: 'OC Asgard', colorTitulo: '#E6EEF2', sub: 'Escandinavia · Casa larga y drakkar en Kaupanger, Sognefjord' };
   if (!solo || solo === 'quintosol') P.quintosol = { ...teotihuacan(), lon: -98.8438, lat: 19.6925,   // centro de la Pirámide del Sol
-    region: 'teotihuacan', base: 'meseta', transicion: .3, hundir: 2.6, exterior: 0x8a7c64,
-    suavizado: [-.4, -.55, 1.3, 3.0, .35],   // la ciudad nivelada: sin la quebrada bajo la calzada
-    sol: [34, 255], colorSol: 0xfff0dc, luzSol: 7, cielo: 0xbcd0e6, suelo: 0x8a7a60, luzCielo: 1.15, niebla: 0xcfd1d2, densidadNiebla: .0045,
-    degradado: ['rgba(96,128,166,.55)', 'rgba(186,194,202,.3)', 'rgba(214,210,204,0)'],
-    exposicion: .95, construccion: [.2, 5.2], sombra: 8, aoRadio: .1,
+    region: 'teotihuacan', terrenoLejano: 'teotihuacan-lejos', base: 'meseta', transicion: .3, hundir: 2.6, exterior: 0x4a4038,
+    suavizado: [-.6, -.83, 1.95, 4.5, .5],   // la ciudad nivelada: sin la quebrada bajo la calzada
+    sol: [7, 112], colorSol: 0x7c86b8, luzSol: 1.4, cielo: 0x2b3858, suelo: 0x1a1a22, luzCielo: .5, niebla: 0x2c3448, densidadNiebla: .004,
+    exposicion: 1.0, construccion: [.2, 5.2], sombra: 12, aoRadio: .14, gradacion: 'contrast(1.1) saturate(.9)',
+    // antes del alba: la ciudad en la oscuridad azul, un resplandor naranja en el horizonte al este-noreste; al final
+    // el primer rayo del sol (el Quinto Sol, según el mito) roza los taludes desde el horizonte
+    luces: [
+      { t: 0, sol: [24, 112], sombraInt: 0, cieloSol: [-6, 112], colorSol: 0x7096d6, luzSol: 5.5, cielo: 0x42629e, suelo: 0x1a2232, luzCielo: 2.2, entorno: .9,
+        niebla: 0x283044, densidadNiebla: .004, exposicion: 1.7, resplandor: ['rgba(200,110,60,1)', .25, .5, .1], degradado: ['rgba(6,10,24,.7)', 'rgba(20,28,50,.3)', 'rgba(40,50,70,0)'],
+        cupula: { cenit: 0x050a18, horiz: 0x223050, bajo: 0x12172a, brillo: 0xb0562a, anchoBrillo: .14, altoBrillo: .07, estrellas: .9, fuerza: 1, disco: 0 } },
+      { t: 3.6, sol: [18, 112], sombraInt: .1, solTerreno: 1, cieloSol: [-3, 112], colorSol: 0x7c9ad0, luzSol: 6, cielo: 0x46649c, luzCielo: 2.2, entorno: .9,
+        niebla: 0x3a3c50, densidadNiebla: .006, exposicion: 1.6, resplandor: ['rgba(220,120,60,1)', .4, .55, .12], degradado: ['rgba(8,14,30,.6)', 'rgba(40,40,60,.25)', 'rgba(80,70,80,0)'],
+        cupula: { cenit: 0x0a1428, horiz: 0x3a3a58, bajo: 0x181c2c, brillo: 0xe07a3a, anchoBrillo: .18, altoBrillo: .08, estrellas: .5, fuerza: 1.2, disco: 0 } },
+      { t: 6.4, sol: [13, 112], sombraInt: .45, solTerreno: .12, cieloSol: [-.3, 112], colorSol: 0xffa060, luzSol: 7.5, cielo: 0x3c5488, luzCielo: 1.0, entorno: .5,
+        niebla: 0x7a5e64, densidadNiebla: .007, exposicion: 1.25, resplandor: ['rgba(255,140,60,1)', .6, .6, .13], degradado: ['rgba(8,16,40,.6)', 'rgba(30,40,70,.25)', 'rgba(60,60,90,0)'],
+        cupula: { cenit: 0x0a1630, horiz: 0x7a5e64, bajo: 0x2a2a3a, brillo: 0xff9040, anchoBrillo: .1, altoBrillo: .045, estrellas: .2, fuerza: 2.2, disco: 0 } },
+      { t: 7.8, sol: [13, 112], sombraInt: .45, solTerreno: .08, cieloSol: [.45, 112], colorSol: 0xffa868, luzSol: 9, cielo: 0x3e5890, luzCielo: 1.0, entorno: .5,
+        niebla: 0x946a60, densidadNiebla: .007, exposicion: 1.25, resplandor: ['rgba(255,150,70,1)', .7, .62, .14], degradado: ['rgba(8,16,40,.6)', 'rgba(30,40,70,.25)', 'rgba(60,60,90,0)'],
+        cupula: { cenit: 0x0c1a36, horiz: 0x946a60, bajo: 0x2e2c3a, brillo: 0xffa048, anchoBrillo: .12, altoBrillo: .05, estrellas: .05, fuerza: 3, disco: 1 } } ],
     cam: { claves: [
-      { t: 0, ang: 162, dist: 3.4, alto: 2.6, fov: 34, mira: [-.15, .05, -.1] },      // la Pirámide del Sol se levanta (≈45°)
-      { t: 3.0, ang: 168, dist: 3.8, alto: 2.9, fov: 34, mira: [-.4, .05, -.6] },
-      { t: 7.8, ang: 118, dist: 5.6, alto: 4.6, fov: 38, mira: [-.35, .2, -2.9] } ] },  // la calzada hacia la Luna y el Cerro Gordo al fondo
+      { t: 0, ang: 48, dist: 9.8, alto: 9.8, fov: 34, mira: [0, .1, -.2] },        // la Pirámide del Sol se levanta (≈45°, desde el sureste: la cara este recibe la luz del alba)
+      { t: 3.4, ang: 70, dist: 10.2, alto: 10.2, fov: 34, mira: [-.2, .1, -.4] },
+      { t: 7.8, ang: 196, dist: 10.2, alto: 4.0, fov: 42, mira: [.9, .6, -1.2] } ] },  // desde el oeste-noroeste mirando al este: la calzada cruza adelante, la Luna a la izquierda y el sol nace por el tercio izquierdo
     titulo: 'Quinto Sol', fuente: 'OC Quinto Sol', colorTitulo: '#F3E6CF', sub: 'Mesoamérica · Pirámide del Sol y Calzada de los Muertos, Teotihuacan' };
   if (!solo || solo === 'jade') P.jade = { ...wudang(), lon: 111.0145, lat: 32.4373,   // Palacio Zixiao, Wudang (Hubei)
-    region: 'china', base: 'meseta', nivelMedio: true, transicion: 1.0, hundir: 1.2, sinNieve: true,
-    ladera: { lod: 3, fino: .5, umbral: [.2, .5] }, zonas: [2.6, 3.6, .45, 1.6],   // bosque denso en laderas y llanos, roca en los farallones
-    sol: [30, 70], colorSol: 0xffe0b6, luzSol: 7.5, cielo: 0xbfcbd8, suelo: 0x55603f, luzCielo: 1.4, niebla: 0xc9d0d6, densidadNiebla: .0045,
-    exposicion: 1.35, degradado: ['rgba(110,130,160,.5)', 'rgba(190,198,206,.3)', 'rgba(205,210,214,0)'],
-    construccion: [.2, 4.6], sombra: 4, aoRadio: .1,
+    region: 'china', terrenoLejano: 'china-lejos', base: 'meseta', nivelMedio: true, transicion: 1.0, hundir: 1.2, sinNieve: true,
+    ladera: { lod: 3, fino: .5, umbral: [.2, .5] }, zonas: [2.6, 3.6, .45, 3.0],   // bosque denso en laderas y llanos, roca en los farallones
+    sol: [4, 100], colorSol: 0xffb27a, luzSol: 6, cielo: 0x9aa8c4, suelo: 0x3e4636, luzCielo: 1.2, niebla: 0xc6c2c4, densidadNiebla: .006,
+    exposicion: 1.25, degradado: ['rgba(70,92,140,.45)', 'rgba(200,170,160,.2)', 'rgba(230,200,180,0)'],
+    construccion: [.2, 4.6], sombra: 8, aoRadio: .2,
+    // amanecer: el sol recién salido por el este (a la izquierda del cuadro final, que mira al sur), niebla en los valles
+    bruma: { R: 22, alturas: [.72, .86, 1.0, 1.14], opacidad: .5, color: 0xf4e4d8, corte: [.4, .86], cerca: [3, 8], borde: .45, escala: [1.4, 3.4] },
+    luces: [
+      { t: 0, sol: [10, 100], colorSol: 0xffa86e, luzSol: 6, cielo: 0x8c98bc, luzCielo: 2.0, sombraInt: .75, niebla: 0xb8aab4, exposicion: 1.3,
+        degradado: ['rgba(60,80,130,.5)', 'rgba(230,160,140,.3)', 'rgba(240,190,160,0)'] },
+      { t: 7.8, sol: [12, 102], colorSol: 0xffbc88, luzSol: 7.5, cielo: 0xa4b2cc, luzCielo: 2.0, sombraInt: .75, niebla: 0xc0b0b4, exposicion: 1.4,
+        degradado: ['rgba(80,104,150,.45)', 'rgba(236,176,150,.3)', 'rgba(240,200,170,0)'] } ],
     cam: { claves: [
-      { t: 0, ang: 50, dist: 1.8, alto: 1.35, fov: 34, mira: [0, .25, 0] },           // el pabellón se arma (≈40°, desde el sureste)
-      { t: 4.4, ang: 20, dist: 2.3, alto: 1.8, fov: 34, mira: [0, .3, 0] },
-      { t: 7.8, ang: -98, dist: 5.2, alto: 4.5, fov: 38, mira: [-.6, .7, 1.0] } ] },  // hacia el sur: el pico Tianzhu (Cumbre Dorada) en el eje
+      { t: 0, ang: 50, dist: 8.8, alto: 8.8, fov: 34, mira: [0, .5, 0] },           // el pabellón se arma (≈45°, desde el sureste)
+      { t: 4.4, ang: 30, dist: 9.2, alto: 9.0, fov: 34, mira: [0, .6, 0] },
+      { t: 7.8, ang: -98, dist: 9.5, alto: 6.2, fov: 40, mira: [-.6, 1.2, 2.2] } ] },  // hacia el sur: el pico Tianzhu (Cumbre Dorada) en el eje
     titulo: 'Jade', fuente: 'OC Jade', colorTitulo: '#E3EFE6', sub: 'China · Pabellón de estela en el Palacio Zixiao, montes Wudang' };
   return P;
 }

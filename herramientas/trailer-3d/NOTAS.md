@@ -113,3 +113,13 @@
   - China (Wudang): `python3 gen_region.py china 111.0 32.4 .6 .45 --fuente tiles --zalt 12 --zcol 13 --exag 2.2 --valles --caminos --lago-min 1500 --sat .85` (se borró china-rio.png)
   - Noruega (actual): `python3 gen_region.py noruega 7.25 61.3 1.6 0.9 --fuente tiles --zalt 11 --zcol 12 --exag 3.0 --nieve 1300 --sat .85 --valles --caminos --lago-min 1500 --paredes`
 - Paradas: olimpo, nilo, yokai, asgard, quintosol, jade; cierre en cierre.html.
+
+## Sesión del 2 de diciembre (ciclo de día y noche)
+- Regiones nuevas:
+  - Noruega (actual, exageración 2): `python3 gen_region.py noruega 7.25 61.3 1.6 0.9 --fuente tiles --zalt 11 --zcol 12 --exag 2.0 --nieve 1300 --sat .85 --valles --caminos --lago-min 1500 --paredes`
+  - Terreno lejano: `python3 gen_region.py noruega-lejos 7.25 61.3 5.0 2.4 --fuente tiles --zalt 9 --zcol 10 --N 512 --NC 2048 --exag 2.0 --nieve 1300 --sat .85 --valles --caminos --lago-min 200` (se borró noruega-lejos-rio.png)
+  - `python3 gen_region.py teotihuacan-lejos -98.84 19.69 3.0 2.4 --fuente tiles --zalt 9 --zcol 10 --N 512 --NC 2048 --exag 2 --valles --caminos`
+  - `python3 gen_region.py china-lejos 111.0 32.4 2.4 1.8 --fuente tiles --zalt 9 --zcol 10 --N 512 --NC 2048 --exag 2.2 --valles --caminos --sat .85`
+- Globo: `python3 foto.py "globo.html?tramo=vuelo" 1.4 2.3 3.2` (0–4,5 s) y `python3 foto.py "globo.html?tramo=cierre" 0.6 7.8` (0–8 s).
+- Japón dura ahora hasta t = 9,6 (la salida con el ocaso tras el Fuji).
+- `cierre.html` se reemplazó por `globo.html?tramo=cierre`.

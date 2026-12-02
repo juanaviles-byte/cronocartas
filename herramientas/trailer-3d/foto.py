@@ -8,8 +8,8 @@ async def main():
     b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     pg = await (await b.new_context(viewport={'width':1920,'height':1080})).new_page()
     pg.on('console', lambda m: print('consola:', m.text) if m.type in ('error','warning') else None)
-    pg.on('pageerror', lambda e: print('ERROR', e))
-    await pg.goto(f'http://localhost:8770/{sys.argv[1]}'); await pg.wait_for_function('window.listo === true', timeout=120000)
+    pg.on('pageerror', lambda e: (print('ERROR', e), os._exit(1)))
+    await pg.goto(f'http://localhost:8770/{sys.argv[1]}', wait_until='commit', timeout=120000); await pg.wait_for_function('window.listo === true', timeout=300000)
     for t in sys.argv[2:]:
       if t.startswith("mapa:"):
         R, n = t[5:].split(","); open("/tmp/mapa.json","w").write(await pg.evaluate(f"window.mapa({R},{n})")); continue
