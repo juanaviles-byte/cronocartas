@@ -1,3 +1,80 @@
+# Bitácora — vuelta del 8 de diciembre de 2026 (vegetación, globo, Escandinavia, línea de tiempo)
+
+Mismo protocolo: un subagente revisor por parada (y uno para el globo), que solo vio los cuadros y `revision3/REGLAS.md`;
+3 vueltas como máximo. Cuadros en `revision3/<parada>/v1..v3`, hoja nueva en `revision3/hoja-de-contacto.jpg`
+(se arma con `revision3/hoja.py`).
+
+## Línea de tiempo y música (`linea-de-tiempo.json`)
+- Música: `audio/ocaso.ogg` de 95 a 159 s (64 s), con fundido de entrada de 0,5 s y de salida de 1 s. El comando de ffmpeg
+  está en el JSON y no se ejecutó (el sonido sigue en espera).
+- Picos medidos en la pieza: 139,5 s (tráiler 44,5: primer rayo en Teotihuacan), 150,5 s (55,5: el cierre sale de las
+  nubes) y **154,5 s = tráiler 59,5 s: clímax**, que coincide con el sol estallando sobre el limbo (cierre 4,5 s).
+- Tramos: Grecia 0–8,2 · Egipto 8,2–16,4 · Japón 16,4–25,8 · vuelo 25,8–30,2 · Escandinavia 30,2–38,5 ·
+  Teotihuacan 38,5–46,8 · China 46,8–55 · cierre 55–64.
+- El cierre pasó a 9 s (`MARCAS` en globo.html): sale de las nubes a 0,5, el sol estalla a 4,5, logo 5,0, título 5,8,
+  créditos 6,2 y fundido a negro de 8,2 a 9.
+
+## Vegetación (todas las paradas)
+Hecho
+- `vegetacion.js`: instancias por especie, ubicadas por el verde y el brillo del satélite, la altura, la pendiente y la
+  distancia al agua. Nunca en el agua, sobre edificios ni sobre calzadas. Se agrupan en bosquetes con claros, varían en
+  tamaño y color y se desvanecen hacia el borde (sin corte circular).
+- Campos (Egipto), arrozales (Japón) y milpas (Teotihuacan): paños que siguen el relieve, con bordes suaves, agrupados.
+  Se plantan primero y los árboles no caen dentro.
+- Grecia: olivos, cipreses y matorral bajo. Egipto: palmeras datileras (penacho grande) en bosquetes y en la orilla,
+  papiros y juncos en el agua somera, campos en la franja verde. Japón: sugi y pinos. Escandinavia: pino silvestre y
+  abedul, oscuros de noche. Teotihuacan: nopales, magueyes, pirules y milpas. China: pinos en las crestas y bambú.
+Aproximaciones
+- **Escala exagerada a propósito**: cada árbol es varias veces más grande que el real (como los edificios). A tamaño real
+  medirían menos de un píxel desde la cámara aérea.
+- Los cedros junto a la pagoda pasaron de 16–24 a 10–15 unidades de altura, para quedar más bajos que la pagoda.
+Sin resolver (después de 3 vueltas)
+- Los revisores aprueban la agrupación, la ubicación y el desvanecimiento. A la distancia de la cámara siguen viendo las
+  copas como esferas o motas y no distinguen las especies: nopal, maguey y pirul en Teotihuacan; pino y bambú en China;
+  cipreses en Grecia. Para lograrlo harían falta modelos con más detalle o imposters con textura.
+- Grecia: el final está aprobado. En el inicio quedan algunas copas grandes y claras en el primer plano del sur de Ática.
+- Egipto: el revisor ve las palmeras como un cordón junto al cauce y pocas en la llanura. Ve algunos penachos sobre el
+  agua y los campos todavía como cuadraditos. El desierto oeste le sigue pareciendo plano. Los trazos negros del este
+  vienen del relieve de roca de antes y no se tocaron.
+- Japón: el inicio quedó aprobado con reservas. Quedan los cedros del templo (oscuros, con sombra dura), un borde
+  diagonal del bosque en el final y restos muy tenues de una fila de arrozales.
+- Teotihuacan: las milpas del final (al salir el sol) se siguen leyendo como lotes más claros que el suelo.
+- China: algunas motas asoman sobre las bandas de niebla en el inicio.
+- Escandinavia: el inicio quedó aprobado en vegetación. En el final, un bosquete llega hasta la puerta de la casa larga
+  (convendría un claro de 15–20 m). El revisor repite observaciones de geometría que no se tocaron por regla: la
+  plataforma, el muelle sin pilotes, la roda y el codaste finos, el agua lavanda y las costas como losas en el inicio.
+
+## Escandinavia
+- El drakkar tiene cubierta de tablas de proa a popa, ajustada al casco y por encima de la línea de flotación: no se ve agua
+  dentro del barco (confirmado por el revisor).
+- Más luz de luna y de fogón, y un final algo más cercano dentro de la regla (dist. 11,5, alto 5,4). La casa larga y el
+  drakkar se leen en el final. En el inicio siguen pequeños por la regla de cámara.
+
+## Teotihuacan
+- Inicio con luna más fuerte y sombras (luzSol 10, sombra 0,55, exposición 1,9). El revisor lee la pirámide en 3,2 s.
+  En 1,0 s la pirámide todavía está en construcción y no muestra los cuerpos.
+
+## Egipto
+- Dunas: relieve fino (cordones y ondulaciones) solo en la arena del shader, menos saturación (gradación saturate 0,95) y
+  sol a 28° desde el sur-sureste.
+
+## Globo
+- Vuelo: nubes con frentes y remolinos, bordes definidos y sombra propia. Relieve de la topografía NASA. La luna alumbra
+  el lado de noche desde el suroeste de la cámara: tierra gris azulada y mar oscuro.
+- Llegada a Noruega: parche de alta resolución (AWS Terrain Tiles + Sentinel-2 cloudless 2016) con los fiordos en plata
+  bajo la luna. El revisor confirma que se leen los fiordos y los glaciares.
+- Inicio del cierre: parche de China con relieve bajo un mar de nubes con huecos y topes en relieve. Los rayos del sol ya
+  no caen sobre la Tierra.
+Sin resolver (globo, después de 3 vueltas)
+- El clímax a 4,5 s quedó aprobado. Los créditos están completos (Natural Earth, NASA, AWS Terrain Tiles, EOX Sentinel-2
+  cloudless 2016), aunque el revisor los ve tenues en el cuadro de 8,6 s, que ya está dentro del fundido.
+- Inicio del cierre: el revisor ve el mar de nubes con huecos, pero sin bordes netos, y no reconoce China (es antes del
+  alba y el suelo está oscuro).
+- Vuelo: el revisor sigue viendo las nubes como humo y unos puntitos azulados en Europa a 3,0 s. Se quitó el reflejo de luna
+  en los lagos, que era la causa sospechada, y no cambió. Quedan por identificar.
+
+---
+
 # Bitácora — ajustes del 2 de diciembre de 2026 (ciclo de día y noche, cierre del sol)
 
 Mismo protocolo: cada parada se revisó con un subagente que solo vio los cuadros y la lista de reglas, máximo 3 vueltas.

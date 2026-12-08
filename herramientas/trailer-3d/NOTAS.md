@@ -123,3 +123,19 @@
 - Globo: `python3 foto.py "globo.html?tramo=vuelo" 1.4 2.3 3.2` (0–4,5 s) y `python3 foto.py "globo.html?tramo=cierre" 0.6 7.8` (0–8 s).
 - Japón dura ahora hasta t = 9,6 (la salida con el ocaso tras el Fuji).
 - `cierre.html` se reemplazó por `globo.html?tramo=cierre`.
+
+## Vuelta de vegetación, globo y línea de tiempo (8 de diciembre)
+- `vegetacion.js`: instancias por especie (InstancedMesh) que se colocan según el índice de verde y el brillo del satélite,
+  la altura, la pendiente y la distancia al agua. Excluye el agua, los edificios (sus cajas más un margen) y las calzadas.
+  Las especies se agrupan en bosquetes con ruido suave (`escGrupo`, `agrupar: false` lo apaga) y se desvanecen hacia el
+  borde del área. Los campos (`parcelas`: campo, arrozal, milpa) son paños de 3×3 celdas que siguen el relieve, con bordes
+  suaves y semitransparentes. Se plantan primero y los árboles no caen dentro. La configuración va en `vegetacion` de cada
+  parada en `paradas.js`; `?sinveg` la apaga.
+- Terreno: `dunas` (Egipto) agrega relieve de dunas en la arena del shader.
+- Regiones nuevas para el globo (se versionan como las demás regiones; las teselas de origen no):
+  `python3 gen_region.py globo-noruega 8.0 61.0 14 7 --fuente tiles --zalt 8 --zcol 9 --N 512 --NC 4096 --exag 3 --nieve 1300 --sat .9 --paredes`
+  `python3 gen_region.py globo-china 113.0 32.6 9 5.5 --fuente tiles --zalt 8 --zcol 10 --N 512 --NC 4096 --exag 3 --sat .9 --valles`
+  `globo.html` las pone como parches sobre el Blue Marble: tierra con relieve y fiordos plateados a la luz de la luna.
+- `linea-de-tiempo.json`: tramo de música (ocaso.ogg, 95–159 s, fundidos 0,5/1 s), tramos del tráiler y marcas.
+  El clímax (música 154,5 s = tráiler 59,5 s) cae en el cierre a 4,5 s: el sol estalla sobre el limbo.
+  El cierre dura 9 s (`MARCAS` en globo.html). El sonido sigue en espera; el comando de ffmpeg está en el JSON.

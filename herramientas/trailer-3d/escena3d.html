@@ -23,6 +23,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { construirParadas, rocaAcropolis } from './paradas.js';
+import { plantarVegetacion } from './vegetacion.js';
 
 const W = 1920, H = 1080;
 // Nitidez: SS = supersampling del render 3D (2 = se dibuja en 3840×2160 y se reduce);
@@ -97,7 +98,13 @@ async function region(nombre) {
       if (dx * dx + dz * dz > r * r) continue; const [gx, gy] = enGrilla(x + dx, z + dz), k = (Math.round(gy) * NT + Math.round(gx)) * 4;
       if (tierra[k] < 200) continue; s[0] += cpx[k]; s[1] += cpx[k + 1]; s[2] += cpx[k + 2]; n++; }
     return s.map(v => v / Math.max(n, 1)); };
-  return { malla, aXY, altura, ancho, fondo, tierraXZ, alturaXZ, uvXZ, colorMedio, aplanar, nivelar, colorTex: color, detalle: det };
+  // color de la imagen satelital (2048 px) y máscara de río, para decidir la vegetación
+  const NC = 2048, cpx2 = pixeles(await imagen(`region/${nombre}-color.jpg`), NC);
+  const colorXZ = (x, z) => { const gx = Math.round(clamp(x / ancho + .5) * (NC - 1)), gy = Math.round(clamp(z / fondo + .5) * (NC - 1)), k = (gy * NC + gx) * 4;
+    const [tx, ty] = enGrilla(x, z), kt = (Math.round(ty) * NT + Math.round(tx)) * 4; return [cpx2[k], cpx2[k + 1], cpx2[k + 2], tierra[kt]]; };
+  let rioXZ = null; try { const rp = pixeles(await imagen(`region/${nombre}-rio.png`), NT);
+    rioXZ = (x, z) => { const [gx, gy] = enGrilla(x, z); return rp[(Math.round(gy) * NT + Math.round(gx)) * 4] / 255; }; } catch (e) {}
+  return { malla, aXY, altura, ancho, fondo, tierraXZ, alturaXZ, uvXZ, colorMedio, aplanar, nivelar, colorTex: color, detalle: det, colorXZ, rioXZ };
 }
 
 // ---------- Laderas empinadas sin estirado ----------
@@ -129,11 +136,11 @@ function laderas(mat, rio = null) {
     sh.uniforms.zonas = U_LADERA.zonas; sh.uniforms.ladNieve = U_LADERA.nieve;
     sh.uniforms.detEsc = U_LADERA.detEsc; sh.uniforms.detCerca = U_LADERA.detCerca;
     sh.uniforms.ladLod = U_LADERA.lod; sh.uniforms.ladFino = U_LADERA.fino; sh.uniforms.ladUmbral = U_LADERA.umbral;
-    sh.uniforms.solTerreno = U_LADERA.solTerreno;
+    sh.uniforms.solTerreno = U_LADERA.solTerreno; sh.uniforms.dunas = U_LADERA.dunas;
     sh.uniforms.texRio = { value: rio || granoRoca() }; sh.uniforms.hayRio = { value: rio ? 1 : 0 };
     sh.vertexShader = 'varying vec3 vPosW;\nvarying vec3 vNorW;\n' + sh.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvNorW = normalize(mat3(modelMatrix) * objectNormal);');
-    sh.fragmentShader = 'uniform sampler2D texRoca;\nuniform vec4 zonas;\nuniform float ladNieve;\nuniform float detEsc;\nuniform vec2 detCerca;\nuniform float ladLod;\nuniform float ladFino;\nuniform vec2 ladUmbral;\nuniform sampler2D texRio;\nuniform float hayRio;\nuniform float solTerreno;\nvarying vec3 vPosW;\nvarying vec3 vNorW;\n' + sh.fragmentShader
+    sh.fragmentShader = 'uniform sampler2D texRoca;\nuniform vec4 zonas;\nuniform float ladNieve;\nuniform float detEsc;\nuniform vec2 detCerca;\nuniform float ladLod;\nuniform float ladFino;\nuniform vec2 ladUmbral;\nuniform sampler2D texRio;\nuniform float hayRio;\nuniform float solTerreno;\nuniform float dunas;\nvarying vec3 vPosW;\nvarying vec3 vNorW;\n' + sh.fragmentShader
       // el río: agua con brillo (lisa y reflejando el cielo), no una zanja oscura
       // primeros rayos: el valle todavía en sombra mientras lo alto (los edificios) ya recibe el sol
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directDiffuse *= solTerreno; reflectedLight.directSpecular *= solTerreno;')
@@ -195,6 +202,17 @@ function laderas(mat, rio = null) {
           c *= mix( 0.55, 1.0, smoothstep( 0.06, 0.2, hy ) );   // roca mojada y algas oscuras en la línea de agua: la orilla no queda como un bordillo claro
           diffuseColor.rgb = c;
           relieveH = ( r1 * 0.6 + r2 * 0.4 ) * ( 0.25 + farallon ) * zonas.z;
+        }
+        // dunas y ondulaciones del desierto: relieve fino solo en la arena (clara y sin verde), que la luz del sol marca
+        if ( dunas > 0.0 ) {
+          vec3 cs = diffuseColor.rgb; float lum = dot( cs, vec3( 0.33 ) ), verdeD = ( 2.0 * cs.g - cs.r - cs.b ) / ( cs.r + cs.g + cs.b + 0.01 );
+          float arena = smoothstep( 0.25, 0.42, lum ) * ( 1.0 - smoothstep( 0.03, 0.08, verdeD ) );
+          vec2 pd = vPosW.xz;
+          float w1 = texture2D( texRoca, pd * 0.06 ).r, w2 = texture2D( texRoca, pd * 0.19 + 0.3 ).r;
+          float cresta = sin( dot( pd, vec2( 0.82, 0.57 ) ) * 2.6 + w1 * 9.0 ) * 0.5 + 0.5;          // cordones de dunas
+          float onda = sin( dot( pd, vec2( 0.6, 0.8 ) ) * 11.0 + w2 * 6.0 ) * 0.5 + 0.5;            // ondulaciones
+          relieveH += arena * dunas * ( pow( cresta, 2.5 ) * 1.4 + onda * 0.35 + ( w1 - 0.5 ) * 1.2 );
+          diffuseColor.rgb = mix( cs, cs * vec3( 0.93, 0.92, 0.95 ), arena * dunas * 0.6 );   // la arena menos amarilla
         }
         // detalle del suelo de cerca (pasto, grava, tierra): solo a pocos pasos de la cámara, se apaga con la distancia
         float cerca = 1.0 - smoothstep( detCerca.x, detCerca.y, length( vPosW - cameraPosition ) );
@@ -447,7 +465,7 @@ function ponerSol(elev, azim) {
 }
 
 let PARADAS, actual = null;
-var U_LADERA = { nieve: { value: 1 }, zonas: { value: new THREE.Vector4(0, 0, 0, 0) }, detEsc: { value: 10 }, detCerca: { value: new THREE.Vector2(5, 18) }, lod: { value: 5 }, fino: { value: 0 }, umbral: { value: new THREE.Vector2(.3, .62) }, solTerreno: { value: 1 } };   // laderas: por parada
+var U_LADERA = { nieve: { value: 1 }, zonas: { value: new THREE.Vector4(0, 0, 0, 0) }, detEsc: { value: 10 }, detCerca: { value: new THREE.Vector2(5, 18) }, lod: { value: 5 }, fino: { value: 0 }, umbral: { value: new THREE.Vector2(.3, .62) }, solTerreno: { value: 1 }, dunas: { value: 0 } };   // laderas: por parada
 const PARADA = QS.get('parada') || 'olimpo';
 async function iniciar() {
   PARADAS = await construirParadas(THREE, { mergeGeometries, mergeVertices, aniso: ANISO, solo: PARADA });
@@ -535,12 +553,22 @@ async function iniciar() {
   ps.grupo.traverse(o => { if (o.userData.sinAO) sinAO.push(o); });
   if (ps.cascadas) ps.cascadas.forEach(([cx, cz, ancho, cx1, cz1]) => cascada(reg, pos.x + cx, pos.z + cz, ancho || .035, cx1 === undefined ? undefined : pos.x + cx1, cz1 === undefined ? undefined : pos.z + cz1, ps.brilloCascada ?? 1));
   if (ps.bruma) bruma(reg, pos, ps.bruma);
+  if (ps.vegetacion && !QS.has('sinveg')) {   // árboles y plantas: nunca sobre edificios, calzadas ni plazas (huella de cada malla)
+    ps.grupo.updateMatrixWorld(true); const cajas = [], b3 = new THREE.Box3();
+    ps.grupo.traverse(o => { if (!o.isMesh || o.userData.sinAO) return; b3.setFromObject(o); if (!isFinite(b3.min.x)) return;
+      if (b3.max.x - b3.min.x > 30 || b3.max.z - b3.min.z > 30) return; cajas.push([b3.min.x, b3.max.x, b3.min.z, b3.max.z]); });
+    if (roca) { b3.setFromObject(roca.malla); cajas.push([b3.min.x, b3.max.x, b3.min.z, b3.max.z]); }
+    const margen = ps.vegetacion.margen ?? .02;
+    const excluir = (x, z, m) => cajas.some(c => x > c[0] - m - margen && x < c[1] + m + margen && z > c[2] - m - margen && z < c[3] + m + margen);
+    const v = plantarVegetacion({ escena, reg, ps, pos, aguaY: agua.position.y, excluir });
+    window.vegetacionTotal = v.total;
+  }
   actual = { reg, ps, pos, roca };
   escena.fog.color.set(ps.niebla);
 
   { const E = ps.escala || .24; U_LADERA.detEsc.value = .5 / E; U_LADERA.detCerca.value.set(120 * E, 420 * E); }   // a la escala de cada parada
   if (ps.zonas) U_LADERA.zonas.value.set(...ps.zonas);
-  U_LADERA.nieve.value = ps.sinNieve ? 0 : 1;
+  U_LADERA.nieve.value = ps.sinNieve ? 0 : 1; U_LADERA.dunas.value = ps.dunas || 0;
   if (ps.ladera) { const L = ps.ladera; U_LADERA.lod.value = L.lod ?? 5; U_LADERA.fino.value = L.fino ?? 0; U_LADERA.umbral.value.set(...(L.umbral || [.3, .62])); }
   if (ps.cielo) hemi.color.set(ps.cielo); if (ps.suelo) hemi.groundColor.set(ps.suelo); if (ps.luzCielo) hemi.intensity = ps.luzCielo;
   if (ps.agua && !ps.reflejo) agua.material.color.set(ps.agua);

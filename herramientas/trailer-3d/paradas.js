@@ -663,7 +663,7 @@ function fuji() {
   edificios.push(torii(lista, sitio, { x: 24, z: 5, rot: -1.05, alto: 15, d0: 0, d1: .18 })); huellas.push([24, 5, 10, 10]); sobre.push(0);   // a un lado del camino, de frente a la cámara
   const lug = []; let s_ = 9;
   for (let i = 0; i < 16; i++) { const a = .15 + i * .2 + Math.sin(i * 7) * .08, rr = 24 + (i % 4) * 6; s_ = (s_ * 16807) % 2147483647;   // detrás y a los lados (el sur)
-    lug.push([Math.cos(a) * rr, Math.sin(a) * rr, 16 + (s_ % 9)]); }
+    lug.push([Math.cos(a) * rr, Math.sin(a) * rr, 10 + (s_ % 6)]); }   // más bajos que la pagoda
   cedros(lista, sitio, lug, 0).forEach((g, i) => { edificios.push(g); huellas.push([lug[i][0], lug[i][1], 3, 3]); sobre.push('libre'); });   // los árboles siguen el suelo
   return { grupo, lista, armar: k => animar(lista, k, 14), escala: ESC, edificios, sobre,
     huellas: huellas.map(([x, z, a, b]) => [x * ESC, z * ESC, a * ESC, b * ESC]) };
@@ -855,13 +855,15 @@ function drakkar(lista, padre, { x = 0, z = 0, rot = 0, d0 = 0, d1 = 1, braceo =
     for (let j = 0; j <= 16; j++) { const s = -1 + 2 * j / 16, [px, py, pz] = P(xx, Math.abs(s) * .97, Math.sign(s) || 1); pts.push(new THREE.Vector3(px, py + .05, pz * .93)); }
     piezas.push([new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, .08, 5), madera), 'emerge', .46 + i * .004]);
   }
-  { const pos = [], uv = [], idx = [], yd = .35;
-    for (let i = 0; i <= 30; i++) { const xx = -LH * .78 + LH * 1.56 * i / 30, w = manga(xx) * .8; pos.push(xx, yd, -w, xx, yd, w); uv.push(xx / 3, 0, xx / 3, w / 1.5); }
-    for (let i = 0; i < 30; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  { // cubierta de tablas de roda a codaste, ajustada al casco por dentro: tapa la sentina y no deja ver el agua dentro del barco
+    const pos = [], uv = [], idx = [], yd = .72, N = 60;   // por encima de la flotación (≈.5)
+    const ancho = xx => { const q = quilla(xx), b = borda(xx); if (yd <= q) return 0; const r = Math.min(1, (yd - q) / (b - q)); return manga(xx) * Math.pow(Math.sin(Math.acos(1 - r)), .6); };
+    for (let i = 0; i <= N; i++) { const xx = -LH + 2 * LH * i / N, w = ancho(xx) * .99; pos.push(xx, yd, -w, xx, yd, w); uv.push(xx / 3, 0, xx / 3, w / 1.5); }
+    for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
     const cub = new THREE.MeshStandardMaterial({ map: matCasco().map, color: 0xb8a890, roughness: .8, side: THREE.DoubleSide });
-    piezas.push([new THREE.Mesh(geo, cub), 'coloca', .53, [0, 3, 0]]); }
+    piezas.push([new THREE.Mesh(geo, cub), 'coloca', .45, [0, 3, 0]]); }
   // mástil: se iza desde tumbado
   const gm = new THREE.CylinderGeometry(.16, .22, 13, 12); gm.translate(0, 6.5, 0);
   const mastil = new THREE.Mesh(gm, madera); mastil.position.set(0, .3, 0); piezas.push([mastil, 'iza', .57]);
@@ -1294,6 +1296,11 @@ export async function construirParadas(three, util) {
   const solo = util.solo;   // construir solo la parada que se va a ver (ahorra memoria y tiempo)
   const P = {};
   if (!solo || solo === 'olimpo') P.olimpo = { ...partenon(), lon: 23.79, lat: 38.03,   // Atenas: el punto de tierra firme más cercano a la Acrópolis real donde cabe la maqueta
+    // olivares en llanos y lomas bajas, cipreses sueltos, matorral mediterráneo en las laderas
+    vegetacion: { R: 46, ralo: 30, margen: .2, especies: [
+      { modelo: 'olivo', alto: .45, paso: .3, alt: [.12, 1.5], pend: 1.3, verde: [.0, 1], denso: .5, prob: .95, semilla: 3 },
+      { modelo: 'cipres', alto: .8, paso: .9, alt: [.12, 1.8], pend: 1.3, verde: [.01, 1], prob: .45, semilla: 5 },
+      { modelo: 'matorral', alto: .22, paso: .2, alt: [.15, 3.4], pend: 3, verde: [-.03, 1], prob: .55, agrupar: false, sombra: false, semilla: 7 } ] },
     region: 'grecia', base: 'roca', sol: [17, 300], niebla: 0xa9bccf,
     // tomas aéreas oblicuas (≈45°): el Partenón se arma visto desde arriba y la cámara se abre a la Ática (≈30°)
     cam: { claves: [
@@ -1302,13 +1309,24 @@ export async function construirParadas(three, util) {
       { t: 7.8, ang: 48, dist: 190, alto: 118, fov: 36, mira: [-6, 0, -24] } ] },
     titulo: 'Olimpo', fuente: 'OC Olimpo', colorTitulo: '#E4EEFA', sub: 'Grecia · Partenón, Atenas' };
   if (!solo || solo === 'nilo') P.nilo = { ...guiza(), lon: 30.994, lat: 29.975,   // Guiza: al borde del desierto, con el valle del Nilo al este
-    region: 'egipto', base: 'meseta', sol: [32, 338], niebla: 0xcbbfa4, cielo: 0xe8d9b8, suelo: 0x8a6a44, luzCielo: .2, luzSol: 7.5, agua: 0x2a5864, exterior: 0xcdb48a, densidadNiebla: .0018, exposicion: .64, gradacion: 'contrast(1.22) saturate(1.14)', vineta: .3,
+    // solo en la franja verde del Nilo: palmeras datileras, papiros y juncos en las orillas, campos; el desierto vacío
+    vegetacion: { R: 48, ralo: 40, margen: .3, especies: [
+      { modelo: 'palmera', alto: .8, paso: .2, verde: [.07, 1], brillo: [0, .64], agua: [.03, 1.2], pend: .8, prob: .4, escGrupo: 6, semilla: 3 },        // palmeras sueltas entre los campos
+      { modelo: 'palmera', alto: .85, paso: .14, verde: [.07, 1], brillo: [0, .64], agua: [.025, .12], pend: .8, prob: .55, semilla: 4 },   // palmerales a la orilla del río y los canales
+      { modelo: 'papiro', alto: .3, paso: .13, verde: [.03, 1], agua: [0, .35], pend: 1, prob: .95, sombra: false, semilla: 5 } ],
+      parcelas: { tipo: 'campo', R: 40, tam: .6, paso: .62, rot: .2, verde: [.095, 1], brillo: [0, .6], prob: .8, desnivel: .02, grupo: 2.6, umbral: .42, opacidad: .62, semilla: 9 } },
+    region: 'egipto', base: 'meseta', sol: [28, 336], niebla: 0xcbbfa4, cielo: 0xe8d9b8, suelo: 0x8a6a44, luzCielo: .2, luzSol: 7.5, agua: 0x2a5864, exterior: 0xcdb48a, densidadNiebla: .0018, exposicion: .64, gradacion: 'contrast(1.2) saturate(.95)', vineta: .3, dunas: 1.7,
     cam: { claves: [   // ≈45° sobre las pirámides mientras se arman; al final se abre al desierto y al valle del Nilo (≈32°)
       { t: 0, ang: 100, dist: 90, alto: 70, fov: 34, mira: [-1, 1.5, 12] },
       { t: 4.4, ang: 92, dist: 100, alto: 76, fov: 34, mira: [-1, 1.5, 12] },
       { t: 7.8, ang: 97, dist: 128, alto: 92, fov: 31, mira: [-3, 0, 14] } ] },
     titulo: 'Nilo', fuente: 'OC Nilo', colorTitulo: '#F4E6C2', sub: 'Egipto · Pirámides de Guiza y la Esfinge' };
   if (!solo || solo === 'yokai') P.yokai = { ...fuji(), lon: 138.80, lat: 35.485,   // Fujiyoshida, en la falda norte del Fuji
+    // bosque denso de cedros (sugi) y pinos en las laderas; arrozales en el fondo plano del valle
+    vegetacion: { R: 24, ralo: 12, margen: .15, especies: [
+      { modelo: 'sugi', alto: .14, paso: .1, alt: [1.25, 2.9], pend: 3, verde: [.16, 1], denso: .6, prob: .9, semilla: 3 },
+      { modelo: 'pino', alto: .13, paso: .16, alt: [1.0, 3.0], pend: 3, verde: [.12, 1], prob: .45, semilla: 5 } ],
+      parcelas: { tipo: 'arrozal', R: 18, tam: .26, paso: .25, rot: .35, alt: [0, 1.3], verde: [.13, 1], prob: .85, desnivel: .008, grupo: 2.2, umbral: .63, opacidad: .35, semilla: 9 } },
     region: 'japon', base: 'meseta', nivelMedio: true, transicion: 1.2, hundir: 0, sol: [45, 40], gradacion: 'saturate(1.12) contrast(1.05)', niebla: 0xb9c6d2, cieloPlano: true, densidadNiebla: .002, cielo: 0xc6d4e2, suelo: 0x4b5a3a, luzCielo: .8, luzSol: 6.8, exposicion: 1.05,
     construccion: [.2, 3.6], sombra: 22, aoRadio: .12,
     // de día; la tarde avanza y, al salir, el sol se pone detrás del Fuji (visto desde el este-noreste, como el «Fuji diamante»)
@@ -1330,6 +1348,10 @@ export async function construirParadas(three, util) {
       { t: 9.6, ang: -8.4, dist: 30.7, alto: 2.7, fov: 28, mira: [-5.8, 3.85, 12.4] } ] },  // salida: baja al este-noreste y el sol se pone tras la cumbre
     titulo: 'Yōkai', fuente: 'OC Yokai', colorTitulo: '#F3E9E4', sub: 'Japón · Pagoda y torii al pie del Fuji' };
   if (!solo || solo === 'asgard') P.asgard = { ...kaupanger(), lon: 7.2252, lat: 61.1843,   // Kaupanger, orilla norte del Sognefjord
+    // pinos y abedules en las laderas bajas del fiordo (bajo ~500 m); arriba, fjell sin árboles
+    vegetacion: { R: 13, ralo: 8, margen: .12, tono: .5, especies: [
+      { modelo: 'pinoNorte', alto: .1, paso: .045, alt: [.12, .95], pend: 2.4, verde: [.03, 1], denso: .8, prob: .8, semilla: 3 },
+      { modelo: 'abedul', alto: .085, paso: .065, alt: [.07, .6], pend: 1.6, verde: [.04, 1], prob: .45, semilla: 5 } ] },
     region: 'noruega', terrenoLejano: 'noruega-lejos', base: 'meseta', exterior: 0x0e1828, nivelMedio: true, transicion: 1.0, hundir: .5,
     ladera: { lod: 3, fino: .5, umbral: [.16, .42] }, zonas: [1.53, 2.07, .85, .6],   // (exageración 2)   // bosque hasta ~850 m, roca sobre ~1150 m, nieve desde ~1400 m (exageración 3)   // bosque hasta ~850 m, roca sobre ~1150 m, nieve desde ~1400 m (alturas reales)   // bosque oscuro hasta ~600 m; roca gris en paredes y sobre ~1000 m
     recortes: [[1.0, 4.9, 1.3, 1.6, .8]],   // el espolón cónico frente al sitio se abre en fiordo: atrás queda la pared sur
@@ -1343,12 +1365,12 @@ export async function construirParadas(three, util) {
     construccion: [.2, 5.0], sombra: 22, aoRadio: .12,
     // noche de luna: luz fría desde el sur-suroeste, aurora boreal al norte, estrellas; el fogón encendido en la casa larga
     luces: [
-      { t: 0, sol: [26, 262], colorSol: 0x9db4e6, luzSol: 3.4, sombraInt: .6, cielo: 0x2c4070, suelo: 0x0c1018, luzCielo: 1.5, entorno: .6,
-        niebla: 0x0e1828, densidadNiebla: .0062, banda: ['rgba(20,32,52,.7)', .05], exposicion: 1.5, brilloAgua: 0x9db4e6, hogar: 1,
+      { t: 0, sol: [30, 250], colorSol: 0xa8c0ee, luzSol: 5.2, sombraInt: .55, cielo: 0x34497c, suelo: 0x0e131c, luzCielo: 1.8, entorno: .7,
+        niebla: 0x0e1828, densidadNiebla: .0055, banda: ['rgba(20,32,52,.7)', .05], exposicion: 1.7, brilloAgua: 0x9db4e6, hogar: 1.6,
         degradado: ['rgba(2,6,16,.55)', 'rgba(8,18,36,.2)', 'rgba(14,26,46,0)'],
         cupula: { cenit: 0x01040b, horiz: 0x0b1628, bajo: 0x070c16, brillo: 0x000000, estrellas: 1, aurora: 2.6, dirAurora: 180, luna: 1, dirLuna: [26, 262], fuerza: 0, disco: 0 } },
-      { t: 7.8, sol: [26, 262], colorSol: 0x9db4e6, luzSol: 3.4, sombraInt: .6, cielo: 0x2c4070, suelo: 0x0c1018, luzCielo: 1.5, entorno: .6,
-        niebla: 0x0e1828, densidadNiebla: .0062, banda: ['rgba(20,32,52,.7)', .05], exposicion: 1.5, brilloAgua: 0x9db4e6, hogar: 1,
+      { t: 7.8, sol: [30, 250], colorSol: 0xa8c0ee, luzSol: 5.2, sombraInt: .55, cielo: 0x34497c, suelo: 0x0e131c, luzCielo: 1.8, entorno: .7,
+        niebla: 0x0e1828, densidadNiebla: .0055, banda: ['rgba(20,32,52,.7)', .05], exposicion: 1.7, brilloAgua: 0x9db4e6, hogar: 1.6,
         degradado: ['rgba(2,6,16,.55)', 'rgba(8,18,36,.2)', 'rgba(14,26,46,0)'],
         cupula: { cenit: 0x01040b, horiz: 0x0b1628, bajo: 0x070c16, brillo: 0x000000, estrellas: 1, aurora: 3.0, dirAurora: 180, luna: 1, dirLuna: [26, 262], fuerza: 0, disco: 0 } } ],
     // la cámara va sobre el agua, baja (pocos metros sobre el fiordo), al oeste del barco y mirando al este: el sol a la espalda
@@ -1359,9 +1381,15 @@ export async function construirParadas(three, util) {
       { t: 0, ang: 150, dist: 15, alto: 12, fov: 34, mira: [.5, 0, 2] },        // el drakkar se arma
       { t: 3.2, ang: 140, dist: 15, alto: 12, fov: 34, mira: [.3, 0, 1.4] },
       { t: 4.7, ang: 128, dist: 15, alto: 11.8, fov: 34, mira: [0, 0, .6] },      // la casa larga
-      { t: 7.8, ang: 100, dist: 13.5, alto: 6, fov: 44, mira: [.3, 3.1, -1.0] } ] },  // la casa y el barco al centro; la aurora sobre las montañas del norte
+      { t: 7.8, ang: 102, dist: 11.5, alto: 5.4, fov: 44, mira: [.3, 2.6, -.8] } ] },  // la casa y el barco al centro; la aurora sobre las montañas del norte
     titulo: 'Asgard', fuente: 'OC Asgard', colorTitulo: '#E6EEF2', sub: 'Escandinavia · Casa larga y drakkar en Kaupanger, Sognefjord' };
   if (!solo || solo === 'quintosol') P.quintosol = { ...teotihuacan(), lon: -98.8438, lat: 19.6925,   // centro de la Pirámide del Sol
+    // nopales, magueyes y pirules en el valle seco; milpas (maíz) alrededor de la ciudad, siguiendo su orientación
+    vegetacion: { R: 11, ralo: 9, margen: .06, tono: .75, especies: [
+      { modelo: 'nopal', alto: .045, paso: .07, pend: 1.2, verde: [-.03, 1], prob: .16, sombra: false, semilla: 3 },
+      { modelo: 'maguey', alto: .05, paso: .07, pend: 1.2, verde: [-.03, 1], prob: .16, sombra: false, semilla: 5 },
+      { modelo: 'pirul', alto: .08, paso: .14, pend: 1, verde: [0, 1], prob: .3, semilla: 7 } ],
+      parcelas: { tipo: 'milpa', R: 8, tam: .2, paso: .23, rot: THREE.MathUtils.degToRad(15.5), pend: .1, prob: .55, desnivel: .008, grupo: 1.1, umbral: .6, opacidad: .38, semilla: 9 } },
     region: 'teotihuacan', terrenoLejano: 'teotihuacan-lejos', base: 'meseta', transicion: .3, hundir: 2.6, exterior: 0x4a4038,
     suavizado: [-.6, -.83, 1.95, 4.5, .5],   // la ciudad nivelada: sin la quebrada bajo la calzada
     sol: [7, 112], colorSol: 0x7c86b8, luzSol: 1.4, cielo: 0x2b3858, suelo: 0x1a1a22, luzCielo: .5, niebla: 0x2c3448, densidadNiebla: .004,
@@ -1369,10 +1397,10 @@ export async function construirParadas(three, util) {
     // antes del alba: la ciudad en la oscuridad azul, un resplandor naranja en el horizonte al este-noreste; al final
     // el primer rayo del sol (el Quinto Sol, según el mito) roza los taludes desde el horizonte
     luces: [
-      { t: 0, sol: [24, 112], sombraInt: 0, cieloSol: [-6, 112], colorSol: 0x7096d6, luzSol: 5.5, cielo: 0x42629e, suelo: 0x1a2232, luzCielo: 2.2, entorno: .9,
-        niebla: 0x283044, densidadNiebla: .004, exposicion: 1.7, resplandor: ['rgba(200,110,60,1)', .25, .5, .1], degradado: ['rgba(6,10,24,.7)', 'rgba(20,28,50,.3)', 'rgba(40,50,70,0)'],
+      { t: 0, sol: [30, 140], sombraInt: .55, cieloSol: [-6, 112], colorSol: 0x8aa8e0, luzSol: 10, cielo: 0x4a6aa6, suelo: 0x1e2638, luzCielo: 2.4, entorno: 1,
+        niebla: 0x2c3448, densidadNiebla: .004, exposicion: 1.9, resplandor: ['rgba(200,110,60,1)', .25, .5, .1], degradado: ['rgba(6,10,24,.7)', 'rgba(20,28,50,.3)', 'rgba(40,50,70,0)'],
         cupula: { cenit: 0x050a18, horiz: 0x223050, bajo: 0x12172a, brillo: 0xb0562a, anchoBrillo: .14, altoBrillo: .07, estrellas: .9, fuerza: 1, disco: 0 } },
-      { t: 3.6, sol: [18, 112], sombraInt: .1, solTerreno: 1, cieloSol: [-3, 112], colorSol: 0x7c9ad0, luzSol: 6, cielo: 0x46649c, luzCielo: 2.2, entorno: .9,
+      { t: 3.6, sol: [20, 118], sombraInt: .35, solTerreno: 1, cieloSol: [-3, 112], colorSol: 0x86a2d6, luzSol: 8, cielo: 0x46649c, luzCielo: 2.2, entorno: .9,
         niebla: 0x3a3c50, densidadNiebla: .006, exposicion: 1.6, resplandor: ['rgba(220,120,60,1)', .4, .55, .12], degradado: ['rgba(8,14,30,.6)', 'rgba(40,40,60,.25)', 'rgba(80,70,80,0)'],
         cupula: { cenit: 0x0a1428, horiz: 0x3a3a58, bajo: 0x181c2c, brillo: 0xe07a3a, anchoBrillo: .18, altoBrillo: .08, estrellas: .5, fuerza: 1.2, disco: 0 } },
       { t: 6.4, sol: [13, 112], sombraInt: .45, solTerreno: .12, cieloSol: [-.3, 112], colorSol: 0xffa060, luzSol: 7.5, cielo: 0x3c5488, luzCielo: 1.0, entorno: .5,
@@ -1387,6 +1415,10 @@ export async function construirParadas(three, util) {
       { t: 7.8, ang: 196, dist: 10.2, alto: 4.0, fov: 42, mira: [.9, .6, -1.2] } ] },  // desde el oeste-noroeste mirando al este: la calzada cruza adelante, la Luna a la izquierda y el sol nace por el tercio izquierdo
     titulo: 'Quinto Sol', fuente: 'OC Quinto Sol', colorTitulo: '#F3E6CF', sub: 'Mesoamérica · Pirámide del Sol y Calzada de los Muertos, Teotihuacan' };
   if (!solo || solo === 'jade') P.jade = { ...wudang(), lon: 111.0145, lat: 32.4373,   // Palacio Zixiao, Wudang (Hubei)
+    // pinos en las crestas, bambú en las laderas
+    vegetacion: { R: 19, ralo: 14, margen: .1, especies: [
+      { modelo: 'pino', alto: .085, paso: .07, alt: [1.5, 3.4], pend: 2.6, verde: [.05, 1], prob: .55, semilla: 3 },
+      { modelo: 'bambu', alto: .065, paso: .055, alt: [.6, 1.75], pend: 2.2, verde: [.08, 1], denso: .6, prob: .85, semilla: 5 } ] },
     region: 'china', terrenoLejano: 'china-lejos', base: 'meseta', nivelMedio: true, transicion: 1.0, hundir: 1.2, sinNieve: true,
     ladera: { lod: 3, fino: .5, umbral: [.2, .5] }, zonas: [2.6, 3.6, .45, 3.0],   // bosque denso en laderas y llanos, roca en los farallones
     sol: [4, 100], colorSol: 0xffb27a, luzSol: 6, cielo: 0x9aa8c4, suelo: 0x3e4636, luzCielo: 1.2, niebla: 0xc6c2c4, densidadNiebla: .006,
