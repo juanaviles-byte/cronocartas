@@ -1,28 +1,147 @@
 {
-  "descripcion": "Línea de tiempo del tráiler (64 s a 30 cuadros/s) para el tramo de música ocaso.ogg 95–159 s. El sonido sigue en espera: esto deja los cortes listos.",
-  "musica": {
-    "archivo": "audio/ocaso.ogg",
-    "desde_s": 95.0,
-    "hasta_s": 159.0,
-    "fundido_entrada_s": 0.5,
-    "fundido_salida_s": 1.0,
-    "ffmpeg_cuando_se_active": "ffmpeg -ss 95 -t 64 -i audio/ocaso.ogg -af \"afade=t=in:st=0:d=0.5,afade=t=out:st=63:d=1\" -c:a libopus -b:a 192k musica-trailer.ogg",
-    "picos_medidos": [
-      { "musica_s": 139.5, "trailer_s": 44.5, "uso": "primer rayo del Quinto Sol en Teotihuacan (t 6,4 de la parada)" },
-      { "musica_s": 150.5, "trailer_s": 55.5, "uso": "el cierre sale del mar de nubes (t 0,5 del cierre)" },
-      { "musica_s": 154.5, "trailer_s": 59.5, "uso": "CLÍMAX: el sol del cierre en su esplendor (t 4,5 del cierre)" }
-    ],
-    "metodo": "energía total + energía sobre 2 kHz + brillo espectral, cada 0,25 s, suavizado 2 s; ver NOTAS.md"
+ "duracion": 84.0,
+ "fps": 30,
+ "musica": {
+  "archivo": "audio/ocaso.ogg",
+  "desde": 75.0,
+  "hasta": 159.0,
+  "fundidoEntrada": 0.5,
+  "fundidoSalida": 1.0,
+  "ffmpeg": "ffmpeg -ss 75 -t 84 -i audio/ocaso.ogg -af \"afade=t=in:st=0:d=0.5,afade=t=out:st=83:d=1\" -c:a aac -b:a 192k musica.m4a"
+ },
+ "marcas": [
+  {
+   "musica": 150.5,
+   "trailer": 75.5,
+   "uso": "el cierre sale de las nubes (cierre 0,5 s)"
   },
-  "tramos": [
-    { "nombre": "Grecia",        "fuente": "escena3d.html?parada=olimpo",    "desde": 0.0,  "hasta": 8.2,  "t_local": [0.0, 8.2] },
-    { "nombre": "Egipto",        "fuente": "escena3d.html?parada=nilo",      "desde": 8.2,  "hasta": 16.4, "t_local": [0.0, 8.2] },
-    { "nombre": "Japón",         "fuente": "escena3d.html?parada=yokai",     "desde": 16.4, "hasta": 25.8, "t_local": [0.2, 9.6], "nota": "el ocaso tras el Fuji en los últimos 1,8 s" },
-    { "nombre": "Vuelo (noche)", "fuente": "globo.html?tramo=vuelo",         "desde": 25.8, "hasta": 30.2, "t_local": [0.0, 4.4], "nota": "la noche cruza Asia y Europa entre los s 27 y 29" },
-    { "nombre": "Escandinavia",  "fuente": "escena3d.html?parada=asgard",    "desde": 30.2, "hasta": 38.5, "t_local": [0.0, 8.3] },
-    { "nombre": "Teotihuacan",   "fuente": "escena3d.html?parada=quintosol", "desde": 38.5, "hasta": 46.8, "t_local": [0.0, 8.3], "nota": "el primer rayo (t 6,4) cae en el s 44,9, sobre el pico de la música del s 44,5" },
-    { "nombre": "China",         "fuente": "escena3d.html?parada=jade",      "desde": 46.8, "hasta": 55.0, "t_local": [0.0, 8.2] },
-    { "nombre": "Cierre (sol)",  "fuente": "globo.html?tramo=cierre",        "desde": 55.0, "hasta": 64.0, "t_local": [0.0, 9.0], "nota": "sale de las nubes en el s 55,5; el sol llega a su esplendor en el s 59,5 (clímax); logo, título y créditos después; fundido a negro en el último segundo" }
-  ],
-  "transiciones": "cortes con fundido de 0,4 s entre paradas; Japón → vuelo y China → cierre encadenados (la cámara sube)"
+  {
+   "musica": 154.5,
+   "trailer": 79.5,
+   "uso": "CLÍMAX: el sol estalla sobre el limbo (cierre 4,5 s)"
+  }
+ ],
+ "transiciones": "Cortes secos tapados por el paso de nubes (paso-nubes.js): la parada sube 0,6 s hasta cubrir el cuadro y el viaje (o el cierre) empieza en la misma nube; al llegar, igual a la inversa.",
+ "tramos": [
+  {
+   "tramo": "grecia",
+   "pagina": "escena3d.html?parada=olimpo",
+   "local": [
+    0,
+    8.8
+   ],
+   "desde": 0.0,
+   "hasta": 8.8
+  },
+  {
+   "tramo": "viaje olimpo→nilo",
+   "pagina": "globo.html?tramo=viaje&de=olimpo&a=nilo&dur=4.16",
+   "local": [
+    0,
+    4.16
+   ],
+   "desde": 8.8,
+   "hasta": 12.96
+  },
+  {
+   "tramo": "egipto",
+   "pagina": "escena3d.html?parada=nilo",
+   "local": [
+    0,
+    8.8
+   ],
+   "desde": 12.96,
+   "hasta": 21.76
+  },
+  {
+   "tramo": "viaje nilo→yokai",
+   "pagina": "globo.html?tramo=viaje&de=nilo&a=yokai&dur=4.16",
+   "local": [
+    0,
+    4.16
+   ],
+   "desde": 21.76,
+   "hasta": 25.92
+  },
+  {
+   "tramo": "japon",
+   "pagina": "escena3d.html?parada=yokai",
+   "local": [
+    0.2,
+    10.2
+   ],
+   "desde": 25.92,
+   "hasta": 35.92
+  },
+  {
+   "tramo": "viaje yokai→asgard",
+   "pagina": "globo.html?tramo=viaje&de=yokai&a=asgard&dur=4.16",
+   "local": [
+    0,
+    4.16
+   ],
+   "desde": 35.92,
+   "hasta": 40.08
+  },
+  {
+   "tramo": "escandinavia",
+   "pagina": "escena3d.html?parada=asgard",
+   "local": [
+    0,
+    8.9
+   ],
+   "desde": 40.08,
+   "hasta": 48.98
+  },
+  {
+   "tramo": "viaje asgard→quintosol",
+   "pagina": "globo.html?tramo=viaje&de=asgard&a=quintosol&dur=4.16",
+   "local": [
+    0,
+    4.16
+   ],
+   "desde": 48.98,
+   "hasta": 53.14
+  },
+  {
+   "tramo": "teotihuacan",
+   "pagina": "escena3d.html?parada=quintosol",
+   "local": [
+    0,
+    8.9
+   ],
+   "desde": 53.14,
+   "hasta": 62.04
+  },
+  {
+   "tramo": "viaje quintosol→jade",
+   "pagina": "globo.html?tramo=viaje&de=quintosol&a=jade&dur=4.16",
+   "local": [
+    0,
+    4.16
+   ],
+   "desde": 62.04,
+   "hasta": 66.2
+  },
+  {
+   "tramo": "china",
+   "pagina": "escena3d.html?parada=jade",
+   "local": [
+    0,
+    8.8
+   ],
+   "desde": 66.2,
+   "hasta": 75.0
+  },
+  {
+   "tramo": "cierre",
+   "pagina": "globo.html?tramo=cierre",
+   "local": [
+    0,
+    9.0
+   ],
+   "desde": 75.0,
+   "hasta": 84.0
+  }
+ ]
 }

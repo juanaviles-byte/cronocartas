@@ -1358,7 +1358,7 @@ export async function construirParadas(three, util) {
     cascadas: [[2.75, 1.78, .05, 2.75, 2.3], [6.1, 1.38, .06, 6.1, 2.08]],   // saltos desde la arista de la pared norte hasta el fiordo
     // atardecer de verano: sol bajo y dorado desde el oeste, sombras azules, bruma baja, agua quieta que refleja
     cerca: .03, lejos: 1500,
-    exposicion: 1.25, degradado: ['rgba(70,92,130,.85)', 'rgba(214,170,120,.35)', 'rgba(240,200,150,0)'],
+    exposicion: 1.56, degradado: ['rgba(70,92,130,.85)', 'rgba(214,170,120,.35)', 'rgba(240,200,150,0)'],
     sol: [20, 316], colorSol: 0xffc68a, luzSol: 7.5, cielo: 0x7d9ad0, suelo: 0x39402f, luzCielo: 1.5,
     niebla: 0xc4beb4, densidadNiebla: .0034, agua: 0x0f2236, reflejo: { tam: 7, distorsion: .1, rf0: .12 }, brilloCascada: .25, gradacion: 'saturate(.8)',
     bruma: { R: 16, alturas: [.14, .3], opacidad: .08, color: 0x8a9ab4, corte: [.55, .95] },
@@ -1366,11 +1366,11 @@ export async function construirParadas(three, util) {
     // noche de luna: luz fría desde el sur-suroeste, aurora boreal al norte, estrellas; el fogón encendido en la casa larga
     luces: [
       { t: 0, sol: [30, 250], colorSol: 0xa8c0ee, luzSol: 5.2, sombraInt: .55, cielo: 0x34497c, suelo: 0x0e131c, luzCielo: 1.8, entorno: .7,
-        niebla: 0x0e1828, densidadNiebla: .0055, banda: ['rgba(20,32,52,.7)', .05], exposicion: 1.7, brilloAgua: 0x9db4e6, hogar: 1.6,
+        niebla: 0x0e1828, densidadNiebla: .0055, banda: ['rgba(20,32,52,.7)', .05], exposicion: 2.12, brilloAgua: 0x9db4e6, hogar: 1.6,
         degradado: ['rgba(2,6,16,.55)', 'rgba(8,18,36,.2)', 'rgba(14,26,46,0)'],
         cupula: { cenit: 0x01040b, horiz: 0x0b1628, bajo: 0x070c16, brillo: 0x000000, estrellas: 1, aurora: 2.6, dirAurora: 180, luna: 1, dirLuna: [26, 262], fuerza: 0, disco: 0 } },
       { t: 7.8, sol: [30, 250], colorSol: 0xa8c0ee, luzSol: 5.2, sombraInt: .55, cielo: 0x34497c, suelo: 0x0e131c, luzCielo: 1.8, entorno: .7,
-        niebla: 0x0e1828, densidadNiebla: .0055, banda: ['rgba(20,32,52,.7)', .05], exposicion: 1.7, brilloAgua: 0x9db4e6, hogar: 1.6,
+        niebla: 0x0e1828, densidadNiebla: .0055, banda: ['rgba(20,32,52,.7)', .05], exposicion: 2.12, brilloAgua: 0x9db4e6, hogar: 1.6,
         degradado: ['rgba(2,6,16,.55)', 'rgba(8,18,36,.2)', 'rgba(14,26,46,0)'],
         cupula: { cenit: 0x01040b, horiz: 0x0b1628, bajo: 0x070c16, brillo: 0x000000, estrellas: 1, aurora: 3.0, dirAurora: 180, luna: 1, dirLuna: [26, 262], fuerza: 0, disco: 0 } } ],
     // la cámara va sobre el agua, baja (pocos metros sobre el fiordo), al oeste del barco y mirando al este: el sol a la espalda
@@ -1393,21 +1393,21 @@ export async function construirParadas(three, util) {
     region: 'teotihuacan', terrenoLejano: 'teotihuacan-lejos', base: 'meseta', transicion: .3, hundir: 2.6, exterior: 0x4a4038,
     suavizado: [-.6, -.83, 1.95, 4.5, .5],   // la ciudad nivelada: sin la quebrada bajo la calzada
     sol: [7, 112], colorSol: 0x7c86b8, luzSol: 1.4, cielo: 0x2b3858, suelo: 0x1a1a22, luzCielo: .5, niebla: 0x2c3448, densidadNiebla: .004,
-    exposicion: 1.0, construccion: [.2, 5.2], sombra: 12, aoRadio: .14, gradacion: 'contrast(1.1) saturate(.9)',
+    exposicion: 1.25, construccion: [.2, 5.2], sombra: 12, aoRadio: .14, gradacion: 'contrast(1.1) saturate(.9)',
     // antes del alba: la ciudad en la oscuridad azul, un resplandor naranja en el horizonte al este-noreste; al final
     // el primer rayo del sol (el Quinto Sol, según el mito) roza los taludes desde el horizonte
     luces: [
       { t: 0, sol: [30, 140], sombraInt: .6, cieloSol: [-6, 112], colorSol: 0x7f9cd6, luzSol: 7, cielo: 0x3a5488, suelo: 0x151b29, luzCielo: 1.7, entorno: .75,
-        niebla: 0x222a3c, densidadNiebla: .004, exposicion: 1.55, resplandor: ['rgba(200,110,60,1)', .25, .5, .1], degradado: ['rgba(6,10,24,.7)', 'rgba(20,28,50,.3)', 'rgba(40,50,70,0)'],
+        niebla: 0x222a3c, densidadNiebla: .004, exposicion: 1.94, resplandor: ['rgba(200,110,60,1)', .25, .5, .1], degradado: ['rgba(6,10,24,.7)', 'rgba(20,28,50,.3)', 'rgba(40,50,70,0)'],
         cupula: { cenit: 0x050a18, horiz: 0x223050, bajo: 0x12172a, brillo: 0xb0562a, anchoBrillo: .14, altoBrillo: .07, estrellas: .9, fuerza: 1, disco: 0 } },
       { t: 3.6, sol: [20, 118], sombraInt: .35, solTerreno: 1, cieloSol: [-3, 112], colorSol: 0x86a2d6, luzSol: 8, cielo: 0x46649c, luzCielo: 2.2, entorno: .9,
-        niebla: 0x3a3c50, densidadNiebla: .006, exposicion: 1.6, resplandor: ['rgba(220,120,60,1)', .4, .55, .12], degradado: ['rgba(8,14,30,.6)', 'rgba(40,40,60,.25)', 'rgba(80,70,80,0)'],
+        niebla: 0x3a3c50, densidadNiebla: .006, exposicion: 2.0, resplandor: ['rgba(220,120,60,1)', .4, .55, .12], degradado: ['rgba(8,14,30,.6)', 'rgba(40,40,60,.25)', 'rgba(80,70,80,0)'],
         cupula: { cenit: 0x0a1428, horiz: 0x3a3a58, bajo: 0x181c2c, brillo: 0xe07a3a, anchoBrillo: .18, altoBrillo: .08, estrellas: .5, fuerza: 1.2, disco: 0 } },
       { t: 6.4, sol: [13, 112], sombraInt: .45, solTerreno: .12, cieloSol: [-.3, 112], colorSol: 0xffa060, luzSol: 7.5, cielo: 0x3c5488, luzCielo: 1.0, entorno: .5,
-        niebla: 0x7a5e64, densidadNiebla: .007, exposicion: 1.25, resplandor: ['rgba(255,140,60,1)', .6, .6, .13], degradado: ['rgba(8,16,40,.6)', 'rgba(30,40,70,.25)', 'rgba(60,60,90,0)'],
+        niebla: 0x7a5e64, densidadNiebla: .007, exposicion: 1.56, resplandor: ['rgba(255,140,60,1)', .6, .6, .13], degradado: ['rgba(8,16,40,.6)', 'rgba(30,40,70,.25)', 'rgba(60,60,90,0)'],
         cupula: { cenit: 0x0a1630, horiz: 0x7a5e64, bajo: 0x2a2a3a, brillo: 0xff9040, anchoBrillo: .1, altoBrillo: .045, estrellas: .2, fuerza: 2.2, disco: 0 } },
       { t: 7.8, sol: [13, 112], sombraInt: .45, solTerreno: .08, cieloSol: [.45, 112], colorSol: 0xffa868, luzSol: 9, cielo: 0x3e5890, luzCielo: 1.0, entorno: .5,
-        niebla: 0x946a60, densidadNiebla: .007, exposicion: 1.25, resplandor: ['rgba(255,150,70,1)', .7, .62, .14], degradado: ['rgba(8,16,40,.6)', 'rgba(30,40,70,.25)', 'rgba(60,60,90,0)'],
+        niebla: 0x946a60, densidadNiebla: .007, exposicion: 1.56, resplandor: ['rgba(255,150,70,1)', .7, .62, .14], degradado: ['rgba(8,16,40,.6)', 'rgba(30,40,70,.25)', 'rgba(60,60,90,0)'],
         cupula: { cenit: 0x0c1a36, horiz: 0x946a60, bajo: 0x2e2c3a, brillo: 0xffa048, anchoBrillo: .12, altoBrillo: .05, estrellas: .05, fuerza: 3, disco: 1 } } ],
     cam: { claves: [
       { t: 0, ang: 48, dist: 9.8, alto: 9.8, fov: 34, mira: [0, .1, -.2] },        // la Pirámide del Sol se levanta (≈45°, desde el sureste: la cara este recibe la luz del alba)

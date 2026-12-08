@@ -139,3 +139,9 @@
 - `linea-de-tiempo.json`: tramo de música (ocaso.ogg, 95–159 s, fundidos 0,5/1 s), tramos del tráiler y marcas.
   El clímax (música 154,5 s = tráiler 59,5 s) cae en el cierre a 4,5 s: el sol estalla sobre el limbo.
   El cierre dura 9 s (`MARCAS` en globo.html). El sonido sigue en espera; el comando de ffmpeg está en el JSON.
+
+## Viajes entre paradas y video de prueba (8 de diciembre, tarde)
+- `paso-nubes.js`: paso por las nubes común a `escena3d.html` y `globo.html` (tintes, tramos de cada parada y duración del paso).
+- `globo.html?tramo=viaje&de=<parada>&a=<parada>&dur=4.16`: un viaje. `globo.html?tramo=cierre`: el cierre de 9 s.
+- `video/render.py` lee `linea-de-tiempo.json` y renderiza cada tramo a 1280×720 y 30 cuadros/s; `video/armar.sh` une
+  los cuadros en orden, corta la música (75–159 s) y arma `trailer-prueba-84s-720p.mp4`.

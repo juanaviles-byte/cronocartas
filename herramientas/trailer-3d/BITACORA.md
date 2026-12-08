@@ -1,3 +1,47 @@
+# Bitácora — viajes entre paradas y video de 84 s (8 de diciembre de 2026, tarde)
+
+## Lo pedido y lo hecho
+1. **Transiciones entre todas las paradas**: al terminar cada parada, la cámara sube 0,6 s y entra en una capa de nubes que
+   cubre el cuadro. El viaje sobre el globo empieza en esa misma nube: sale de ella, sube hasta la órbita (170–240 unidades,
+   el globo entero a la vista), gira hasta la siguiente civilización mientras una línea de luz dorada traza el recorrido (los
+   tramos ya hechos quedan tenues) y baja hasta entrar de nuevo en las nubes. La parada siguiente empieza en esa nube y la
+   cámara baja hasta el mapa en relieve.
+   - El paso por las nubes es un solo dibujo (`paso-nubes.js`) que usan la escena y el globo, con ruido de semilla fija: en
+     el corte, los dos lados muestran exactamente la misma imagen, así que no se nota el salto entre globo y mapa.
+   - El tinte de la nube sigue la luz de cada momento: día, ocaso de Japón, noche de Escandinavia, antes del alba y salida del
+     sol en Teotihuacan, alba de China y madrugada del cierre.
+   - El sol del globo en cada viaje se mueve hacia el oeste para que la luz de llegada coincida con la de la parada.
+   - Cerca del suelo, el horizonte queda nivelado; en órbita, el norte queda arriba para reconocer la geografía.
+2. **Duración de 84 s**: música `ocaso.ogg` del segundo 75 al 159, con fundidos de 0,5 y 1 s. Paradas sin acortar
+   (cada una suma 0,6 s de subida a las nubes); viajes de 4,16 s; cierre de 75 a 84. El clímax (154,5 s de la pieza) cae en
+   79,5 s del tráiler = cierre 4,5 s, el sol estallando sobre el limbo. `linea-de-tiempo.json` quedó con todos los tramos.
+3. **Títulos**: cada nombre aparece en el instante en que se levanta la primera pieza de su construcción (se calcula al
+   cargar la parada), con un destello cálido que se apaga en 1,4 s. Se va antes de la subida a las nubes, así que ya no se
+   cuela sobre la parada siguiente.
+4. **Globo**: muestra los colores reales del Blue Marble. De día, iluminado por el sol (con el reflejo en el mar contenido);
+   de noche, los mismos colores tenues y fríos a la luz de la luna, con la nieve sin chispear. Las nubes tienen bordes suaves
+   encima de la Tierra. La subida del cierre es un solo movimiento continuo (interpolación Catmull-Rom con la altura en
+   escala logarítmica) y el detalle de las nubes cambia de forma continua con la altura, sin saltos.
+5. **Exposición**: Escandinavia y Teotihuacan, un 25 % más.
+
+## Aproximaciones
+- La textura Blue Marble es de invierno: Siberia, Escandinavia y los Alpes se ven nevados.
+- La duración de los viajes es la misma para todos (4,16 s), sea corto (Grecia–Egipto) o largo (Teotihuacan–China).
+- Entre Teotihuacan (sale el sol) y China (alba) el sol se mueve hacia el oeste durante el viaje: es un tiempo comprimido.
+
+## Durante el render
+- El océano y los bosques del Blue Marble quedaban casi negros de día. Se levantaron los tonos oscuros (más en tierra) y
+  se rehicieron los tres primeros viajes.
+- En Escandinavia, Japón y Teotihuacan la primera pieza se levanta mientras todavía hay nubes. El título espera a que
+  la cámara salga de ellas (inicio + 0,75 s) y se rehízo el arranque de esas tres paradas.
+
+## Sin revisor esta vuelta
+- Lo revisé con cuadros sueltos de cada viaje, de los cortes (cuadros consecutivos en 8,8, 12,96, 35,92 y 75 s: la nube
+  es la misma a ambos lados) y del cierre. No hubo subagentes revisores en esta vuelta.
+- Video: `video/trailer-prueba-84s-720p.mp4`, 1280×720, 30 cuadros/s, 84 s, H.264 y AAC, sin efectos de sonido.
+
+---
+
 # Bitácora — correcciones y video de prueba (8 de diciembre de 2026, mañana)
 
 Por indicación del cliente ya no se insiste con las especies: desde la cámara aérea basta con la textura del bosque.

@@ -24,6 +24,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { construirParadas, rocaAcropolis } from './paradas.js';
 import { plantarVegetacion } from './vegetacion.js';
+import { crearPasoNubes, TINTES, TRAMOS_PARADA, PASO } from './paso-nubes.js';
 
 const W = 1920, H = 1080;
 // Nitidez: SS = supersampling del render 3D (2 = se dibuja en 3840×2160 y se reduce);
@@ -593,6 +594,16 @@ async function iniciar() {
     escena.background = new THREE.Color(ps.niebla);   // en el composer el fondo pasa por el mismo tono que la niebla
   }
   await document.fonts.load(`120px "${ps.fuente}"`);
+  // el título aparece cuando se levanta la primera pieza de la construcción: se busca el primer instante en que algo
+  // del edificio cambia (una pieza visible más, o la altura máxima del conjunto sube)
+  { const [c0, cd] = ps.construccion || [.5, 4.5], b3 = new THREE.Box3();
+    const firma = u => { const k = clamp((u - c0) / cd); if (roca) roca.armar(clamp(k / .2)); ps.armar(k); ps.grupo.updateMatrixWorld(true);
+      let n = 0, alto = -1e9; ps.grupo.traverse(o => { if (o.isMesh && o.visible && o.parent && o.parent.visible) { n++; b3.setFromObject(o); alto = Math.max(alto, b3.max.y); } });
+      if (roca && roca.malla.visible) { b3.setFromObject(roca.malla); alto = Math.max(alto, b3.max.y); } return [n, alto]; };
+    const [n0, a0] = firma(0), [, a1] = firma(30); let tT = c0;
+    for (let u = 0; u <= c0 + cd; u += .05) { const [n, a] = firma(u); if (n > n0 || a > a0 + (a1 - a0) * .01) { tT = u; break; } }
+    ps.tTitulo = tT; window.tTitulo = tT; firma(0); }
+  pasoNubes = crearPasoNubes(W, H);
   window.listo = true;
 }
 
@@ -603,6 +614,9 @@ function texto(t, x, y, { fuente = 'Georgia, serif', tam = 60, color = '#F7EFDC'
   ctx.fillStyle = color; ctx.fillText(t, x, y); ctx.restore();
 }
 
+let pasoNubes = null;
+const [T_INI, T_FIN] = TRAMOS_PARADA[PARADA] || [0, 8.2], TINTE = TINTES[PARADA] || { inicio: [200, 205, 215], fin: [200, 205, 215] };
+const mira = new THREE.Vector3();
 window.draw = (t) => {
   // prueba: la parada de Grecia; u = segundos dentro de la parada
   const { ps, pos, roca } = actual, c = ps.cam;
@@ -616,7 +630,7 @@ window.draw = (t) => {
     const dist = Math.exp(L_(Math.log(a.dist), Math.log(b.dist)));   // el alejamiento se siente parejo
     camara.fov = L_(a.fov, b.fov); camara.updateProjectionMatrix();
     camara.position.set(pos.x + Math.cos(ang) * dist, pos.y + L_(a.alto, b.alto), pos.z + Math.sin(ang) * dist);
-    camara.lookAt(pos.x + L_(a.mira[0], b.mira[0]), pos.y + L_(a.mira[1], b.mira[1]), pos.z + L_(a.mira[2], b.mira[2]));
+    mira.set(pos.x + L_(a.mira[0], b.mira[0]), pos.y + L_(a.mira[1], b.mira[1]), pos.z + L_(a.mira[2], b.mira[2]));
   } else {
   // Límite de cercanía (lo aprobado en Grecia): la cámara nunca baja de 60 de distancia ni de 19 de altura
   const ang = THREE.MathUtils.degToRad(lerp(c.ang[0], c.ang[1], ease(u / 7)));
@@ -625,8 +639,12 @@ window.draw = (t) => {
   const [ox, oz] = c.orbita || [0, 0];
   if (Array.isArray(c.fov)) { camara.fov = lerp(c.fov[0], c.fov[1], ease(u / (c.llegada || 5))); camara.updateProjectionMatrix(); }
   camara.position.set(pos.x + ox + Math.cos(ang) * dist, pos.y + alto, pos.z + oz + Math.sin(ang) * dist);
-  camara.lookAt(pos.x + c.mira[0], pos.y + c.mira[1], pos.z + c.mira[2]);
+  mira.set(pos.x + c.mira[0], pos.y + c.mira[1], pos.z + c.mira[2]);
   }
+  // paso por las nubes: al empezar la cámara viene bajando desde la capa de nubes; al terminar sube hacia ellas
+  { const sube = ease(clamp((u - T_FIN) / PASO)), baja = 1 - ease(clamp((u - T_INI) / PASO)), h = camara.position.y - pos.y;
+    camara.position.y += h * (1.1 * sube + .6 * baja); }
+  camara.lookAt(mira);
   if (ps.luces) aplicarLuz(ps, pos, u);
   cupula.position.copy(camara.position);
   if (agua.material.normalMap) agua.material.normalMap.offset.set(t * .004, t * .002);
@@ -663,9 +681,19 @@ window.draw = (t) => {
   // viñeta
   const v = ctx.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, H * 1.05);
   v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${ps.vineta ?? .55})`); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
-  const aT = clamp((u - 2.5) / .8);
-  texto(ps.titulo, 120, 190, { fuente: `"${ps.fuente}", Georgia, serif`, tam: 112, alfa: aT, color: ps.colorTitulo });
-  texto(ps.sub, 124, 250, { tam: 38, alfa: aT * .9, sep: 3 });
+  // título: entra con la primera pieza y una luz suave; se va antes de subir a las nubes
+  const tT = Math.max(ps.tTitulo ?? 1, T_INI + PASO + .15), aT =   // nunca entre las nubes: con la primera pieza que se ve
+   ease(clamp((u - tT) / .9)) * (1 - ease(clamp((u - (T_FIN - 1.0)) / .7)));
+  if (aT > 0) {
+    texto(ps.titulo, 120, 190, { fuente: `"${ps.fuente}", Georgia, serif`, tam: 112, alfa: aT, color: ps.colorTitulo });
+    texto(ps.sub, 124, 250, { tam: 38, alfa: aT * .9 * ease(clamp((u - tT - .4) / .9)), sep: 3 });
+    const luz = Math.max(0, 1 - (u - tT) / 1.4) * clamp((u - tT) / .25);   // destello cálido que se apaga
+    if (luz > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = luz * .55; ctx.font = `112px "${ps.fuente}", Georgia, serif`;
+      ctx.shadowColor = 'rgba(255,205,130,1)'; ctx.shadowBlur = 60; ctx.fillStyle = 'rgba(255,214,150,1)'; ctx.fillText(ps.titulo, 120, 190); ctx.restore(); }
+  }
+  // nubes del paso (encima de todo: en el corte cubren el cuadro entero)
+  if (pasoNubes) { if (u < T_INI + PASO) pasoNubes(ctx, 1 + (u - T_INI) / PASO, TINTE.inicio);
+    else if (u > T_FIN) pasoNubes(ctx, (u - T_FIN) / PASO, TINTE.fin); }
   return salida.toDataURL('image/jpeg', .94);
 };
 // depuración: ¿qué hay bajo un píxel del cuadro? (lon, lat, altura)

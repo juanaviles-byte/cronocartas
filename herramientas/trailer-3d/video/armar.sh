@@ -1,15 +1,10 @@
 #!/bin/bash
-# Une los tramos con fundidos de 0,4 s (en los cortes de linea-de-tiempo.json) y pone la música.
+# Une los cuadros de todos los tramos en orden (los cortes van tapados por las nubes) y pone la música.
 cd /home/claude/t3d/video
-T=(1-grecia 2-egipto 3-japon 4-vuelo 5-escandinavia 6-teotihuacan 7-china 8-cierre)
-CORTES=(8.2 16.4 25.8 30.2 38.5 46.8 55.0)
-ins=""; for t in "${T[@]}"; do ins="$ins -framerate 30 -i $t/%04d.jpg"; done
-f=""; prev="[0:v]"
-for i in 0 1 2 3 4 5 6; do
-  out="[x$i]"; [ $i -eq 6 ] && out="[vfin]"
-  f="$f${prev}[$((i+1)):v]xfade=transition=fade:duration=0.4:offset=${CORTES[$i]}$out;"; prev="[x$i]"
-done
-f="${f%;}"
-ffmpeg -v error -y $ins -i musica.m4a -filter_complex "$f;[vfin]format=yuv420p,setsar=1[v]" -map "[v]" -map 8:a \
-  -c:v libx264 -preset veryfast -crf 20 -r 30 -c:a copy -t 64 -movflags +faststart trailer-prueba-720p.mp4
-ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of compact trailer-prueba-720p.mp4
+rm -rf todo && mkdir todo && i=0
+for d in $(ls -d cuadros/*/ | sort); do for f in $(ls $d*.jpg | sort); do ln -s ../$f todo/$(printf %05d $i).jpg; i=$((i+1)); done; done
+echo "$i cuadros"
+ffmpeg -v error -y -ss 75 -t 84 -i ../audio/ocaso.ogg -af "afade=t=in:st=0:d=0.5,afade=t=out:st=83:d=1" -c:a aac -b:a 192k musica.m4a
+ffmpeg -v error -y -framerate 30 -i todo/%05d.jpg -i musica.m4a -map 0:v -map 1:a -vf "format=yuv420p,setsar=1" \
+  -c:v libx264 -preset veryfast -crf 20 -c:a copy -t 84 -movflags +faststart trailer-prueba-84s-720p.mp4
+ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of compact trailer-prueba-84s-720p.mp4

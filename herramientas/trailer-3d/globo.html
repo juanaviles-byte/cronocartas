@@ -10,12 +10,13 @@ html, body { margin: 0; background: #000; }
 </head><body>
 <script type="module">
 // El globo, con la textura Blue Marble (NASA), nubes procedurales, atmósfera y el terminador (la línea de la noche).
-// ?tramo=vuelo : al salir de Japón el sol ya se puso; la cámara sube y cruza Asia hacia Noruega mientras la noche avanza
+// ?tramo=viaje&de=…&a=…: viaje entre dos paradas (sube por las nubes, gira el globo con la línea de luz, baja)
 //               sobre el globo (≈ segundos 28–30 del tráiler). Sin luces de ciudades: de noche solo la luna.
 // ?tramo=cierre: desde la última parada (China, al amanecer) la cámara sube por encima de las nubes hasta ver la curvatura
 //               de la Tierra; el sol aparece sobre el horizonte, pleno, con rayos, halo y la atmósfera encendida en dorado.
 //               Las paradas visibles desde ahí brillan como puntos de luz; encima, el logo y el título; abajo, los créditos.
 import * as THREE from 'three';
+import { crearPasoNubes, TINTES, PASO } from './paso-nubes.js';
 
 const W = 1920, H = 1080, QS = new URLSearchParams(location.search);
 const SS = +(QS.get('ss') || 2), SAL = +(QS.get('sal') || 1), TRAMO = QS.get('tramo') || 'cierre';
@@ -45,6 +46,7 @@ const RUIDO = `
   float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
     return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
                mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+  float fbmF(vec3 p, float oct){ float a = .5, s = 0.; for (int i = 0; i < 9; i++) { float w = clamp(oct - float(i), 0., 1.); s += a * n3(p) * w; p = p * 2.03 + 3.1; a *= .5; } return s; }
   float fbm(vec3 p, int oct){ float a = .5, s = 0.; for (int i = 0; i < 9; i++) { if (i >= oct) break; s += a * n3(p); p = p * 2.03 + 3.1; a *= .5; } return s; }`;
 
 // ---------- la Tierra: día con su sombra suave, crepúsculo naranja en el terminador, noche a la luz de la luna ----------
@@ -63,18 +65,16 @@ const LUZ_TIERRA = `
     float dia = smoothstep(-.12, .25, d);
     float crep = exp(-pow((d + .02) / .08, 2.)) * .45;
     float rel = clamp(max(dot(nR, normalize(sol)), 0.) / max(d, .08), 0., 2.2);   // el relieve al sol (fuerte cerca del terminador)
-    // de día: color natural algo más limpio (menos manchas oscuras y pardas)
-    float lum = dot(c, vec3(.3, .5, .2));
-    vec3 cd = mix(c, vec3(lum), .18 * tie) * 1.08 + vec3(.012, .012, .01) * tie;
-    vec3 col = cd * (dia * 1.35 * mix(1., rel, .55 * dia) + .02) + cd * vec3(1., .45, .2) * crep * .7 + vec3(.9, .4, .15) * crep * .04;
+    // de día: los colores del Blue Marble
+    // el Blue Marble lineal deja casi negros los bosques y el océano: se levantan los tonos oscuros (más los de la tierra)
+    vec3 cc = mix(c + vec3(.005, .014, .04), pow(c, vec3(.8)), tie);
+    vec3 col = cc * (dia * 1.2 * mix(1., rel, .3 * dia) + .02) + c * vec3(1., .45, .2) * crep * .7 + vec3(.9, .4, .15) * crep * .04;
     vec3 V = normalize(cameraPosition - P); vec3 Hh = normalize(normalize(sol) + V);
-    col += vec3(1., .85, .6) * pow(max(dot(nS, Hh), 0.), 60.) * (1. - tie) * dia * .6;
-    // de noche, la luna (sin luces de ciudades): tierra gris plata pareja con su relieve y mar azul muy oscuro;
-    // la nieve se limita para que no chispee
+    col += vec3(1., .88, .7) * pow(max(dot(nS, Hh), 0.), 400.) * (1. - tie) * dia * .25;   // reflejo del sol en el mar, contenido
+    // de noche, la luna (sin luces de ciudades): los mismos colores, tenues y fríos, con el relieve; la nieve no chispea
     float l = max(dot(nR, lunaDir), 0.);
-    float lumG = clamp(sqrt(dot(c * realce, vec3(.3, .5, .2))), 0., .55);
-    vec3 noche = tie * vec3(.44, .5, .62) * (.55 + .8 * lumG) * (.25 + 2.2 * l) * .13 + (1. - tie) * vec3(.007, .012, .026);
-    col += noche * luna * (1. - dia);
+    vec3 cn = min(c * realce, vec3(.22));
+    col += cn * (.3 + 2.2 * l) * vec3(.55, .66, 1.) * luna * (1. - dia);
     return col;
   }`;
 const matTierra = new THREE.ShaderMaterial({
@@ -149,15 +149,15 @@ const matNubes = new THREE.ShaderMaterial({ transparent: true, depthWrite: false
     float dens(vec3 q){
       vec3 w = vec3(fbm(q * .55, 4), fbm(q * .55 + 5.2, 4), fbm(q * .55 + 9.7, 4)) - .5;
       q += w * 1.3;
-      return fbm(q * vec3(1., 1.7, 1.), int(det)) * .8 + fbm(q * 3.4 + 2., int(det) - 2) * .32;
+      return fbmF(q * vec3(1., 1.7, 1.), det) * .8 + fbmF(q * 3.4 + 2., det - 2.) * .32;
     }
     void main(){
       vec3 q = vN * 6.5;
       float lat = abs(vN.y);
       float zona = .55 + .35 * smoothstep(.15, .5, lat) - .25 * smoothstep(.0, .3, .3 - lat);   // menos nubes en los subtrópicos
       float f = dens(q), um = 1. - cob * zona;
-      float a = smoothstep(um, um + .045, f + .05);          // borde definido
-      float grueso = smoothstep(um, um + .2, f + .05);    // los núcleos, densos y blancos; los bordes, finos y grises
+      float a = smoothstep(um, um + .1, f + .05);          // borde suave
+      float grueso = smoothstep(um, um + .3, f + .05);    // los núcleos, densos y blancos; los bordes, finos y grises
       // sombra propia: si la nube se espesa hacia el sol, este punto queda en sombra
       vec3 sT = normalize(sol - vN * dot(vN, sol) + 1e-4);
       float f2 = dens(q + sT * .09);
@@ -167,13 +167,13 @@ const matNubes = new THREE.ShaderMaterial({ transparent: true, depthWrite: false
       float cuerpo = mix(.62, 1.08, grueso) * sombra;
       float cerca = detCerca * (1. - smoothstep(3., 30., length(cameraPosition - vP)));
       if (cerca > 0.) { vec3 qc = vN * 260.; float b1 = fbm(qc, 5), b2 = fbm(qc + sT * .4, 5);
-        cuerpo *= 1. + cerca * (clamp((b1 - b2) * 11., -.75, .75) + (b1 - .5) * .9);
-        a = mix(a, max(a, smoothstep(.38, .55, b1) * .9), cerca * .6); }
+        cuerpo *= 1. + cerca * (clamp((b1 - b2) * 6., -.35, .35) + (b1 - .5) * .35);
+        a = mix(a, max(a, smoothstep(.36, .6, b1) * .85), cerca * .45); }
       vec3 col = vec3(1., .99, .97) * (dia * 1.12 * cuerpo + .02) + vec3(1., .5, .2) * crep * .85 * cuerpo
-               + vec3(.7, .76, .9) * luna * (1. - dia) * (.5 + 1.1 * max(dot(vN, lunaDir), 0.)) * cuerpo;
+               + vec3(.62, .7, .88) * luna * (1. - dia) * (.3 + .8 * max(dot(vN, lunaDir), 0.)) * cuerpo;
       // madrugada (inicio del cierre): las nubes azuladas, con el oro solo en los topes que miran al sol
       col = mix(col, vec3(.2, .28, .46) * cuerpo * (.7 + .7 * dia) + vec3(1., .62, .3) * crep * .18 * cuerpo, alba);
-      gl_FragColor = vec4(col, a * mix(.78, 1., grueso));
+      gl_FragColor = vec4(col, a * mix(.6, .95, grueso));
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }` });
@@ -273,18 +273,17 @@ function dibujarParadas(alfa) {
 
 const solSobreLimbo = window.solSobreLimbo = () => { const p = camara.position, hc = p.clone().negate(), a = Math.asin(R / hc.length()), b = hc.normalize().angleTo(solDir); return THREE.MathUtils.radToDeg(b - a); };
 // ---------- tramos ----------
-// vuelo (0–4,4 s; tráiler 25,8–30,2): sube desde Japón (el sol ya se puso), cruza Asia y baja sobre Noruega de noche
-// la luna alumbra de lado (desde el suroeste de la cámara): continentes, costas, montes y por último los fiordos
-const VUELO = [
-  { t: 0, lat: 36.2, lon: 140.5, alt: 9, mlat: 35.4, mlon: 136.0, malt: 0, sla: 2, slo: 30 },
-  { t: 1.4, lat: 40, lon: 118, alt: 140, mlat: 42, mlon: 95, malt: 0, sla: 2, slo: -25 },
-  { t: 3.1, lat: 54, lon: 40, alt: 110, mlat: 59, mlon: 14, malt: 0, sla: 2, slo: -128 },
-  { t: 4.4, lat: 59.2, lon: 6.4, alt: 7, mlat: 61.2, mlon: 6.6, malt: 0, sla: 2, slo: -150 } ];
-// cierre (0–9 s; tráiler 55–64): sale de China al alba sobre un mar de nubes, sube y se aleja hacia el lado de la noche
-// mirando al este. Marcas de la música (linea-de-tiempo.json): 0,5 s sale de las nubes; 4,5 s el sol estalla sobre el limbo
-// (el clímax de la pieza); después el logo, el título y los créditos; 8,2–9 s fundido a negro.
-// (baja: cuánto se inclina la mirada desde el sol hacia la Tierra; el limbo queda en el tercio inferior)
-// sobre: grados del centro del sol por encima del limbo (se busca la longitud del sol que lo cumple, cerca de 'slo')
+// viaje (?tramo=viaje&de=olimpo&a=nilo&dur=4.16): al terminar una parada la cámara sale de las nubes, sube hasta la órbita,
+// el globo gira hasta la siguiente civilización mientras una línea de luz traza el recorrido, y la cámara baja y entra en
+// las nubes. En los dos extremos el paso por las nubes es el mismo que dibuja la escena de la parada (paso-nubes.js).
+// cierre (0–9 s; tráiler 75–84): sale de las nubes sobre China al alba y sube en un solo movimiento hasta la órbita mirando
+// al este; 4,5 s el sol estalla sobre el limbo (clímax de la música, tráiler 79,5 s); logo, título, créditos; fundido.
+const NOMBRES = ['olimpo', 'nilo', 'yokai', 'asgard', 'quintosol', 'jade'];
+const DE = QS.get('de') || 'olimpo', A_ = QS.get('a') || 'nilo', DUR = +(QS.get('dur') || 4.16);
+// sol de cada viaje: subsolar (lat, lon) al salir y al llegar; la longitud baja (el sol va al oeste) para que la luz de
+// cada parada coincida con la de su escena (día, ocaso, noche, antes del alba, alba)
+const SOL_VIAJE = { 'olimpo-nilo': [15, 42, 15, 36], 'nilo-yokai': [15, 80, 15, 95], 'yokai-asgard': [-10, 50, -20, -150],
+  'asgard-quintosol': [-20, -150, -20, -356], 'quintosol-jade': [-20, -4, -20, -158] };
 const CIERRE = [
   { t: 0, lat: 32.2, lon: 110.6, alt: .5, baja: .16, sla: -20, slo: -156, sobre: -.9 },
   { t: 2.6, lat: 34, lon: 100, alt: 11, baja: .3, sla: -20, slo: -150, sobre: -.25 },
@@ -292,37 +291,86 @@ const CIERRE = [
   { t: 6.5, lat: 42, lon: 34, alt: 75, baja: .0, sla: -20, slo: -172, sobre: 1.2 },
   { t: 9.0, lat: 44, lon: -12, alt: 110, baja: -.16, sla: -20, slo: -171.5, sobre: 2.0 } ];
 const MARCAS = { emerge: .5, climax: 4.5, logo: 5.0, titulo: 5.8, creditos: 6.2, fundido: [8.2, 9.0] };
+// interpolación continua (Catmull-Rom, con la altura en escala logarítmica): un solo movimiento, sin paradas en las claves
+const interpC = (K, t) => { let i = 0; while (i < K.length - 2 && t > K[i + 1].t) i++;
+  const p0 = K[Math.max(0, i - 1)], p1 = K[i], p2 = K[i + 1], p3 = K[Math.min(K.length - 1, i + 2)], f = clamp((t - p1.t) / (p2.t - p1.t));
+  const cr = (a, b, c, d) => .5 * (2 * b + (-a + c) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (-a + 3 * b - 3 * c + d) * f * f * f);
+  const o = {}; for (const k in p1) { if (typeof p1[k] !== 'number') { o[k] = p1[k]; continue; }
+    o[k] = k === 'alt' ? Math.exp(cr(Math.log(p0.alt), Math.log(p1.alt), Math.log(p2.alt), Math.log(p3.alt))) : cr(p0[k], p1[k], p2[k], p3[k]); } return o; };
+const dirDe = n => { const [la, lo] = PARADAS[NOMBRES.indexOf(n)]; return punto(la, lo, 1).normalize(); };
+const slerp = (a, b, f) => { const w = Math.acos(clamp(a.dot(b), -1, 1)); if (w < 1e-5) return a.clone(); return a.clone().multiplyScalar(Math.sin((1 - f) * w) / Math.sin(w)).addScaledVector(b, Math.sin(f * w) / Math.sin(w)).normalize(); };
+const smoother = x => x * x * x * (x * (x * 6 - 15) + 10);
+// línea de luz: arcos de círculo máximo entre paradas; los tramos ya recorridos quedan tenues, el actual brilla y avanza
+function dibujarRuta(desde, hasta, f, alfa) {
+  const n = 90, vis = q => q.clone().normalize().dot(camara.position.clone().sub(q).normalize()) > .02;
+  const trazo = (A, B, f0, f1, ancho, col, brillo) => { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = col; ctx.lineWidth = ancho; ctx.shadowColor = 'rgba(255,190,90,1)'; ctx.shadowBlur = brillo; ctx.beginPath(); let dentro = false;
+    for (let i = 0; i <= n; i++) { const g = f0 + (f1 - f0) * i / n, q = slerp(A, B, g).multiplyScalar(R * 1.004); if (!vis(q)) { dentro = false; continue; }
+      const s_ = q.project(camara), x = (s_.x + 1) / 2 * W, y = (1 - s_.y) / 2 * H; if (dentro) ctx.lineTo(x, y); else { ctx.moveTo(x, y); dentro = true; } }
+    ctx.stroke(); ctx.restore(); };
+  const i1 = NOMBRES.indexOf(desde);
+  for (let i = 0; i < i1; i++) trazo(dirDe(NOMBRES[i]), dirDe(NOMBRES[i + 1]), 0, 1, 2.2, `rgba(255,200,120,${.35 * alfa})`, 8);
+  const A = dirDe(desde), B = dirDe(hasta);
+  if (f > 0) { trazo(A, B, 0, f, 3.4, `rgba(255,226,170,${.95 * alfa})`, 22);
+    const q = slerp(A, B, f).multiplyScalar(R * 1.004);   // la cabeza de la línea: un punto de luz
+    if (vis(q)) { const s_ = q.project(camara), x = (s_.x + 1) / 2 * W, y = (1 - s_.y) / 2 * H;
+      ctx.save(); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(x, y, 0, x, y, 30); g.addColorStop(0, `rgba(255,245,215,${alfa})`);
+      g.addColorStop(.3, `rgba(255,190,100,${.55 * alfa})`); g.addColorStop(1, 'rgba(255,150,60,0)'); ctx.fillStyle = g; ctx.fillRect(x - 32, y - 32, 64, 64); ctx.restore(); } }
+}
 
 window.draw = async (t) => {
   await logo.decode().catch(() => {});
-  const vuelo = TRAMO === 'vuelo', c = interp(vuelo ? VUELO : CIERRE, t);
-  ponerSol(c.sla, c.slo);
-  if (vuelo) camaraEn(c.lat, c.lon, c.alt, c.mlat, c.mlon, c.malt);
-  else { const u_ = punto(c.lat, c.lon, 1).normalize(); camara.position.copy(u_).multiplyScalar(R + c.alt); camara.up.copy(u_);
-    if (c.sobre !== undefined) {   // longitud del sol que lo deja a 'sobre' grados del limbo, la más cercana a la de la clave
-      let mejor = c.slo, err = 1e9;
-      for (let lo = c.slo - 45; lo <= c.slo + 45; lo += .25) { ponerSol(c.sla, lo); const e = Math.abs(solSobreLimbo() - c.sobre) + Math.abs(lo - c.slo) * .002;
-        if (e < err) { err = e; mejor = lo; } }
-      ponerSol(c.sla, mejor); }
-    const d_ = solDir.clone().addScaledVector(u_, -c.baja).normalize(); camara.lookAt(camara.position.clone().add(d_)); }
-  // cerca del suelo las nubes necesitan más detalle; lejos, menos
-  matNubes.uniforms.det.value = c.alt < 5 ? 9 : c.alt < 40 ? 8 : 6; matNubes.uniforms.detCerca.value = vuelo ? 0 : 1; matNubes.uniforms.alba.value = vuelo ? 0 : 1 - suave(clamp((t - .6) / 2.4));
-  matNubes.uniforms.cob.value = vuelo ? .44 - .22 * suave(clamp((t - 3.2) / 1)) : .46 + .14 * suave(clamp((t - 1) / 2));   // al salir, huecos entre las nubes dejan ver los montes
-  // la luna: del lado de noche, desde el suroeste de la cámara, alta ~40°
-  lunaDir.copy(punto(c.lat - 32, c.lon - 30, 1)).normalize();
-  const lun = vuelo ? .5 + .25 * suave(clamp((t - 3.2) / 1)) : .12;
-  matTierra.uniforms.luna.value = lun; matNubes.uniforms.luna.value = lun * .8; parches.forEach(p => p.material.uniforms.luna.value = lun);
-  matAtm.uniforms.oro.value = vuelo ? .5 : (1.4 + 1.4 * suave(clamp((t - 3.4) / 1.4)) + .3 * suave(clamp((t - 6) / 3))) * (1 - .75 * (1 - suave(clamp((t - .6) / 2.4))));   // de madrugada, la bruma dorada aún no
-  estrellas.material.opacity = clamp((c.alt - 20) / 80) * (vuelo ? .8 : .55);
-  camara.fov = vuelo ? 42 : 40; camara.near = Math.max(.01, c.alt * .3); camara.updateProjectionMatrix();
-  renderer.toneMappingExposure = vuelo ? 1.0 : 1.05;
+  const viaje = TRAMO === 'viaje';
+  let alt, lunaN, ctxt = {};
+  if (viaje) {
+    const A = dirDe(DE), B = dirDe(A_), th = Math.acos(clamp(A.dot(B), -1, 1)), u = clamp(t / DUR);
+    // altura: sube rápido al salir de las nubes, alcanza la órbita a mitad de camino y baja al final
+    const a0 = .32, aMax = clamp(170 + THREE.MathUtils.radToDeg(th) * .6, 170, 240), bump = Math.pow(Math.sin(Math.PI * u), .8);
+    alt = a0 * Math.pow(aMax / a0, bump);
+    const s_ = smoother(u), P = slerp(A, B, s_), tg = slerp(A, B, Math.min(1, s_ + .01)).sub(slerp(A, B, Math.max(0, s_ - .01))).normalize();
+    camara.position.copy(P).multiplyScalar(R + alt);
+    // mira: adelante y abajo (oblicuo cerca del suelo, casi al centro del globo arriba); 'arriba' en pantalla = sentido del viaje
+    const delante = P.clone().addScaledVector(tg, .02 + .9 * Math.min(.06, alt / R * .25)).normalize().multiplyScalar(R);
+    const norte = new THREE.Vector3(0, 1, 0).sub(P.clone().multiplyScalar(P.y)).normalize();   // el norte arriba: la geografía se reconoce
+    // cerca del suelo, 'arriba' es la vertical (horizonte nivelado); en órbita, el norte (la geografía se reconoce)
+    camara.up.copy(P).lerp(norte, clamp((alt - 2) / 25)).normalize(); camara.lookAt(delante);
+    const [la0, lo0, la1, lo1] = SOL_VIAJE[`${DE}-${A_}`] || [15, 30, 15, 30];
+    ponerSol(lerp(la0, la1, u), lerp(lo0, lo1, u));
+    ctxt = { s_, u };
+    lunaN = .55;
+  } else {
+    const c = interpC(CIERRE, t); alt = c.alt;
+    const u_ = punto(c.lat, c.lon, 1).normalize(); camara.position.copy(u_).multiplyScalar(R + c.alt); camara.up.copy(u_);
+    let mejor = c.slo, err = 1e9;   // longitud del sol que lo deja a 'sobre' grados del limbo, la más cercana a la de la clave
+    for (let lo = c.slo - 45; lo <= c.slo + 45; lo += .25) { ponerSol(c.sla, lo); const e = Math.abs(solSobreLimbo() - c.sobre) + Math.abs(lo - c.slo) * .002;
+      if (e < err) { err = e; mejor = lo; } }
+    ponerSol(c.sla, mejor);
+    const d_ = solDir.clone().addScaledVector(u_, -c.baja).normalize(); camara.lookAt(camara.position.clone().add(d_));
+    lunaN = .3;
+  }
+  // detalle de las nubes según la altura, sin saltos
+  matNubes.uniforms.det.value = clamp(9 - 1.1 * Math.log2(Math.max(alt, .5) / 2), 5.5, 9);
+  matNubes.uniforms.detCerca.value = viaje ? 0 : 1; matNubes.uniforms.alba.value = viaje ? 0 : 1 - suave(clamp((t - .6) / 2.4));
+  matNubes.uniforms.cob.value = viaje ? .42 : .46 + .14 * suave(clamp((t - 1) / 2));
+  // la luna: del lado de noche, desde el suroeste de la cámara
+  const cp = camara.position.clone().normalize(), cla = THREE.MathUtils.radToDeg(Math.asin(cp.y)), clo = THREE.MathUtils.radToDeg(Math.atan2(-cp.z, cp.x));
+  lunaDir.copy(punto(cla - 32, clo - 30, 1)).normalize();
+  matTierra.uniforms.luna.value = lunaN; matNubes.uniforms.luna.value = lunaN * .8; parches.forEach(p => p.material.uniforms.luna.value = lunaN);
+  matAtm.uniforms.oro.value = viaje ? .5 : (1.4 + 1.4 * suave(clamp((t - 3.4) / 1.4)) + .3 * suave(clamp((t - 6) / 3))) * (1 - .75 * (1 - suave(clamp((t - .6) / 2.4))));
+  estrellas.material.opacity = clamp((alt - 20) / 80) * (viaje ? .8 : .55);
+  camara.fov = viaje ? 42 : 40; camara.near = Math.max(.01, alt * .3); camara.updateProjectionMatrix();
+  renderer.toneMappingExposure = viaje ? 1.05 : 1.05;
   renderer.render(escena, camara);
   ctx.globalAlpha = 1; ctx.drawImage(renderer.domElement, 0, 0, W, H);
-  if (!vuelo) {
-    // al subir desde las nubes: velo blanco que se abre (la cámara sale de la capa)
+  if (viaje) {
+    // la línea de luz aparece al salir de las nubes y llega a destino un poco antes que la cámara
+    const al = clamp((t - .3) / .5) * (1 - clamp((t - (DUR - .7)) / .4));
+    dibujarRuta(DE, A_, clamp(smoother(clamp((ctxt.u - .08) / .8))), al);
+    dibujarParadas(clamp((alt - 6) / 20));
+  } else {
+    // al subir desde las nubes: cielo de madrugada con el primer resplandor dorado hacia donde saldrá el sol
     const alba = 1 - suave(clamp((t - .6) / 2.4));
     if (alba > 0) {
-      // dónde cae el horizonte (el limbo) en la dirección del sol
       const p = camara.position, pn = p.clone().normalize(), al = Math.asin(Math.min(1, R * 1.0012 / p.length()));
       const tg = solDir.clone().sub(pn.clone().multiplyScalar(solDir.dot(pn))).normalize();
       const v = pn.clone().negate().multiplyScalar(Math.cos(al)).add(tg.multiplyScalar(Math.sin(al)));
@@ -335,16 +383,15 @@ window.draw = async (t) => {
       ctx.globalCompositeOperation = 'screen';
       g = ctx.createRadialGradient(hx, hy, 0, hx, hy, W * .55); g.addColorStop(0, `rgba(255,190,100,${.55 * alba})`);
       g.addColorStop(.25, `rgba(230,140,70,${.22 * alba})`); g.addColorStop(1, 'rgba(200,110,60,0)');
-      ctx.setTransform(1, 0, 0, .28, 0, hy * .72); ctx.fillStyle = g; ctx.fillRect(0, -hy * 3 - 40, W, H * 8);   // todo el cuadro: sin cantos
+      ctx.setTransform(1, 0, 0, .28, 0, hy * .72); ctx.fillStyle = g; ctx.fillRect(0, -hy * 3 - 40, W, H * 8);
       ctx.restore();
     }
-    // el sol: crece mientras se acerca al limbo y estalla en el clímax (4,5 s); después queda pleno
     const fs = suave(clamp((t - 2.2) / (MARCAS.climax - 2.2))), estallido = Math.exp(-Math.pow((t - MARCAS.climax - .15) / .55, 2));
     dibujarSol(1.1 * fs + .55 * estallido + .35 * suave(clamp((t - 5.5) / 2)), 1.05 + .35 * estallido + .2 * suave(clamp((t - 5) / 3)));
   }
   const v = ctx.createRadialGradient(W / 2, H / 2, H * .4, W / 2, H / 2, H * 1.0); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.45)');
   ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
-  if (!vuelo) {
+  if (!viaje) {
     const aL = suave(clamp((t - MARCAS.logo) / 1.0));
     if (aL > 0) { ctx.save(); ctx.globalAlpha = aL; ctx.shadowColor = 'rgba(30,12,0,.8)'; ctx.shadowBlur = 30;
       const lw = 400, lh = lw * logo.height / logo.width; ctx.drawImage(logo, W / 2 - lw / 2, H * .2 - lh / 2 - (1 - aL) * 18, lw, lh); ctx.restore(); }
@@ -354,9 +401,13 @@ window.draw = async (t) => {
     if (aC > 0) { const gb = ctx.createLinearGradient(0, H - 180, 0, H); gb.addColorStop(0, 'rgba(0,0,0,0)'); gb.addColorStop(.4, `rgba(4,2,0,${.65 * aC})`); gb.addColorStop(1, `rgba(4,2,0,${.8 * aC})`); ctx.fillStyle = gb; ctx.fillRect(0, H - 180, W, 180); }
     CREDITOS.forEach((s, i) => texto(s, W / 2, H - 132 + i * 32, { tam: 25, fuente: '"Crimson Text", Georgia, serif', alfa: aC * .92, color: '#e6dccb', sep: .5 }));
   }
-  if (!vuelo) { const fn = suave(clamp((t - MARCAS.fundido[0]) / (MARCAS.fundido[1] - MARCAS.fundido[0]))); if (fn > 0) { ctx.fillStyle = `rgba(0,0,0,${fn})`; ctx.fillRect(0, 0, W, H); } }
+  // paso por las nubes en los extremos (mismo dibujo que en la escena: en el corte, el cuadro es idéntico)
+  if (viaje) { if (t < PASO) pasoNubes(ctx, 1 + t / PASO, TINTES[DE].fin); else if (t > DUR - PASO) pasoNubes(ctx, (t - (DUR - PASO)) / PASO, TINTES[A_].inicio); }
+  else if (t < PASO) pasoNubes(ctx, 1 + t / PASO, TINTES.jade.fin);
+  if (!viaje) { const fn = suave(clamp((t - MARCAS.fundido[0]) / (MARCAS.fundido[1] - MARCAS.fundido[0]))); if (fn > 0) { ctx.fillStyle = `rgba(0,0,0,${fn})`; ctx.fillRect(0, 0, W, H); } }
   return salida.toDataURL('image/jpeg', .94);
 };
+const pasoNubes = crearPasoNubes(W, H);
 await document.fonts.load('64px "OC Olimpo"').catch(() => {});
 await new Promise(r => { if (texTierra.image) r(); else texTierra.onUpdate = r; setTimeout(r, 4000); });
 window.listo = true;
