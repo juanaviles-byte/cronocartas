@@ -2406,6 +2406,8 @@ details.paso > summary { cursor: pointer; min-height: 44px; display: flex; align
   /* ---- La mano en abanico al pie: cartas grandes que se montan según cuántas haya ---- */
   .mesa.vista-jugador .lado-A .fila-mano { margin-top: auto; }
   .mesa.vista-jugador .lado-A .mano { overflow: visible; justify-content: center; padding: 14px 0 0; }
+  /* Más pequeña que antes y se achica de a poco a medida que se juntan cartas (4 o menos: 14,5vh; desde 10: 10vh) */
+  .mesa.vista-jugador .lado-A .mano { --mano-c: max(10vh, min(14.5vh, calc(14.5vh - (var(--n, 5) - 4) * .75vh))); }
   .mesa.vista-jugador .lado-A .mano .carta-mini { --ch: var(--mano-c); flex: none; }
   /* Solape justo para que quepan todas (gana al --solape calculado para las otras mesas). */
   .mesa.vista-jugador .lado-A .mano:not(.oculta) > .carta-mini + .carta-mini,

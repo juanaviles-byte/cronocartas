@@ -850,14 +850,15 @@ export async function montarMesa(contenedor, opciones) {
     // Mano + controles
     const fila = h('div', 'fila-mano');
     const mano = h('div', 'mano');
-    const mostrar = humano && esMiTurno;
+    // Contra la tablet tu mano siempre se ve (nadie más mira la pantalla); en cara a cara se tapa fuera de tu turno.
+    const mostrar = humano && (esMiTurno || contraIA);
     for (const c of yo.mano) {
       if (mostrar) {
         const el = renderCarta(c.carta, { tamano: 'mini' });
         el.dataset.mano = c.uid;
         const usable = jugadasValidas(estado).some(v => v.uid === c.uid);
         if (usable) el.classList.add('usable');
-        el.onclick = () => tocarEnMano(j, c);
+        if (esMiTurno) el.onclick = () => tocarEnMano(j, c);
         mano.appendChild(el);
       } else mano.appendChild(h('div', 'carta carta-mini dorso', dorsoHtml[j]));
     }
