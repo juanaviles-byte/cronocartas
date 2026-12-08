@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 // En el celular vertical, «Pasar turno» va en la franja central y «Deshacer» no se muestra.
 const mesa = readFileSync('js/ui/mesa.js', 'utf8');
 const css = readFileSync('css/estilos.css', 'utf8');
-const celular = css.slice(css.indexOf('@media (orientation: portrait) and (max-width: 600px) {\n  .mesa.vista-jugador .lado { padding'));
+const celular = css.slice(css.indexOf('@media (orientation: portrait) and (max-width: 1100px) {\n  .mesa.vista-jugador .lado { padding'));
 const bloque = celular.slice(0, celular.indexOf('\n}\n'));
 
 test('la franja central trae «Pasar turno» en la vista del jugador', () => {

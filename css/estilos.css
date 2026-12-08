@@ -1235,7 +1235,7 @@ body:not([data-vista="mesa"]) { background: radial-gradient(ellipse at 20% 0%, #
 
 /* Celular en vertical (contra la tablet): como Marvel Snap. Cada mitad se ordena en una grilla
    para que la reserva no quede detrás del activo y las pilas se puedan tocar. */
-@media (orientation: portrait) and (max-width: 600px) {
+@media (orientation: portrait) and (max-width: 1100px) {
   .mesa.vista-jugador .lado { padding: 4px 8px; }
   .mesa.vista-jugador .ala { display: contents; }
   .mesa.vista-jugador .campo { display: grid; column-gap: 8px; row-gap: 6px; justify-items: center; align-items: center; }
@@ -1973,7 +1973,7 @@ body[data-vista="jugar"], body[data-vista="estudio"] { background: #090d12; }
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234DA3FF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1'/%3E%3C/svg%3E"); }
 .ayuda-ios-cerrar { flex: none; width: 44px; height: 44px; border: 0; background: none; color: #F3EAD3; font-size: 1.6rem; line-height: 1; }
 /* Celular vertical: la placa del Lugar vacío solo dice «Lugar» (la explicación no cabe). */
-@media (orientation: portrait) and (max-width: 600px) {
+@media (orientation: portrait) and (max-width: 1100px) {
   .mesa .placa-lugar.hueco-lugar span { font-size: 0; }
   .mesa .placa-lugar.hueco-lugar span b { font-size: 1rem; }
 }
@@ -2335,7 +2335,7 @@ details.paso > summary { cursor: pointer; min-height: 44px; display: flex; align
    como pastilla dorada, tu activo grande con sus acciones y tu reserva en fila, mazo y descarte a la
    izquierda, y la mano en abanico al pie. La ronda de ventajas y el menú quedan arriba a la derecha.
    ===================================================================================================== */
-@media (orientation: portrait) and (max-width: 600px) {
+@media (orientation: portrait) and (max-width: 1100px) {
   .mesa.vista-jugador { --centro: 44px; --act-a: 20vh; --act-b: 14.5vh; --res-a: 7.6vh; --res-b: 6.2vh; --mano-c: 17.5vh; }
   .mesa.vista-jugador .lado .campo::before { display: none; }
   .mesa.vista-jugador .reserva { background: none; border: 0; box-shadow: none; padding: 0; }
@@ -2425,7 +2425,24 @@ details.paso > summary { cursor: pointer; min-height: 44px; display: flex; align
 .lupa-carta .carta-normal { --w: min(78vw, 340px); filter: drop-shadow(0 1rem 2rem rgba(0,0,0,.7)); }
 @keyframes lupa-carta { from { opacity: 0; } to { opacity: 1; } }
 .mesa .carta { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-@media (orientation: portrait) and (max-width: 600px) {
+@media (orientation: portrait) and (max-width: 1100px) {
   .mesa.vista-jugador .centro .nombre-lugar small, .mesa.vista-jugador .centro .nombre-lugar i { display: none; }
   .mesa.vista-jugador { --act-a: 21vh; --res-a: 8.2vh; }
+}
+
+/* Mano en tablet y PC (horizontal): un poco más chica y se achica de a poco según cuántas cartas haya (5 o menos: 90 %; mínimo 66 %) */
+@media not all and (orientation: portrait), (min-width: 1101px) {
+  .mesa .mano:not(.oculta) > .carta-mini { zoom: max(.66, min(.9, calc(.9 - (var(--n, 5) - 5) * .05))); }
+}
+/* Tablet en vertical: la misma mesa minimalista del celular, con los controles chicos agrandados */
+@media (orientation: portrait) and (min-width: 700px) and (max-width: 1100px) {
+  .mesa.vista-jugador .lado-B .marcador, .mesa.vista-jugador .lado-A .marcador, .mesa.vista-jugador .lado-A .pilas,
+  .mesa.vista-jugador .centro > .boton-uroboros, .mesa.vista-jugador .centro > .boton-menu,
+  .mesa.vista-jugador .centro .lugar-en-juego, .mesa.vista-jugador .centro > .boton-pasar-centro,
+  .mesa.vista-jugador .centro > .aviso-turno, .mesa.vista-jugador .lado-A .campo > .controles { zoom: 1.45; }
+  .mesa.vista-jugador .lado-A .campo { grid-template-columns: 84px 1fr minmax(84px, 140px); }
+  .mesa.vista-jugador .centro > .boton-uroboros { right: 52px; }
+  .mesa.vista-jugador { --act-a: 25vh; --act-b: 17vh; --res-a: 10vh; --res-b: 7.5vh; }
+  .mesa.vista-jugador .lado-A .mano:not(.oculta) > .carta-mini { transform: rotate(calc(var(--i, 0) * 2deg)); }
+  .mesa.vista-jugador .lado-A .mano:not(.oculta) > .carta-mini.usable { transform: rotate(calc(var(--i, 0) * 2deg)) translateY(-6px); }
 }

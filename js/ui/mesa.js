@@ -87,7 +87,7 @@ export const FRASES_VENTAJA = {
 
 
 // Celular en vertical (vista del jugador): los botones no van en el borde de abajo, donde suelen estar los del sistema.
-const celularVertical = () => typeof matchMedia === 'function' && matchMedia('(orientation: portrait) and (max-width: 600px)').matches;
+const celularVertical = () => typeof matchMedia === 'function' && matchMedia('(orientation: portrait) and (max-width: 1100px)').matches;   // celular o tablet en vertical
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 export async function montarMesa(contenedor, opciones) {
