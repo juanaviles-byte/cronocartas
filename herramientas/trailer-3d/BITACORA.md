@@ -1,3 +1,34 @@
+# Bitácora — correcciones y video de prueba (8 de diciembre de 2026, mañana)
+
+Por indicación del cliente ya no se insiste con las especies: desde la cámara aérea basta con la textura del bosque.
+
+## Correcciones
+- **Globo, vuelo**: los continentes salen de una máscara limpia de tierra y mar (`img/earth-tierra.png`, sacada del Blue
+  Marble). De noche la tierra es gris plata pareja con su relieve y el mar es azul muy oscuro, sin manchas pardas.
+  - El vuelo quedó entero de noche: el sol se corrió al oeste, unos 15–25° de longitud.
+  - Nubes blancas con borde definido y núcleos densos.
+  - Los «puntitos azulados» sobre Europa eran píxeles de nieve y de pequeños lagos del Blue Marble que chispeaban con la luz
+    de luna. La nieve ahora se limita y el mar sale de la máscara, así que desaparecieron.
+- **Inicio del cierre**: el mar de nubes es azulado, de madrugada, y el cielo pasa de azul profundo arriba al primer
+  resplandor dorado en el horizonte, hacia donde saldrá el sol. La bruma dorada de la atmósfera entra recién con el sol.
+- **Teotihuacan, inicio**: la vegetación tiene menos de la mitad de densidad y es más oscura. La luz de luna es más tenue
+  (intensidad 7, exposición 1,55) y conserva las sombras que marcan la pirámide.
+- **Egipto**:
+  - Las palmeras quedan a una copa de distancia del agua. Además, el cauce oscuro de la imagen satelital cuenta como agua,
+    así que no hay palmeras sobre el Nilo.
+  - Los papiros van en la orilla.
+  - Campos con bordes irregulares (ruido en el borde y vértices corridos), en franjas alargadas y con tres variantes de
+    textura.
+- **Escandinavia**: hay un claro alrededor de la casa larga (margen de exclusión 0,4); no quedan árboles junto a la puerta.
+
+## Video de prueba
+- `video/trailer-prueba-720p.mp4`: 1280×720, 30 cuadros/s, 64 s, H.264, con `ocaso.ogg` del segundo 95 al 159 (fundido
+  de 0,5 s al entrar y de 1 s al salir), sin efectos de sonido.
+- Se arma con `video/render.py` (cuadros en dos procesos en paralelo) y `video/armar.sh` (fundidos de 0,4 s en los cortes
+  de `linea-de-tiempo.json` y la música). Los cuadros no se versionan.
+
+---
+
 # Bitácora — vuelta del 8 de diciembre de 2026 (vegetación, globo, Escandinavia, línea de tiempo)
 
 Mismo protocolo: un subagente revisor por parada (y uno para el globo), que solo vio los cuadros y `revision3/REGLAS.md`;

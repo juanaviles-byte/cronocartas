@@ -1310,10 +1310,10 @@ export async function construirParadas(three, util) {
     titulo: 'Olimpo', fuente: 'OC Olimpo', colorTitulo: '#E4EEFA', sub: 'Grecia · Partenón, Atenas' };
   if (!solo || solo === 'nilo') P.nilo = { ...guiza(), lon: 30.994, lat: 29.975,   // Guiza: al borde del desierto, con el valle del Nilo al este
     // solo en la franja verde del Nilo: palmeras datileras, papiros y juncos en las orillas, campos; el desierto vacío
-    vegetacion: { R: 48, ralo: 40, margen: .3, especies: [
-      { modelo: 'palmera', alto: .8, paso: .2, verde: [.07, 1], brillo: [0, .64], agua: [.03, 1.2], pend: .8, prob: .4, escGrupo: 6, semilla: 3 },        // palmeras sueltas entre los campos
-      { modelo: 'palmera', alto: .85, paso: .14, verde: [.07, 1], brillo: [0, .64], agua: [.025, .12], pend: .8, prob: .55, semilla: 4 },   // palmerales a la orilla del río y los canales
-      { modelo: 'papiro', alto: .3, paso: .13, verde: [.03, 1], agua: [0, .35], pend: 1, prob: .95, sombra: false, semilla: 5 } ],
+    vegetacion: { R: 48, ralo: 40, margen: .3, aguaOscura: true, especies: [
+      { modelo: 'palmera', alto: .62, paso: .18, verde: [.07, 1], brillo: [0, .64], agua: [.3, 1.4], pend: .8, prob: .42, escGrupo: 6, semilla: 3 },        // palmeras sueltas entre los campos
+      { modelo: 'palmera', alto: .62, paso: .14, verde: [.07, 1], brillo: [0, .64], agua: [.26, .42], pend: .8, prob: .5, semilla: 4 },   // a una copa de distancia del agua: ninguna sobre el cauce   // palmerales a la orilla del río y los canales
+      { modelo: 'papiro', alto: .22, paso: .11, verde: [.03, 1], agua: [.05, .22], pend: 1, prob: .95, sombra: false, semilla: 5 } ],
       parcelas: { tipo: 'campo', R: 40, tam: .6, paso: .62, rot: .2, verde: [.095, 1], brillo: [0, .6], prob: .8, desnivel: .02, grupo: 2.6, umbral: .42, opacidad: .62, semilla: 9 } },
     region: 'egipto', base: 'meseta', sol: [28, 336], niebla: 0xcbbfa4, cielo: 0xe8d9b8, suelo: 0x8a6a44, luzCielo: .2, luzSol: 7.5, agua: 0x2a5864, exterior: 0xcdb48a, densidadNiebla: .0018, exposicion: .64, gradacion: 'contrast(1.2) saturate(.95)', vineta: .3, dunas: 1.7,
     cam: { claves: [   // ≈45° sobre las pirámides mientras se arman; al final se abre al desierto y al valle del Nilo (≈32°)
@@ -1349,7 +1349,7 @@ export async function construirParadas(three, util) {
     titulo: 'Yōkai', fuente: 'OC Yokai', colorTitulo: '#F3E9E4', sub: 'Japón · Pagoda y torii al pie del Fuji' };
   if (!solo || solo === 'asgard') P.asgard = { ...kaupanger(), lon: 7.2252, lat: 61.1843,   // Kaupanger, orilla norte del Sognefjord
     // pinos y abedules en las laderas bajas del fiordo (bajo ~500 m); arriba, fjell sin árboles
-    vegetacion: { R: 13, ralo: 8, margen: .12, tono: .5, especies: [
+    vegetacion: { R: 13, ralo: 8, margen: .4, tono: .5, especies: [
       { modelo: 'pinoNorte', alto: .1, paso: .045, alt: [.12, .95], pend: 2.4, verde: [.03, 1], denso: .8, prob: .8, semilla: 3 },
       { modelo: 'abedul', alto: .085, paso: .065, alt: [.07, .6], pend: 1.6, verde: [.04, 1], prob: .45, semilla: 5 } ] },
     region: 'noruega', terrenoLejano: 'noruega-lejos', base: 'meseta', exterior: 0x0e1828, nivelMedio: true, transicion: 1.0, hundir: .5,
@@ -1385,10 +1385,10 @@ export async function construirParadas(three, util) {
     titulo: 'Asgard', fuente: 'OC Asgard', colorTitulo: '#E6EEF2', sub: 'Escandinavia · Casa larga y drakkar en Kaupanger, Sognefjord' };
   if (!solo || solo === 'quintosol') P.quintosol = { ...teotihuacan(), lon: -98.8438, lat: 19.6925,   // centro de la Pirámide del Sol
     // nopales, magueyes y pirules en el valle seco; milpas (maíz) alrededor de la ciudad, siguiendo su orientación
-    vegetacion: { R: 11, ralo: 9, margen: .06, tono: .75, especies: [
-      { modelo: 'nopal', alto: .045, paso: .07, pend: 1.2, verde: [-.03, 1], prob: .16, sombra: false, semilla: 3 },
-      { modelo: 'maguey', alto: .05, paso: .07, pend: 1.2, verde: [-.03, 1], prob: .16, sombra: false, semilla: 5 },
-      { modelo: 'pirul', alto: .08, paso: .14, pend: 1, verde: [0, 1], prob: .3, semilla: 7 } ],
+    vegetacion: { R: 11, ralo: 9, margen: .06, tono: .55, especies: [
+      { modelo: 'nopal', alto: .045, paso: .07, pend: 1.2, verde: [-.03, 1], prob: .07, sombra: false, semilla: 3 },
+      { modelo: 'maguey', alto: .05, paso: .07, pend: 1.2, verde: [-.03, 1], prob: .07, sombra: false, semilla: 5 },
+      { modelo: 'pirul', alto: .08, paso: .14, pend: 1, verde: [0, 1], prob: .14, semilla: 7 } ],
       parcelas: { tipo: 'milpa', R: 8, tam: .2, paso: .23, rot: THREE.MathUtils.degToRad(15.5), pend: .1, prob: .55, desnivel: .008, grupo: 1.1, umbral: .6, opacidad: .38, semilla: 9 } },
     region: 'teotihuacan', terrenoLejano: 'teotihuacan-lejos', base: 'meseta', transicion: .3, hundir: 2.6, exterior: 0x4a4038,
     suavizado: [-.6, -.83, 1.95, 4.5, .5],   // la ciudad nivelada: sin la quebrada bajo la calzada
@@ -1397,8 +1397,8 @@ export async function construirParadas(three, util) {
     // antes del alba: la ciudad en la oscuridad azul, un resplandor naranja en el horizonte al este-noreste; al final
     // el primer rayo del sol (el Quinto Sol, según el mito) roza los taludes desde el horizonte
     luces: [
-      { t: 0, sol: [30, 140], sombraInt: .55, cieloSol: [-6, 112], colorSol: 0x8aa8e0, luzSol: 10, cielo: 0x4a6aa6, suelo: 0x1e2638, luzCielo: 2.4, entorno: 1,
-        niebla: 0x2c3448, densidadNiebla: .004, exposicion: 1.9, resplandor: ['rgba(200,110,60,1)', .25, .5, .1], degradado: ['rgba(6,10,24,.7)', 'rgba(20,28,50,.3)', 'rgba(40,50,70,0)'],
+      { t: 0, sol: [30, 140], sombraInt: .6, cieloSol: [-6, 112], colorSol: 0x7f9cd6, luzSol: 7, cielo: 0x3a5488, suelo: 0x151b29, luzCielo: 1.7, entorno: .75,
+        niebla: 0x222a3c, densidadNiebla: .004, exposicion: 1.55, resplandor: ['rgba(200,110,60,1)', .25, .5, .1], degradado: ['rgba(6,10,24,.7)', 'rgba(20,28,50,.3)', 'rgba(40,50,70,0)'],
         cupula: { cenit: 0x050a18, horiz: 0x223050, bajo: 0x12172a, brillo: 0xb0562a, anchoBrillo: .14, altoBrillo: .07, estrellas: .9, fuerza: 1, disco: 0 } },
       { t: 3.6, sol: [20, 118], sombraInt: .35, solTerreno: 1, cieloSol: [-3, 112], colorSol: 0x86a2d6, luzSol: 8, cielo: 0x46649c, luzCielo: 2.2, entorno: .9,
         niebla: 0x3a3c50, densidadNiebla: .006, exposicion: 1.6, resplandor: ['rgba(220,120,60,1)', .4, .55, .12], degradado: ['rgba(8,14,30,.6)', 'rgba(40,40,60,.25)', 'rgba(80,70,80,0)'],

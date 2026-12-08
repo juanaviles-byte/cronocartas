@@ -1,0 +1,4 @@
+# cuadros y salidas del video de prueba (se regeneran con render.py y armar.sh)
+*/
+*.mp4
+*.m4a

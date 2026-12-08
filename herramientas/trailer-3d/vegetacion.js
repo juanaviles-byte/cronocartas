@@ -65,7 +65,11 @@ function texParcela(tipo) {
   if (tipo === 'arrozal') { g.fillStyle = 'rgba(120,140,130,.25)'; g.fillRect(10, 10, n - 20, n - 20); }
   // bordes: un bordo oscuro fino y luego el paño se desvanece hacia el terreno (sin cantos de baldosa)
   const d = g.getImageData(0, 0, n, n);
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const e = Math.min(x, y, n - 1 - x, n - 1 - y) / 12, i = (y * n + x) * 4;
+  // borde irregular: la distancia al borde se perturba con ruido suave (los paños no son rectángulos)
+  const G = 9, rnd = Array.from({ length: G * G }, () => Math.random());
+  const rv = (x, y) => { const X = x / n * (G - 1), Y = y / n * (G - 1), i = Math.floor(X), j = Math.floor(Y), fx = X - i, fy = Y - j, q = (a, b) => rnd[Math.min(G - 1, b) * G + Math.min(G - 1, a)];
+    return (q(i, j) * (1 - fx) + q(i + 1, j) * fx) * (1 - fy) + (q(i, j + 1) * (1 - fx) + q(i + 1, j + 1) * fx) * fy; };
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const e = Math.min(x, y, n - 1 - x, n - 1 - y) / 12 - .8 + rv(x, y) * 2.2, i = (y * n + x) * 4;
     const bordo = Math.max(0, 1 - Math.abs(e - .7) * 3) * .35; for (let k = 0; k < 3; k++) d.data[i + k] *= 1 - bordo;
     d.data[i + 3] = 255 * Math.min(1, Math.max(0, e)); }
   g.putImageData(d, 0, 0);
@@ -84,7 +88,9 @@ function ruido(x, z, esc, sem) {
 export function plantarVegetacion({ escena, reg, ps, pos, aguaY, excluir, sinAO }) {
   const V = ps.vegetacion, R = V.R || 20, grupo = new THREE.Group(); grupo.name = 'vegetacion';
   const enAgua = (x, z) => { if (reg.alturaXZ(x, z) < aguaY + .004) return true;
-    if (reg.colorXZ(x, z)[3] < 140) return true; return reg.rioXZ ? reg.rioXZ(x, z) > .35 : false; };
+    const cx = reg.colorXZ(x, z); if (cx[3] < 140) return true;
+    if (V.aguaOscura && cx[0] + cx[1] + cx[2] < 170 && cx[2] >= cx[0] * .9) return true;   // el cauce oscuro en la imagen satelital (Nilo)
+    return reg.rioXZ ? reg.rioXZ(x, z) > .35 : false; };
   const pendiente = (x, z) => { const d = .03, a = reg.alturaXZ(x + d, z) - reg.alturaXZ(x - d, z), b = reg.alturaXZ(x, z + d) - reg.alturaXZ(x, z - d); return Math.hypot(a, b) / (2 * d); };
   const distAgua = (x, z, max) => { if (enAgua(x, z)) return 0; for (const f of [.25, .5, .75, 1]) { const r = max * f;
     for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283; if (enAgua(x + Math.cos(a) * r, z + Math.sin(a) * r)) return r; } } return 1e9; };
@@ -95,9 +101,9 @@ export function plantarVegetacion({ escena, reg, ps, pos, aguaY, excluir, sinAO 
   const ocupado = new Set();   // celdas cubiertas por parcelas: allí no se planta (los árboles quedan en los bordes y caminos)
   if (V.parcelas) for (const P of [].concat(V.parcelas)) {
     semilla = P.semilla || 23;
-    const tex = texParcela(P.tipo), mat = new THREE.MeshStandardMaterial({ map: tex, vertexColors: true, roughness: .95, metalness: 0,
-      transparent: true, opacity: P.opacidad ?? .72, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
-    const pos3 = [], uv = [], col = [], idx = []; let nP = 0;
+    const texs = [0, 1, 2].map(() => texParcela(P.tipo)), mats = texs.map(tex => new THREE.MeshStandardMaterial({ map: tex, vertexColors: true, roughness: .95, metalness: 0,
+      transparent: true, opacity: P.opacidad ?? .72, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+    const juegos = mats.map(() => ({ pos3: [], uv: [], col: [], idx: [] })); let nP = 0;
     const rot = P.rot || 0, cr = Math.cos(rot), sr = Math.sin(rot), N = 3, c = new THREE.Color();
     for (let gz = -P.R; gz <= P.R; gz += P.paso) {
       const corr = (azar() - .5) * P.paso;   // cada hilera corrida: no se alinean como baldosas
@@ -107,7 +113,7 @@ export function plantarVegetacion({ escena, reg, ps, pos, aguaY, excluir, sinAO 
         const x = pos.x + lx * cr + lz * sr, z = pos.z - lx * sr + lz * cr;
         if (P.grupo && ruido(x, z, P.grupo, semilla) < (P.umbral ?? .45)) continue;
         if (azar() > (P.prob ?? 1)) continue;
-        const a = P.tam * (.6 + azar() * .7), b = P.tam * (.45 + azar() * .6), rl = rot + (azar() - .5) * .12, ca = Math.cos(rl), sa = Math.sin(rl);
+        const largo = P.tipo === 'campo' ? 1.5 : .7, a = P.tam * (.55 + azar() * largo), b = P.tam * (.4 + azar() * .5), rl = rot + (azar() - .5) * .12, ca = Math.cos(rl), sa = Math.sin(rl);   // en el Nilo, franjas alargadas
         let mn = 1e9, mx = -1e9, mal = false;
         for (const [u, v] of [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5], [0, 0]]) { const X = x + (u * a) * ca + (v * b) * sa, Z = z - (u * a) * sa + (v * b) * ca;
           const h = reg.alturaXZ(X, Z); mn = Math.min(mn, h); mx = Math.max(mx, h); if (enAgua(X, Z)) mal = true; }
@@ -120,17 +126,20 @@ export function plantarVegetacion({ escena, reg, ps, pos, aguaY, excluir, sinAO 
         const v = (.8 + azar() * .3) * (V.tono ?? 1), k = azar();
         if (P.tipo === 'arrozal') c.setRGB(v * .95, v, v * 1.02); else if (P.tipo === 'milpa') c.setRGB(v * (.82 + k * .12), v * .86, v * .7); else if (k < .5) c.setRGB(v * .95, v * 1.04, v * .9); else if (k < .8) c.setRGB(v * 1.18, v * 1.08, v * .78); else c.setRGB(v * 1.25, v * 1.02, v * .74);
         // paño de NxN celdas que sigue el relieve (sin flotar ni enterrarse)
-        const base = pos3.length / 3;
-        for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const u = i / N - .5, w = j / N - .5;
+        const { pos3, uv, col, idx } = juegos[nP % juegos.length], base = pos3.length / 3;
+        // vértices algo corridos: los lados se tuercen y el paño deja de ser un rectángulo
+        for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const u = i / N - .5 + (azar() - .5) * .16, w = j / N - .5 + (azar() - .5) * .16;
           const X = x + (u * a) * ca + (w * b) * sa, Z = z - (u * a) * sa + (w * b) * ca;
           pos3.push(X, reg.alturaXZ(X, Z) + (P.alzar ?? .006), Z); uv.push(i / N, j / N); col.push(c.r, c.g, c.b); }
         for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const q = base + j * (N + 1) + i; idx.push(q, q + N + 1, q + 1, q + 1, q + N + 1, q + N + 2); }
         nP++; const kc = Math.max(a, b) * .5; for (let u = -kc; u <= kc; u += .08) for (let w = -kc; w <= kc; w += .08) ocupado.add(Math.round((x + u) / .08) + ',' + Math.round((z + w) / .08));
       }
     }
-    if (nP) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos3, 3));
+    juegos.forEach(({ pos3, uv, col, idx }, k) => { if (!idx.length) return;
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos3, 3));
       geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-      const me = new THREE.Mesh(geo, mat); me.receiveShadow = true; me.renderOrder = 1; me.userData.sinAO = true; grupo.add(me); total += nP; }
+      const me = new THREE.Mesh(geo, mats[k]); me.receiveShadow = true; me.renderOrder = 1; me.userData.sinAO = true; grupo.add(me); });
+    total += nP;
   }
   for (const E of V.especies || []) {
     semilla = E.semilla || 11;

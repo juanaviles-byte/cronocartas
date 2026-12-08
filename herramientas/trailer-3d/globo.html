@@ -50,33 +50,38 @@ const RUIDO = `
 // ---------- la Tierra: día con su sombra suave, crepúsculo naranja en el terminador, noche a la luz de la luna ----------
 const texTierra = new THREE.TextureLoader().load('img/earth-blue-marble.jpg');
 texTierra.colorSpace = THREE.SRGBColorSpace; texTierra.anisotropy = 8;
-const texTopo = new THREE.TextureLoader().load('img/earth-topology.png'); texTopo.anisotropy = 8;
+const texTopo = new THREE.TextureLoader().load('img/earth-topology.png');
+const texMascara = new THREE.TextureLoader().load('img/earth-tierra.png');   // tierra/mar, sacada del Blue Marble texTopo.anisotropy = 8;
 const lunaDir = new THREE.Vector3(1, 0, 0);   // dirección de la luna (luz fría y rasante sobre el lado de noche)
 // luz de la Tierra: día con su sombra suave, crepúsculo en el terminador; de noche la luna marca el relieve,
 // las costas (la tierra clara, el mar oscuro con su reflejo) y los montes
 const LUZ_TIERRA = `
   uniform float realce;
-  vec3 luzTierra(vec3 c, vec3 nS, vec3 nR, vec3 P){
+  // tie: 1 en tierra, 0 en mar (máscara limpia sacada del Blue Marble: img/earth-tierra.png)
+  vec3 luzTierra(vec3 c, vec3 nS, vec3 nR, vec3 P, float tie){
     float d = dot(nS, normalize(sol));
     float dia = smoothstep(-.12, .25, d);
     float crep = exp(-pow((d + .02) / .08, 2.)) * .45;
     float rel = clamp(max(dot(nR, normalize(sol)), 0.) / max(d, .08), 0., 2.2);   // el relieve al sol (fuerte cerca del terminador)
-    vec3 col = c * (dia * 1.35 * mix(1., rel, .55 * dia) + .02) + c * vec3(1., .45, .2) * crep * .7 + vec3(.9, .4, .15) * crep * .04;
-    float mar = smoothstep(.04, .12, c.b - c.r);
+    // de día: color natural algo más limpio (menos manchas oscuras y pardas)
+    float lum = dot(c, vec3(.3, .5, .2));
+    vec3 cd = mix(c, vec3(lum), .18 * tie) * 1.08 + vec3(.012, .012, .01) * tie;
+    vec3 col = cd * (dia * 1.35 * mix(1., rel, .55 * dia) + .02) + cd * vec3(1., .45, .2) * crep * .7 + vec3(.9, .4, .15) * crep * .04;
     vec3 V = normalize(cameraPosition - P); vec3 Hh = normalize(normalize(sol) + V);
-    col += vec3(1., .85, .6) * pow(max(dot(nS, Hh), 0.), 60.) * mar * dia * .6;
-    // de noche: la luna (sin luces de ciudades)
-    float l = max(dot(nR, lunaDir), 0.), ls = max(dot(nS, lunaDir), 0.);
-    float marN = smoothstep(.03, .1, sqrt(c.b) - sqrt(c.r));   // el mar (medido en el color sin linealizar)
-    vec3 cl = mix(c, vec3(dot(c, vec3(.33))), mix(.35, .8, marN)) * (1. - marN * .6) * realce;
-    col += (cl * (.5 + 4.2 * l) * vec3(.62, .72, 1.) + vec3(.55, .65, .9) * pow(max(dot(nS, normalize(lunaDir + V)), 0.), 90.) * marN * 0. * ls) * luna * (1. - dia);
+    col += vec3(1., .85, .6) * pow(max(dot(nS, Hh), 0.), 60.) * (1. - tie) * dia * .6;
+    // de noche, la luna (sin luces de ciudades): tierra gris plata pareja con su relieve y mar azul muy oscuro;
+    // la nieve se limita para que no chispee
+    float l = max(dot(nR, lunaDir), 0.);
+    float lumG = clamp(sqrt(dot(c * realce, vec3(.3, .5, .2))), 0., .55);
+    vec3 noche = tie * vec3(.44, .5, .62) * (.55 + .8 * lumG) * (.25 + 2.2 * l) * .13 + (1. - tie) * vec3(.007, .012, .026);
+    col += noche * luna * (1. - dia);
     return col;
   }`;
 const matTierra = new THREE.ShaderMaterial({
-  uniforms: { mapa: { value: texTierra }, topo: { value: texTopo }, sol: { value: solDir }, luna: { value: .05 }, lunaDir: { value: lunaDir }, realce: { value: 1 } },
+  uniforms: { mapa: { value: texTierra }, topo: { value: texTopo }, mascara: { value: texMascara }, sol: { value: solDir }, luna: { value: .05 }, lunaDir: { value: lunaDir }, realce: { value: 1 } },
   vertexShader: `varying vec2 vUv; varying vec3 vN, vP; void main(){ vUv = uv; vN = normalize(position); vP = (modelMatrix * vec4(position,1.)).xyz;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-  fragmentShader: `uniform sampler2D mapa, topo; uniform vec3 sol, lunaDir; uniform float luna; varying vec2 vUv; varying vec3 vN, vP; ${LUZ_TIERRA}
+  fragmentShader: `uniform sampler2D mapa, topo, mascara; uniform vec3 sol, lunaDir; uniform float luna; varying vec2 vUv; varying vec3 vN, vP; ${LUZ_TIERRA}
     void main(){
       vec3 c = texture2D(mapa, vUv).rgb; c = pow(c, vec3(2.2));
       // normal con el relieve de la topografía (este y norte sobre la esfera)
@@ -85,7 +90,8 @@ const matTierra = new THREE.ShaderMaterial({
       float hy = texture2D(topo, vUv + vec2(0., e.y)).r - texture2D(topo, vUv - vec2(0., e.y)).r;
       vec3 este = normalize(cross(vec3(0., 1., 0.), vN)), norte = cross(vN, este);
       vec3 nR = normalize(vN - (este * hx + norte * hy) * 2.2);
-      gl_FragColor = vec4(luzTierra(c, vN, nR, vP), 1.);
+      float tie = smoothstep(.3, .7, texture2D(mascara, vUv).r);
+      gl_FragColor = vec4(luzTierra(c, vN, nR, vP, tie), 1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }` });
@@ -118,7 +124,7 @@ async function parche(nombre, exag, exagRelieve) {
         vec3 c = texture2D(mapa, vUv).rgb; c = pow(c, vec3(2.2)) * 1.15;
         float borde = smoothstep(0., .1, vUv.x) * smoothstep(1., .9, vUv.x) * smoothstep(0., .1, vUv.y) * smoothstep(1., .9, vUv.y);
         float tie = smoothstep(.35, .65, texture2D(tierra, vUv).r);
-        vec3 col = luzTierra(c, vN, normalize(vR), vP);
+        vec3 col = luzTierra(c, vN, normalize(vR), vP, 1.);
         // fiordos y lagos (agua oscura y azulada dentro de la tierra): de noche reflejan el cielo de luna, plateados
         vec3 cg = texture2D(mapa, vUv).rgb; float lum = dot(cg, vec3(.3, .5, .2));
         float fiordo = smoothstep(.16, .08, lum) * smoothstep(-.02, .03, cg.b - cg.g) * tie;
@@ -136,13 +142,13 @@ const parches = await Promise.all([parche('globo-noruega', .5, 3), parche('globo
 // ---------- nubes: capa procedural a ~6 km, iluminada por el sol y teñida en el terminador ----------
 const RN = R * 1.0012;
 const matNubes = new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
-  uniforms: { sol: { value: solDir }, cob: { value: .5 }, det: { value: 6 }, luna: { value: .1 }, lunaDir: { value: lunaDir }, detCerca: { value: 0 } },
+  uniforms: { sol: { value: solDir }, cob: { value: .5 }, det: { value: 6 }, luna: { value: .1 }, lunaDir: { value: lunaDir }, detCerca: { value: 0 }, alba: { value: 0 } },
   vertexShader: `varying vec3 vN, vP; void main(){ vN = normalize(position); vP = (modelMatrix * vec4(position,1.)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-  fragmentShader: `uniform vec3 sol, lunaDir; uniform float cob, det, luna, detCerca; varying vec3 vN, vP; ${RUIDO}
+  fragmentShader: `uniform vec3 sol, lunaDir; uniform float cob, det, luna, detCerca, alba; varying vec3 vN, vP; ${RUIDO}
     // densidad: frentes y remolinos (el ruido se tuerce sobre sí mismo), con cúmulos finos encima
     float dens(vec3 q){
       vec3 w = vec3(fbm(q * .55, 4), fbm(q * .55 + 5.2, 4), fbm(q * .55 + 9.7, 4)) - .5;
-      q += w * 2.2;
+      q += w * 1.3;
       return fbm(q * vec3(1., 1.7, 1.), int(det)) * .8 + fbm(q * 3.4 + 2., int(det) - 2) * .32;
     }
     void main(){
@@ -150,8 +156,8 @@ const matNubes = new THREE.ShaderMaterial({ transparent: true, depthWrite: false
       float lat = abs(vN.y);
       float zona = .55 + .35 * smoothstep(.15, .5, lat) - .25 * smoothstep(.0, .3, .3 - lat);   // menos nubes en los subtrópicos
       float f = dens(q), um = 1. - cob * zona;
-      float a = smoothstep(um, um + .1, f + .05);          // borde definido
-      float grueso = smoothstep(um, um + .35, f + .05);    // los núcleos, densos y blancos; los bordes, finos y grises
+      float a = smoothstep(um, um + .045, f + .05);          // borde definido
+      float grueso = smoothstep(um, um + .2, f + .05);    // los núcleos, densos y blancos; los bordes, finos y grises
       // sombra propia: si la nube se espesa hacia el sol, este punto queda en sombra
       vec3 sT = normalize(sol - vN * dot(vN, sol) + 1e-4);
       float f2 = dens(q + sT * .09);
@@ -164,8 +170,10 @@ const matNubes = new THREE.ShaderMaterial({ transparent: true, depthWrite: false
         cuerpo *= 1. + cerca * (clamp((b1 - b2) * 11., -.75, .75) + (b1 - .5) * .9);
         a = mix(a, max(a, smoothstep(.38, .55, b1) * .9), cerca * .6); }
       vec3 col = vec3(1., .99, .97) * (dia * 1.12 * cuerpo + .02) + vec3(1., .5, .2) * crep * .85 * cuerpo
-               + vec3(.55, .66, .92) * luna * (1. - dia) * (.25 + 1.1 * max(dot(vN, lunaDir), 0.)) * cuerpo;
-      gl_FragColor = vec4(col, a * mix(.55, .97, grueso));
+               + vec3(.7, .76, .9) * luna * (1. - dia) * (.5 + 1.1 * max(dot(vN, lunaDir), 0.)) * cuerpo;
+      // madrugada (inicio del cierre): las nubes azuladas, con el oro solo en los topes que miran al sol
+      col = mix(col, vec3(.2, .28, .46) * cuerpo * (.7 + .7 * dia) + vec3(1., .62, .3) * crep * .18 * cuerpo, alba);
+      gl_FragColor = vec4(col, a * mix(.78, 1., grueso));
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }` });
@@ -268,8 +276,8 @@ const solSobreLimbo = window.solSobreLimbo = () => { const p = camara.position, 
 // vuelo (0–4,4 s; tráiler 25,8–30,2): sube desde Japón (el sol ya se puso), cruza Asia y baja sobre Noruega de noche
 // la luna alumbra de lado (desde el suroeste de la cámara): continentes, costas, montes y por último los fiordos
 const VUELO = [
-  { t: 0, lat: 36.2, lon: 140.5, alt: 9, mlat: 35.4, mlon: 136.0, malt: 0, sla: 2, slo: 44 },
-  { t: 1.4, lat: 40, lon: 118, alt: 140, mlat: 42, mlon: 95, malt: 0, sla: 2, slo: 0 },
+  { t: 0, lat: 36.2, lon: 140.5, alt: 9, mlat: 35.4, mlon: 136.0, malt: 0, sla: 2, slo: 30 },
+  { t: 1.4, lat: 40, lon: 118, alt: 140, mlat: 42, mlon: 95, malt: 0, sla: 2, slo: -25 },
   { t: 3.1, lat: 54, lon: 40, alt: 110, mlat: 59, mlon: 14, malt: 0, sla: 2, slo: -128 },
   { t: 4.4, lat: 59.2, lon: 6.4, alt: 7, mlat: 61.2, mlon: 6.6, malt: 0, sla: 2, slo: -150 } ];
 // cierre (0–9 s; tráiler 55–64): sale de China al alba sobre un mar de nubes, sube y se aleja hacia el lado de la noche
@@ -298,13 +306,13 @@ window.draw = async (t) => {
       ponerSol(c.sla, mejor); }
     const d_ = solDir.clone().addScaledVector(u_, -c.baja).normalize(); camara.lookAt(camara.position.clone().add(d_)); }
   // cerca del suelo las nubes necesitan más detalle; lejos, menos
-  matNubes.uniforms.det.value = c.alt < 5 ? 9 : c.alt < 40 ? 8 : 6; matNubes.uniforms.detCerca.value = vuelo ? 0 : 1;
-  matNubes.uniforms.cob.value = vuelo ? .44 - .14 * suave(clamp((t - 3.2) / 1)) : .46 + .14 * suave(clamp((t - 1) / 2));   // al salir, huecos entre las nubes dejan ver los montes
+  matNubes.uniforms.det.value = c.alt < 5 ? 9 : c.alt < 40 ? 8 : 6; matNubes.uniforms.detCerca.value = vuelo ? 0 : 1; matNubes.uniforms.alba.value = vuelo ? 0 : 1 - suave(clamp((t - .6) / 2.4));
+  matNubes.uniforms.cob.value = vuelo ? .44 - .22 * suave(clamp((t - 3.2) / 1)) : .46 + .14 * suave(clamp((t - 1) / 2));   // al salir, huecos entre las nubes dejan ver los montes
   // la luna: del lado de noche, desde el suroeste de la cámara, alta ~40°
   lunaDir.copy(punto(c.lat - 32, c.lon - 30, 1)).normalize();
   const lun = vuelo ? .5 + .25 * suave(clamp((t - 3.2) / 1)) : .12;
   matTierra.uniforms.luna.value = lun; matNubes.uniforms.luna.value = lun * .8; parches.forEach(p => p.material.uniforms.luna.value = lun);
-  matAtm.uniforms.oro.value = vuelo ? .5 : 1.4 + 1.4 * suave(clamp((t - 3.4) / 1.4)) + .3 * suave(clamp((t - 6) / 3));
+  matAtm.uniforms.oro.value = vuelo ? .5 : (1.4 + 1.4 * suave(clamp((t - 3.4) / 1.4)) + .3 * suave(clamp((t - 6) / 3))) * (1 - .75 * (1 - suave(clamp((t - .6) / 2.4))));   // de madrugada, la bruma dorada aún no
   estrellas.material.opacity = clamp((c.alt - 20) / 80) * (vuelo ? .8 : .55);
   camara.fov = vuelo ? 42 : 40; camara.near = Math.max(.01, c.alt * .3); camara.updateProjectionMatrix();
   renderer.toneMappingExposure = vuelo ? 1.0 : 1.05;
@@ -312,7 +320,24 @@ window.draw = async (t) => {
   ctx.globalAlpha = 1; ctx.drawImage(renderer.domElement, 0, 0, W, H);
   if (!vuelo) {
     // al subir desde las nubes: velo blanco que se abre (la cámara sale de la capa)
-    const velo = 1 - suave(clamp(t / MARCAS.emerge)); if (velo > 0) { ctx.fillStyle = `rgba(250,236,220,${velo * .15})`; ctx.fillRect(0, 0, W, H); }
+    const alba = 1 - suave(clamp((t - .6) / 2.4));
+    if (alba > 0) {
+      // dónde cae el horizonte (el limbo) en la dirección del sol
+      const p = camara.position, pn = p.clone().normalize(), al = Math.asin(Math.min(1, R * 1.0012 / p.length()));
+      const tg = solDir.clone().sub(pn.clone().multiplyScalar(solDir.dot(pn))).normalize();
+      const v = pn.clone().negate().multiplyScalar(Math.cos(al)).add(tg.multiplyScalar(Math.sin(al)));
+      const hp = p.clone().add(v.multiplyScalar(p.length() * 2)).project(camara), hx = (hp.x + 1) / 2 * W, hy = clamp((1 - hp.y) / 2 * H, 0, H);
+      ctx.save();
+      let g = ctx.createLinearGradient(0, 0, 0, hy);
+      g.addColorStop(0, `rgba(12,22,48,${.92 * alba})`); g.addColorStop(.55, `rgba(38,58,98,${.85 * alba})`);
+      g.addColorStop(.88, `rgba(150,120,110,${.55 * alba})`); g.addColorStop(1, `rgba(240,170,90,${.5 * alba})`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, hy + 2);
+      ctx.globalCompositeOperation = 'screen';
+      g = ctx.createRadialGradient(hx, hy, 0, hx, hy, W * .55); g.addColorStop(0, `rgba(255,190,100,${.55 * alba})`);
+      g.addColorStop(.25, `rgba(230,140,70,${.22 * alba})`); g.addColorStop(1, 'rgba(200,110,60,0)');
+      ctx.setTransform(1, 0, 0, .28, 0, hy * .72); ctx.fillStyle = g; ctx.fillRect(0, -hy * 3 - 40, W, H * 8);   // todo el cuadro: sin cantos
+      ctx.restore();
+    }
     // el sol: crece mientras se acerca al limbo y estalla en el clímax (4,5 s); después queda pleno
     const fs = suave(clamp((t - 2.2) / (MARCAS.climax - 2.2))), estallido = Math.exp(-Math.pow((t - MARCAS.climax - .15) / .55, 2));
     dibujarSol(1.1 * fs + .55 * estallido + .35 * suave(clamp((t - 5.5) / 2)), 1.05 + .35 * estallido + .2 * suave(clamp((t - 5) / 3)));
