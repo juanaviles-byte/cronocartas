@@ -1,3 +1,69 @@
+# Bitácora — revisión del video de 84 s: Japón cerca, cierre al sol, Egipto y globo (8 de diciembre de 2026, noche)
+
+Video nuevo: `video/trailer-prueba-v4-720p.mp4` (84 s, 720p, música «Ignis» 75–159 s, sin efectos de sonido).
+Cada punto pasó por un subagente revisor (3 vueltas como máximo). Cuadros de cada vuelta en `revision4/<punto>/v1|v2|v3/`.
+
+## Error encontrado de paso (afectaba al video anterior)
+- En la configuración de Egipto, un comentario `//` quedó a mitad de línea y anulaba niebla, cielo, luz del sol,
+  exposición, gradación, viñeta y dunas. Por eso Egipto se veía lavado en el video v3. Corregido (el comentario va al final
+  de la línea). Regla desde ahora: nunca un `//` a mitad de línea en los objetos de configuración.
+
+## 1. Japón, cámara cerca (65–70 s)
+- Causa del 15 %: la medida tomaba una caja que incluía la explanada y los cedros (3,5 de ancho), no solo pagoda + torii.
+  Ahora la obra se fija a mano (`obraFija`: centro y ancho de pagoda + torii) y se pide 34 % del ancho (`fraccionObra`).
+- Medido por el revisor: pagoda + torii ocupan ≈41 % del ancho mientras se levantan. Después se abre al Fuji como antes.
+- El torii ya no se superpone con la pagoda (ángulo de cámara −58°/−64°) y se despejó el vano del torii (se quitaron los
+  cedros puestos a mano que quedaban detrás, en la línea de vista).
+- Revisor, vuelta 3: aprobado el vano y el ancho. Marcó un «salto de luz» en el cuadro 3.6: venía de una prueba intermedia
+  del cierre que movía el sol; ya revertido (verificado: sombras hacia la derecha en toda la toma).
+- **No resuelto (menor):** una copa oscura con forma de huevo en el bosque del fondo (arriba al centro, cuadro 3.6);
+  no alcancé a confirmar si es la copa de un árbol o un objeto suelto. Sin tocar.
+
+## 2. Cierre al sol en el cenit (75–80 s)
+- La cámara sube y cabecea hacia arriba en su propio acimut (el horizonte no gira). El sol del cierre está alto y por
+  delante: entra por el borde superior y baja hacia el centro; el Fuji sale por abajo.
+- Cielo dibujado: azul en los bordes, claro alrededor del sol; cubre también la franja de bruma del render bajo el
+  horizonte con una máscara suave (sin línea dura, sin banda gris pareja, sin salto de tono).
+- Sol con disco intenso, halo cálido y rayos suaves que crecen. Del azul se pasa al dorado (la zona cálida crece desde el
+  sol, con un anillo blanco cálido → celeste, nunca un gris) y destello blanco breve (≈0,25 s) en el clímax 79,5 s.
+- Logo, título, créditos y fundido en los mismos tiempos. El fondo dorado conserva el sol y los rayos detrás del logo.
+- Revisor, vuelta 3: **APROBADO** (todos los cuadros). Notas menores: el cuadro de 76,5 s es solo cielo azul (de tránsito);
+  los azules de los bordes quedaron algo menos profundos que «azul profundo», para no tener un salto de tono.
+
+## 3. Egipto, luz (53–59 s)
+- Sol a 40° desde el sur-suroeste (antes 55°): caras con luz y sombra distintas; sombras cortas detrás de las pirámides.
+- Arena más oscura (tinte de dunas), exposición 0,58, relleno de cielo bajado (0,20 → 0,12) para más contraste.
+- Subtítulo: banda oscura suave detrás del título; la banda se queda mientras el texto se desvanece.
+- Revisor, vuelta 3: **APROBADO**. Menores: en 55,4 s las caras de la pirámide a medio armar se distinguen poco; en 60,9 s,
+  mientras se desvanece, el subtítulo se lee «justo».
+
+## 4. Globo: tierras negras al acercarse (39 s y 48 s)
+- Causa: los tonos oscuros del Blue Marble (selvas, montañas) quedaban casi negros de cerca, y la noche era muy oscura.
+  Ahora se levantan los tonos oscuros de la tierra (máscara tierra/mar sacada del Blue Marble) y la noche es «de luna».
+- Nubes: se desvanecen hacia el limbo del globo, y la tierra rasante del borde se apaga hacia el fondo (sin franjas
+  estiradas). El anillo de la atmósfera se apaga gradualmente al bajar.
+- Revisor, vuelta 3: tierras negras resuelto. Quedaban trozos de nube estirados en el limbo; después de la vuelta 3 se
+  ensanchó el desvanecimiento y se oscureció el limbo (verificado por mí en cuadros, **sin cuarta vuelta del revisor**).
+
+## 5. Globo de cerca pixelado (36 s)
+- La cámara del viaje arranca más alta (no se ve la textura tan de cerca) y el paso de nubes cubre todo el cuadro al
+  empezar.
+- Revisor, vuelta 3: pedido cumplido. Quedaba una franja naranja estirada en el borde del globo: es Arabia vista de canto
+  en el limbo. Se corrigió con el oscurecimiento del limbo (punto 4), **sin cuarta vuelta del revisor**.
+
+## 6. Menores (12–13 s)
+- Franjas azules al bajar a México: eran la cara interior de la atmósfera vista de muy cerca; la atmósfera se oculta cerca
+  del suelo. Resuelto.
+- Gris azulado sin textura cerca de 13 s: la entrada en la nube es más corta (×1,15 del paso en vez de ×1,8), las cimas
+  iluminadas por la luna tienen más contraste y el tono es menos saturado (más nocturno).
+- Revisor, vuelta 3: **APROBADO**. Menor: la nube sigue difusa (sin bordes nítidos); por eso es corta.
+  En el video, el paso completo por la nube nocturna (subida del globo + bajada a Teotihuacan) dura ≈1,2 s, ahora con
+  zonas claras y oscuras; si todavía se lee como niebla, el siguiente paso sería acortar también la bajada de la escena.
+
+## Pendiente
+- Render final y sonido: en espera, como pediste.
+- Tu revisión del video v4.
+
 # Bitácora — nuevo orden, cierre hacia el sol y cámara cerca durante el armado (8 de diciembre de 2026, tarde)
 
 ## Lo pedido y lo hecho

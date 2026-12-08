@@ -663,7 +663,9 @@ function fuji() {
   edificios.push(torii(lista, sitio, { x: 24, z: 5, rot: -1.05, alto: 15, d0: 0, d1: .18 })); huellas.push([24, 5, 10, 10]); sobre.push(0);   // a un lado del camino, de frente a la cámara
   const lug = []; let s_ = 9;
   for (let i = 0; i < 16; i++) { const a = .15 + i * .2 + Math.sin(i * 7) * .08, rr = 24 + (i % 4) * 6; s_ = (s_ * 16807) % 2147483647;   // detrás y a los lados (el sur)
-    lug.push([Math.cos(a) * rr, Math.sin(a) * rr, 10 + (s_ % 6)]); }   // más bajos que la pagoda
+    const x = Math.cos(a) * rr, z = Math.sin(a) * rr, rx = x - 24, rz = z - 5, along = rx * -.5 + rz * .87, lat = Math.abs(rx * .87 + rz * .5);
+    if (along > -4 && lat < 11) continue;   // el vano del torii queda despejado (detrás de él, visto desde la cámara del armado)
+    lug.push([x, z, 10 + (s_ % 6)]); }   // más bajos que la pagoda
   cedros(lista, sitio, lug, 0).forEach((g, i) => { edificios.push(g); huellas.push([lug[i][0], lug[i][1], 3, 3]); sobre.push('libre'); });   // los árboles siguen el suelo
   return { grupo, lista, armar: k => animar(lista, k, 14), escala: ESC, edificios, sobre,
     huellas: huellas.map(([x, z, a, b]) => [x * ESC, z * ESC, a * ESC, b * ESC]) };
@@ -1315,7 +1317,7 @@ export async function construirParadas(three, util) {
       { modelo: 'palmera', alto: .62, paso: .14, verde: [.07, 1], brillo: [0, .64], agua: [.26, .42], pend: .8, prob: .5, semilla: 4 },   // a una copa de distancia del agua: ninguna sobre el cauce   // palmerales a la orilla del río y los canales
       { modelo: 'papiro', alto: .22, paso: .11, verde: [.03, 1], agua: [.05, .22], pend: 1, prob: .95, sombra: false, semilla: 5 } ],
       parcelas: { tipo: 'campo', R: 40, tam: .6, paso: .62, rot: .2, verde: [.095, 1], brillo: [0, .6], prob: .8, desnivel: .02, grupo: 2.6, umbral: .42, opacidad: .62, semilla: 9 } },
-    region: 'egipto', base: 'meseta', sol: [55, 320],   // pleno día niebla: 0xcbbfa4, cielo: 0xe8d9b8, suelo: 0x8a6a44, luzCielo: .2, luzSol: 7.5, agua: 0x2a5864, exterior: 0xcdb48a, densidadNiebla: .0018, exposicion: .48, gradacion: 'contrast(1.2) saturate(.95)', vineta: .3, dunas: 1.7,
+    region: 'egipto', base: 'meseta', sol: [40, 338], bandaTitulo: true, niebla: 0xcbbfa4, cielo: 0xe8d9b8, suelo: 0x8a6a44, luzCielo: .12, luzSol: 7.5, agua: 0x2a5864, exterior: 0xcdb48a, densidadNiebla: .0018, exposicion: .58, tonoObra: .86, gradacion: 'contrast(1.3) saturate(.95) brightness(.94)', vineta: .3, dunas: 1.7,   // pleno día, sol a 40° desde el sur-suroeste: caras con luz y sombra, sombras cortas
     cam: { claves: [   // ≈45° sobre las pirámides mientras se arman; al final se abre al desierto y al valle del Nilo (≈32°)
       { t: 0, ang: 100, dist: 90, alto: 70, fov: 34, mira: [-1, 1.5, 12] },
       { t: 4.4, ang: 92, dist: 100, alto: 76, fov: 34, mira: [-1, 1.5, 12] },
@@ -1323,12 +1325,13 @@ export async function construirParadas(three, util) {
     titulo: 'Nilo', fuente: 'OC Nilo', colorTitulo: '#F4E6C2', sub: 'Egipto · Pirámides de Guiza y la Esfinge' };
   if (!solo || solo === 'yokai') P.yokai = { ...fuji(), lon: 138.80, lat: 35.485,   // Fujiyoshida, en la falda norte del Fuji
     // bosque denso de cedros (sugi) y pinos en las laderas; arrozales en el fondo plano del valle
-    vegetacion: { R: 24, ralo: 12, margen: .15, especies: [
+    vegetacion: { R: 24, ralo: 12, margen: .45, especies: [   // claro alrededor de la pagoda y el torii
       { modelo: 'sugi', alto: .14, paso: .1, alt: [1.25, 2.9], pend: 3, verde: [.16, 1], denso: .6, prob: .9, semilla: 3 },
       { modelo: 'pino', alto: .13, paso: .16, alt: [1.0, 3.0], pend: 3, verde: [.12, 1], prob: .45, semilla: 5 } ],
       parcelas: { tipo: 'arrozal', R: 18, tam: .26, paso: .25, rot: .35, alt: [0, 1.3], verde: [.13, 1], prob: .85, desnivel: .008, grupo: 2.2, umbral: .63, opacidad: .35, semilla: 9 } },
     region: 'japon', base: 'meseta', nivelMedio: true, transicion: 1.2, hundir: 0, sol: [45, 40], gradacion: 'saturate(1.12) contrast(1.05)', niebla: 0xb9c6d2, cieloPlano: true, densidadNiebla: .002, cielo: 0xc6d4e2, suelo: 0x4b5a3a, luzCielo: .8, luzSol: 6.8, exposicion: 1.05,
     construccion: [.2, 3.6], sombra: 22, aoRadio: .12,
+    obraFija: [.46, .3, .1, 1.65], fraccionObra: .34,   // pagoda + torii (x, y, z respecto de la pagoda; ancho): ocupan ≥30 % del cuadro mientras se levantan
     // de mañana; el sol sube hasta el cenit. Al terminar, la cámara sube desde el Fuji hacia el sol (el cierre)
     luces: [
       { t: 0, sol: [42, 105], colorSol: 0xfff0dc, luzSol: 7.2, cielo: 0xd0dce8, luzCielo: 1.0, niebla: 0xc4ced6, exposicion: 1.15,
@@ -1338,8 +1341,8 @@ export async function construirParadas(three, util) {
       { t: 13.0, sol: [87, 175], colorSol: 0xfffaf2, luzSol: 7.8, cielo: 0xd8e2ee, luzCielo: 1.0, niebla: 0xccd6de, exposicion: 1.12,
         cupula: { cenit: 0x7898c4, horiz: 0xc6d2de, bajo: 0xbec9d4, brillo: 0xfff6e4, anchoBrillo: .25, altoBrillo: .25, fuerza: 1.2, disco: 1, estrellas: 0 } } ],
     cam: { claves: [   // t (s), ángulo, distancia, altura, lente, punto mirado (respecto de la pagoda)
-      { t: 0, ang: -24, dist: 23, alto: 23, fov: 34, mira: [0, .7, 0] },             // ≈45° sobre la pagoda mientras se arma (altura mínima de la regla)
-      { t: 3.9, ang: -40, dist: 23, alto: 22.5, fov: 34, mira: [0, .78, 0] },
+      { t: 0, ang: -58, dist: 23, alto: 23, fov: 34, mira: [0, .7, 0] },             // de lado: el torii a la derecha de la pagoda, sin taparla             // ≈45° sobre la pagoda mientras se arma (altura mínima de la regla)
+      { t: 3.9, ang: -64, dist: 23, alto: 22.5, fov: 34, mira: [0, .78, 0] },
       { t: 7.8, ang: -54, dist: 30, alto: 17, fov: 28, mira: [-1, 2.2, 8] },         // se abre hacia el Fuji (≈25°)
       { t: 9.6, ang: -8.4, dist: 30.7, alto: 4.5, fov: 30, mira: [-5.8, 3.85, 12.4] } ] },  // el Fuji de frente; desde aquí la cámara sube hacia el sol del cenit
     titulo: 'Yōkai', fuente: 'OC Yokai', colorTitulo: '#F3E9E4', sub: 'Japón · Pagoda y torii al pie del Fuji' };

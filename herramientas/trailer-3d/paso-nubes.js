@@ -43,7 +43,7 @@ function capa(sem, n = 384) {
     for (let o = 0; o < 5; o++) { f += a * r(x * s + o * 17.3, y * s + o * 9.1); a *= .5; s *= 2.03; }
     const dx = x / n - .5, dy = y / n - .5, borde = Math.max(0, 1 - Math.pow(Math.hypot(dx, dy) * 2.05, 3));
     const al = Math.max(0, Math.min(1, (f - .42) / .22)) * borde, i = (y * n + x) * 4;
-    const luz = 200 + 55 * Math.max(0, Math.min(1, (f - .45) / .3));   // núcleos más claros, bordes algo grises
+    const luz = 60 + 195 * Math.pow(Math.max(0, Math.min(1, (f - .42) / .24)), .8);   // núcleos claros, bordes en sombra: la nube tiene forma también de noche
     d.data[i] = d.data[i + 1] = d.data[i + 2] = luz; d.data[i + 3] = al * 255;
   }
   g.putImageData(d, 0, 0); return c;
@@ -57,7 +57,9 @@ export function crearPasoNubes(W, H) {
   const cache = new Map();
   const tenidas = tinte => { const key = tinte.join(','); if (cache.has(key)) return cache.get(key);
     const v = capas.map(cp => { const c = document.createElement('canvas'); c.width = cp.width; c.height = cp.height; const g = c.getContext('2d');
-      g.drawImage(cp, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${tinte})`; g.fillRect(0, 0, c.width, c.height);
+      // de noche (tinte oscuro) los topes de las nubes reciben la luna: más claros que el fondo, así la nube tiene forma
+      const lum = (tinte[0] + tinte[1] + tinte[2]) / 3, alza = lum < 110 ? 2.6 : 1, tt = tinte.map(v => Math.min(255, (lum < 110 ? lum + (v - lum) * .6 : v) * alza | 0));   // de noche, algo menos saturado (más nocturno, menos lila)
+      g.drawImage(cp, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${tt})`; g.fillRect(0, 0, c.width, c.height);
       g.globalCompositeOperation = 'destination-in'; g.drawImage(cp, 0, 0); return c; });
     cache.set(key, v); return v; };
   // tinte: [r,g,b] de las nubes (iluminadas por el momento del día)
@@ -68,7 +70,8 @@ export function crearPasoNubes(W, H) {
     og.clearRect(0, 0, W, H);
     // velo de fondo: en el corte cubre todo
     og.globalCompositeOperation = 'source-over';
-    og.fillStyle = `rgba(${r * .86 | 0},${g * .86 | 0},${b * .88 | 0},${Math.pow(k, 2.2)})`; og.fillRect(0, 0, W, H);
+    const os = (r + g + b) / 3 < 110 ? .55 : .78;   // de noche el fondo de la nube más oscuro que sus topes con luna
+    og.fillStyle = `rgba(${r * os | 0},${g * os | 0},${b * (os + .04) | 0},${Math.pow(k, 2.2)})`; og.fillRect(0, 0, W, H);
     // capas que vienen hacia la cámara (zoom desde el centro, cada una girada)
     const L = capas.length, tc = tenidas(tinte);
     for (let i = 0; i < L; i++) {

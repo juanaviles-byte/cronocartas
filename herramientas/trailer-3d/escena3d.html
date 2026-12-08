@@ -213,7 +213,7 @@ function laderas(mat, rio = null) {
           float cresta = sin( dot( pd, vec2( 0.82, 0.57 ) ) * 2.6 + w1 * 9.0 ) * 0.5 + 0.5;          // cordones de dunas
           float onda = sin( dot( pd, vec2( 0.6, 0.8 ) ) * 11.0 + w2 * 6.0 ) * 0.5 + 0.5;            // ondulaciones
           relieveH += arena * dunas * ( pow( cresta, 2.5 ) * 1.4 + onda * 0.35 + ( w1 - 0.5 ) * 1.2 );
-          diffuseColor.rgb = mix( cs, cs * vec3( 0.93, 0.92, 0.95 ), arena * dunas * 0.6 );   // la arena menos amarilla
+          diffuseColor.rgb = mix( cs, cs * vec3( 0.84, 0.82, 0.86 ), min( 1.0, arena * dunas * 0.6 ) );   // la arena menos amarilla
         }
         // detalle del suelo de cerca (pasto, grava, tierra): solo a pocos pasos de la cámara, se apaga con la distancia
         float cerca = 1.0 - smoothstep( detCerca.x, detCerca.y, length( vPosW - cameraPosition ) );
@@ -613,9 +613,14 @@ async function iniciar() {
       caja.union(bx); });
     if (roca && roca.malla.visible) caja.expandByObject(roca.malla);
     const tam = caja.getSize(new THREE.Vector3()); ps.obra = { centro: caja.getCenter(new THREE.Vector3()), ancho: Math.max(tam.x, tam.z) };
+    // obra fijada a mano (Japón: solo la pagoda y el torii, sin la explanada ni los cedros que la rodean)
+    if (ps.obraFija) { const [ox, oy, oz, an] = ps.obraFija; ps.obra = { centro: new THREE.Vector3(pos.x + ox, pos.y + oy, pos.z + oz), ancho: an }; }
     window.obra = [ps.obra.ancho, ps.obra.centro.toArray()];
+    window.piezasObra = () => { firma(30); const r = []; ps.grupo.traverse(o => { if (!(o.isMesh && o.visible)) return; bx.setFromObject(o); if (bx.isEmpty()) return;
+      const c_ = bx.getCenter(new THREE.Vector3()), t_ = bx.getSize(new THREE.Vector3()); r.push([o.name || o.type, +(c_.x - pos.x).toFixed(2), +(c_.z - pos.z).toFixed(2), +t_.x.toFixed(2), +t_.y.toFixed(2), +t_.z.toFixed(2)]); }); return JSON.stringify(r); };
     firma(0); }
   await logo.decode().catch(() => {});
+  if (ps.tonoObra) { const vistos = new Set(); ps.grupo.traverse(o => { if (!o.isMesh) return; [].concat(o.material).forEach(m => { if (m && m.color && !vistos.has(m)) { vistos.add(m); m.color.multiplyScalar(ps.tonoObra); } }); }); }
   pasoNubes = crearPasoNubes(W, H);
   window.listo = true;
 }
@@ -632,26 +637,71 @@ const logo = new Image(); logo.src = 'logo.webp';
 const ES_CIERRE = PARADA === CIERRE.parada;
 const [T_INI, T_FIN] = TRAMOS_PARADA[PARADA] || [0, 8.2], TINTE = TINTES[PARADA] || { inicio: [200, 205, 215], fin: [200, 205, 215] };
 const mira = new THREE.Vector3();
-// cierre: la luz del sol del cenit llena el cuadro (clímax de la música); aparecen el logo, el título y los créditos
-function dibujarCierre(u) {
-  const CL = CIERRE.climax, L = ease(clamp((u - (T_FIN + .6)) / (CL - T_FIN - .6))), post = ease(clamp((u - CL) / 1.4));
-  const flash = Math.exp(-Math.pow((u - CL - .05) / .4, 2));
-  let sx = W / 2, sy = H * .35;
-  if (ps_ && ps_.dirCieloSol) { const sp = ps_.dirCieloSol.clone().multiplyScalar(800).add(camara.position).project(camara);
-    if (sp.z < 1) { sx = (sp.x + 1) / 2 * W; sy = (1 - sp.y) / 2 * H; } }
-  // el centro de la luz va hacia el centro del cuadro al llegar al clímax
-  sx = lerp(sx, W / 2, post); sy = lerp(sy, H * .4, post);
-  ctx.save();
-  // antes del clímax: el resplandor crece desde el sol
-  const r = W * (.1 + 1.7 * L * L);
-  let g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r);
-  g.addColorStop(0, `rgba(255,253,244,${Math.min(1, .55 + .45 * L)})`); g.addColorStop(.3, `rgba(255,240,206,${.75 * L})`); g.addColorStop(1, 'rgba(255,220,160,0)');
+// cierre: la cámara sube desde el Fuji y se inclina hacia el sol en lo alto. El cielo (dibujado aquí, sobre el horizonte)
+// va del azul profundo en los bordes al claro alrededor del sol; el sol crece (disco, halo cálido, rayos suaves), el cuadro
+// pasa del azul al dorado y en el clímax (79,5 s del tráiler) hay un destello blanco breve; después, el campo dorado con el
+// sol detrás del logo, el título y los créditos.
+function solCierre(sx, sy, k, giro) {
+  ctx.save(); ctx.globalCompositeOperation = 'screen';
+  // rayos suaves (cuñas difuminadas: desenfoque fuerte, sin bordes de clip-art)
+  ctx.filter = 'blur(14px)';
+  const n = 14, largo = W * (.25 + .75 * k);
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + giro + (i % 2) * .09, an = .045 + (i % 3) * .015, l = largo * (.7 + .3 * ((i * 7) % 5) / 4);
+    const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, l); g.addColorStop(0, `rgba(255,236,190,${.32 * k})`); g.addColorStop(.4, `rgba(255,214,140,${.12 * k})`); g.addColorStop(1, 'rgba(255,200,120,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.arc(sx, sy, l, a - an, a + an); ctx.closePath(); ctx.fill(); }
+  ctx.filter = 'none';
+  // halo cálido
+  let g = ctx.createRadialGradient(sx, sy, 0, sx, sy, W * (.12 + .5 * k * k));
+  g.addColorStop(0, `rgba(255,236,190,${.85 * k})`); g.addColorStop(.25, `rgba(255,206,130,${.45 * k})`); g.addColorStop(1, 'rgba(255,180,100,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = `rgba(255,248,232,${Math.pow(L, 5) * .97})`; ctx.fillRect(0, 0, W, H);
-  // después: un campo de luz dorada (claro en el centro, ámbar hacia los bordes) donde se leen el logo y el título
-  if (post > 0) { g = ctx.createRadialGradient(sx, sy, 0, sx, sy, W * .75); g.addColorStop(0, 'rgba(255,240,208,1)'); g.addColorStop(.45, 'rgba(232,178,104,1)'); g.addColorStop(1, 'rgba(96,52,20,1)');
-    ctx.globalAlpha = post; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
-  if (flash > .01) { ctx.fillStyle = `rgba(255,255,255,${flash * .9})`; ctx.fillRect(0, 0, W, H); }
+  // disco intenso
+  const r = 16 + 26 * k; g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r * 2.2);
+  g.addColorStop(0, 'rgba(255,255,252,1)'); g.addColorStop(.4, 'rgba(255,250,236,1)'); g.addColorStop(.55, `rgba(255,232,180,${.7})`); g.addColorStop(1, 'rgba(255,210,140,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, r * 2.2, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+let lienzoCielo = null;
+function dibujarCierre(u) {
+  const CL = CIERRE.climax, post = ease(clamp((u - CL) / .9));
+  let sx = W / 2, sy = H * .3;
+  if (ps_ && (ps_.solCierre || ps_.dirCieloSol)) { const sp = (ps_.solCierre || ps_.dirCieloSol).clone().multiplyScalar(800).add(camara.position).project(camara);
+    if (sp.z < 1) { sx = (sp.x + 1) / 2 * W; sy = (1 - sp.y) / 2 * H; } else sy = -H; }
+  sx = lerp(sx, W / 2, post); sy = lerp(sy, H * .3, post);
+  // fila del horizonte (sube la cámara: el Fuji y el suelo salen por abajo)
+  const dir = new THREE.Vector3(); camara.getWorldDirection(dir); const inc = Math.asin(clamp(-dir.y, -1, 1));
+  const yH = clamp(H / 2 - Math.tan(inc) / Math.tan(THREE.MathUtils.degToRad(camara.fov / 2)) * H / 2, -H, 2 * H);
+  ctx.save();
+  // cielo: azul profundo en los bordes, claro alrededor del sol (reemplaza el cielo gris del render al mirar hacia arriba)
+  const aCielo = ease(clamp((u - T_FIN) / 1.0));
+  // del azul al dorado: la zona cálida alrededor del sol se agranda hasta llenar el cuadro (nunca se mezcla azul con oro: sin grises)
+  const oro = ease(clamp((u - (CL - 1.6)) / 1.6));
+  // (el degradado alcanza el borde superior aunque el sol todavía esté fuera de cuadro, arriba)
+  if (aCielo > 0 && yH > 0) { const rad = Math.max(W * 1.15, Math.hypot(W / 2 - sx, H / 2 - sy) + W * .7), g = ctx.createRadialGradient(sx, sy, 0, sx, sy, rad), f = .08 + .92 * oro;
+    g.addColorStop(0, 'rgba(255,248,228,1)'); g.addColorStop(f * .22, 'rgba(253,226,170,1)'); g.addColorStop(f * .65, 'rgba(242,182,98,1)'); g.addColorStop(f, 'rgba(222,152,72,1)');
+    // entre el oro y el azul, un anillo claro (blanco cálido → celeste): nunca un tono sucio
+    if (f < .97) { g.addColorStop(Math.min(.985, f + .04), 'rgba(252,238,214,1)'); g.addColorStop(Math.min(.99, f + .1), 'rgba(184,216,246,1)');
+      if (f + .3 < 1) g.addColorStop(f + .3, 'rgba(96,140,208,1)'); g.addColorStop(1, 'rgba(62,100,170,1)'); }
+    // el cielo cubre también la franja clara de bruma del render bajo el horizonte y se desvanece hasta el último plano de tierra
+    // (máscara suave: sin escalón entre el cielo y la bruma)
+    const cc = lienzoCielo || (lienzoCielo = Object.assign(document.createElement('canvas'), { width: W, height: H })), cx = cc.getContext('2d');
+    cx.globalCompositeOperation = 'source-over'; cx.clearRect(0, 0, W, H); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    const bajo = yH + H * .085, m = cx.createLinearGradient(0, yH - H * .01, 0, bajo); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+    cx.globalCompositeOperation = 'destination-in'; cx.fillStyle = m; cx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.globalAlpha = aCielo; ctx.drawImage(cc, 0, 0); ctx.restore();
+    // el horizonte se funde: bruma celeste suave a ambos lados (sin línea dura)
+    // (claridad ancha y pareja: del azul del cielo a la bruma lejana, que es del mismo tono que el último plano de tierra)
+    if (yH < H * 1.2) { const a0 = yH - H * .4, a1 = yH + H * .14, gb = ctx.createLinearGradient(0, a0, 0, a1), z = (yH - a0) / (a1 - a0);
+      gb.addColorStop(0, 'rgba(150,178,212,0)'); gb.addColorStop(z * .55, `rgba(150,178,212,${.28 * aCielo})`); gb.addColorStop(z, `rgba(150,174,198,${.62 * aCielo})`);
+      gb.addColorStop(z + (1 - z) * .45, `rgba(130,156,176,${.4 * aCielo})`); gb.addColorStop(1, 'rgba(120,148,166,0)'); ctx.fillStyle = gb; ctx.fillRect(0, a0, W, a1 - a0); } }
+  // el sol crece
+  const k = .25 + .75 * ease(clamp((u - T_FIN - .3) / (CL - T_FIN - .3)));
+  const campo = (al) => { const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, W * .85); g.addColorStop(0, 'rgba(255,240,206,1)'); g.addColorStop(.35, 'rgba(244,196,118,1)');
+    g.addColorStop(.75, 'rgba(184,112,44,1)'); g.addColorStop(1, 'rgba(96,50,18,1)'); ctx.globalAlpha = al; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; };
+  if (post > 0) campo(post);   // después del clímax: el campo dorado (claro al centro, ámbar en los bordes)
+  solCierre(sx, sy, k * (1 - .45 * post), u * .05);
+  // destello blanco breve en el clímax (≈0,25 s)
+  const flash = Math.exp(-Math.pow((u - CL) / .1, 2));
+  if (flash > .01) { ctx.fillStyle = `rgba(255,255,252,${flash})`; ctx.fillRect(0, 0, W, H); }
   // logo, título y créditos
   const aL = ease(clamp((u - CIERRE.logo) / 1.0));
   if (aL > 0) { ctx.globalAlpha = aL; ctx.shadowColor = 'rgba(120,60,10,.5)'; ctx.shadowBlur = 40;
@@ -696,7 +746,7 @@ window.draw = (t) => {
   }
   // mientras se levanta, la construcción ocupa al menos un 30 % del ancho del cuadro; luego la cámara se abre al paisaje
   if (ps.obra) { const [c0_, cd_] = ps.construccion || [.5, 4.5], w = 1 - ease(clamp((u - (c0_ + cd_)) / 2.2));
-    if (w > 0) { const hf = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camara.fov / 2)) * W / H), dReq = ps.obra.ancho / (2 * .3 * Math.tan(hf / 2));
+    if (w > 0) { const hf = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camara.fov / 2)) * W / H), dReq = ps.obra.ancho / (2 * (ps.fraccionObra || .3) * Math.tan(hf / 2));
       const v = camara.position.clone().sub(ps.obra.centro), d = v.length();
       if (d > dReq) { camara.position.copy(ps.obra.centro).addScaledVector(v, lerp(1, dReq / d, w)); mira.lerp(ps.obra.centro, .5 * w); } } }
   // paso por las nubes: al empezar la cámara viene bajando desde la capa de nubes; al terminar sube hacia ellas
@@ -706,11 +756,15 @@ window.draw = (t) => {
   if (ps.luces) aplicarLuz(ps, pos, u);
   // cierre (Japón): al terminar, la cámara sube desde el Fuji y gira hacia el sol en el cenit
   if (ES_CIERRE && u > T_FIN && ps.dirCieloSol) {
-    const e = ease(clamp((u - T_FIN) / (CIERRE.climax - T_FIN))), sd = ps.dirCieloSol.clone().normalize();
+    // el sol del cierre está alto (78°) y por delante: al inclinarse la cámara hacia arriba entra por el borde superior y baja
+    // hacia el centro; el Fuji sale por abajo. La cámara cabecea en su propio acimut (sin girar el horizonte).
+    const e = ease(clamp((u - T_FIN) / (CIERRE.climax - .6 - T_FIN)));
     camara.position.y += (camara.position.y - pos.y) * 2.5 * e;
-    const f0 = mira.clone().sub(camara.position).normalize(), fh = new THREE.Vector3(f0.x, 0, f0.z).normalize();
-    const f = f0.clone().lerp(sd, e).normalize();
-    camara.up.set(0, 1, 0).lerp(fh, clamp(e * 1.3)).normalize(); camara.lookAt(camara.position.clone().add(f));
+    const f0 = mira.clone().sub(camara.position).normalize(), fh = new THREE.Vector3(f0.x, 0, f0.z).normalize(), UP = new THREE.Vector3(0, 1, 0);
+    const el = THREE.MathUtils.degToRad(78), p0 = Math.asin(f0.y), p = lerp(p0, el - THREE.MathUtils.degToRad(6), e);
+    ps.solCierre = fh.clone().multiplyScalar(Math.cos(el)).addScaledVector(UP, Math.sin(el));
+    const f = fh.clone().multiplyScalar(Math.cos(p)).addScaledVector(UP, Math.sin(p));
+    camara.up.copy(UP); camara.lookAt(camara.position.clone().add(f));
   }
   cupula.position.copy(camara.position);
   if (agua.material.normalMap) agua.material.normalMap.offset.set(t * .004, t * .002);
@@ -750,6 +804,11 @@ window.draw = (t) => {
   // título: entra con la primera pieza y una luz suave; se va antes de subir a las nubes
   const tT = Math.max(ps.tTitulo ?? 1, T_INI + PASO + .15), aT =   // nunca entre las nubes: con la primera pieza que se ve
    ease(clamp((u - tT) / .9)) * (1 - ease(clamp((u - (T_FIN - 1.0)) / .7)));
+  const aB = ps.bandaTitulo ? ease(clamp((u - tT) / .9)) * (1 - ease(clamp((u - (T_FIN - .45)) / .4))) : 0;
+  if (aB > 0) {
+    { // fondo claro (arena): una banda oscura suave detrás del título y el subtítulo; se queda mientras el texto se va (siempre se lee)
+      const bt = ctx.createRadialGradient(420, 215, 40, 420, 215, 720); bt.addColorStop(0, `rgba(20,12,4,${.62 * aB})`); bt.addColorStop(.6, `rgba(20,12,4,${.35 * aB})`); bt.addColorStop(1, 'rgba(20,12,4,0)');
+      ctx.save(); ctx.setTransform(SAL, 0, 0, SAL * .42, 0, SAL * 215 * .58); ctx.fillStyle = bt; ctx.fillRect(-300, -400, 1400, 1300); ctx.restore(); } }
   if (aT > 0) {
     texto(ps.titulo, 120, 190, { fuente: `"${ps.fuente}", Georgia, serif`, tam: 112, alfa: aT, color: ps.colorTitulo });
     texto(ps.sub, 124, 250, { tam: 38, alfa: aT * .9 * ease(clamp((u - tT - .4) / .9)), sep: 3 });
