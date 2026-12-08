@@ -145,3 +145,8 @@
 - `globo.html?tramo=viaje&de=<parada>&a=<parada>&dur=4.16`: un viaje. `globo.html?tramo=cierre`: el cierre de 9 s.
 - `video/render.py` lee `linea-de-tiempo.json` y renderiza cada tramo a 1280×720 y 30 cuadros/s; `video/armar.sh` une
   los cuadros en orden, corta la música (75–159 s) y arma `trailer-prueba-84s-720p.mp4`.
+
+## Orden nuevo y cierre hacia el sol (8 de diciembre, tarde)
+- `paso-nubes.js` define también `ORDEN` (el recorrido), `CIERRE` (tiempos locales del cierre en Yōkai) y `CREDITOS`.
+- El cierre se dibuja en `escena3d.html?parada=yokai` después de su tiempo 9,6 (hasta 17,5).
+- `focoRadio` en una parada limita la «obra» a las piezas cercanas al centro (la cámara se acerca a esa pieza).

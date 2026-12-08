@@ -16,7 +16,7 @@ html, body { margin: 0; background: #000; }
 //               de la Tierra; el sol aparece sobre el horizonte, pleno, con rayos, halo y la atmósfera encendida en dorado.
 //               Las paradas visibles desde ahí brillan como puntos de luz; encima, el logo y el título; abajo, los créditos.
 import * as THREE from 'three';
-import { crearPasoNubes, TINTES, PASO } from './paso-nubes.js';
+import { crearPasoNubes, TINTES, PASO, ORDEN } from './paso-nubes.js';
 
 const W = 1920, H = 1080, QS = new URLSearchParams(location.search);
 const SS = +(QS.get('ss') || 2), SAL = +(QS.get('sal') || 1), TRAMO = QS.get('tramo') || 'cierre';
@@ -278,12 +278,13 @@ const solSobreLimbo = window.solSobreLimbo = () => { const p = camara.position, 
 // las nubes. En los dos extremos el paso por las nubes es el mismo que dibuja la escena de la parada (paso-nubes.js).
 // cierre (0–9 s; tráiler 75–84): sale de las nubes sobre China al alba y sube en un solo movimiento hasta la órbita mirando
 // al este; 4,5 s el sol estalla sobre el limbo (clímax de la música, tráiler 79,5 s); logo, título, créditos; fundido.
-const NOMBRES = ['olimpo', 'nilo', 'yokai', 'asgard', 'quintosol', 'jade'];
-const DE = QS.get('de') || 'olimpo', A_ = QS.get('a') || 'nilo', DUR = +(QS.get('dur') || 4.16);
+const NOMBRES = ['olimpo', 'nilo', 'yokai', 'asgard', 'quintosol', 'jade'];   // índices de PARADAS (lat, lon)
+const RECORRIDO = ORDEN;   // orden del tráiler: la línea de luz sigue este recorrido
+const DE = QS.get('de') || 'olimpo', A_ = QS.get('a') || 'nilo', DUR = +(QS.get('dur') || 4.5);
 // sol de cada viaje: subsolar (lat, lon) al salir y al llegar; la longitud baja (el sol va al oeste) para que la luz de
 // cada parada coincida con la de su escena (día, ocaso, noche, antes del alba, alba)
-const SOL_VIAJE = { 'olimpo-nilo': [15, 42, 15, 36], 'nilo-yokai': [15, 80, 15, 95], 'yokai-asgard': [-10, 50, -20, -150],
-  'asgard-quintosol': [-20, -150, -20, -356], 'quintosol-jade': [-20, -4, -20, -158] };
+const SOL_VIAJE = { 'asgard-quintosol': [-20, -150, -20, -356], 'quintosol-jade': [-20, -4, -20, -158],
+  'jade-olimpo': [-20, -158, 10, -270], 'olimpo-nilo': [10, 90, 15, 45], 'nilo-yokai': [15, 45, 20, 182] };
 const CIERRE = [
   { t: 0, lat: 32.2, lon: 110.6, alt: .5, baja: .16, sla: -20, slo: -156, sobre: -.9 },
   { t: 2.6, lat: 34, lon: 100, alt: 11, baja: .3, sla: -20, slo: -150, sobre: -.25 },
@@ -308,8 +309,8 @@ function dibujarRuta(desde, hasta, f, alfa) {
     for (let i = 0; i <= n; i++) { const g = f0 + (f1 - f0) * i / n, q = slerp(A, B, g).multiplyScalar(R * 1.004); if (!vis(q)) { dentro = false; continue; }
       const s_ = q.project(camara), x = (s_.x + 1) / 2 * W, y = (1 - s_.y) / 2 * H; if (dentro) ctx.lineTo(x, y); else { ctx.moveTo(x, y); dentro = true; } }
     ctx.stroke(); ctx.restore(); };
-  const i1 = NOMBRES.indexOf(desde);
-  for (let i = 0; i < i1; i++) trazo(dirDe(NOMBRES[i]), dirDe(NOMBRES[i + 1]), 0, 1, 2.2, `rgba(255,200,120,${.35 * alfa})`, 8);
+  const i1 = RECORRIDO.indexOf(desde);
+  for (let i = 0; i < i1; i++) trazo(dirDe(RECORRIDO[i]), dirDe(RECORRIDO[i + 1]), 0, 1, 2.2, `rgba(255,200,120,${.35 * alfa})`, 8);
   const A = dirDe(desde), B = dirDe(hasta);
   if (f > 0) { trazo(A, B, 0, f, 3.4, `rgba(255,226,170,${.95 * alfa})`, 22);
     const q = slerp(A, B, f).multiplyScalar(R * 1.004);   // la cabeza de la línea: un punto de luz

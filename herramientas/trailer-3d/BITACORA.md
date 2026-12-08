@@ -1,3 +1,35 @@
+# Bitácora — nuevo orden, cierre hacia el sol y cámara cerca durante el armado (8 de diciembre de 2026, tarde)
+
+## Lo pedido y lo hecho
+1. **Orden nuevo** (la rueda de ventajas desde Asgard): Asgard → Quinto Sol → Jade → Olimpo → Nilo → Yōkai.
+   El arco de luz:
+   - Asgard: noche, con aurora y fogón (sin cambios).
+   - Quinto Sol: antes del alba, con el primer resplandor (sin cambios).
+   - Jade: amanecer con niebla (sin cambios).
+   - Olimpo: de mañana. Sol a 24° desde el este (antes 17° desde el oeste-noroeste).
+   - Nilo: pleno día. Sol a 55° (antes 28°), exposición bajada de 0,64 a 0,48 para compensar.
+   - Yōkai: el sol sube de 42° hasta el cenit (87°). Quité el ocaso detrás del Fuji.
+2. **Cierre desde Japón**: al terminar la parada, la cámara está frente al Fuji, sube y gira hacia el sol en el cenit.
+   Un resplandor crece desde el sol hasta llenar el cuadro. En el clímax (154,5 s de la pieza = 79,5 s del tráiler) hay un
+   destello blanco y queda un campo de luz dorada: claro en el centro y ámbar hacia los bordes. Sobre él aparecen el logo
+   de Cronocartas (79,6 s), «El Ocaso de los Dioses» (80,4 s) y los créditos (81,1 s), y el cuadro funde a negro de 83,2
+   a 84 s. Reemplaza el cierre desde la órbita, que queda en `globo.html` pero ya no se usa.
+3. **Cámara cerca durante el armado**: mientras se levanta, la construcción ocupa al menos un 30 % del ancho del cuadro.
+   La cámara se acerca a la obra por la misma línea de vista y, al terminar el armado, se abre al paisaje en 2,2 s.
+   - Reemplaza la regla anterior de nitidez del terreno: de cerca, la imagen satelital se ve más blanda.
+   - La obra se mide al cargar: su caja terminada. En Teotihuacan se toma solo la Pirámide del Sol (`focoRadio`), no
+     toda la ciudad.
+   - Grecia y Egipto ya cumplían la medida, así que casi no cambian.
+4. **Viajes y línea dorada** en el nuevo orden, de 4,5 s cada uno. El sol de cada viaje sigue el arco de luz.
+   - En el viaje de Egipto a Japón el sol avanza hacia el este para que el viaje siga de día: es un tiempo invertido
+     que no se nota.
+   - `linea-de-tiempo.json` quedó con los tramos, la luz de cada parada y las marcas (ocaso.ogg de 75 a 159 s).
+
+## Sin revisor esta vuelta
+- Lo revisé con cuadros sueltos de cada parada, de los viajes y del cierre. No hubo subagentes revisores en esta vuelta.
+
+---
+
 # Bitácora — viajes entre paradas y video de 84 s (8 de diciembre de 2026, tarde)
 
 ## Lo pedido y lo hecho

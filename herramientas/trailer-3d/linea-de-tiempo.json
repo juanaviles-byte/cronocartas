@@ -1,6 +1,14 @@
 {
  "duracion": 84.0,
  "fps": 30,
+ "orden": [
+  "asgard",
+  "quintosol",
+  "jade",
+  "olimpo",
+  "nilo",
+  "yokai"
+ ],
  "musica": {
   "archivo": "audio/ocaso.ogg",
   "desde": 75.0,
@@ -11,78 +19,36 @@
  },
  "marcas": [
   {
-   "musica": 150.5,
-   "trailer": 75.5,
-   "uso": "el cierre sale de las nubes (cierre 0,5 s)"
-  },
-  {
    "musica": 154.5,
    "trailer": 79.5,
-   "uso": "CLÍMAX: el sol estalla sobre el limbo (cierre 4,5 s)"
+   "uso": "CLÍMAX: la cámara entra en la luz del sol del cenit sobre el Fuji (Yōkai, local 13,0 s); aparece el logo"
+  },
+  {
+   "trailer": 80.3,
+   "uso": "«El Ocaso de los Dioses»"
+  },
+  {
+   "trailer": 81.0,
+   "uso": "créditos"
+  },
+  {
+   "trailer": [
+    83.2,
+    84.0
+   ],
+   "uso": "fundido a negro"
   }
  ],
- "transiciones": "Cortes secos tapados por el paso de nubes (paso-nubes.js): la parada sube 0,6 s hasta cubrir el cuadro y el viaje (o el cierre) empieza en la misma nube; al llegar, igual a la inversa.",
+ "luz": {
+  "asgard": "noche (aurora y fogón)",
+  "quintosol": "antes del alba, primer resplandor",
+  "jade": "amanecer con niebla",
+  "olimpo": "mañana",
+  "nilo": "pleno día",
+  "yokai": "el sol sube hasta el cenit"
+ },
+ "transiciones": "Cortes secos tapados por el paso de nubes (paso-nubes.js): la parada sube 0,6 s hasta cubrir el cuadro y el viaje empieza en la misma nube; al llegar, igual a la inversa. Japón no sube a las nubes: termina en el cierre.",
  "tramos": [
-  {
-   "tramo": "grecia",
-   "pagina": "escena3d.html?parada=olimpo",
-   "local": [
-    0,
-    8.8
-   ],
-   "desde": 0.0,
-   "hasta": 8.8
-  },
-  {
-   "tramo": "viaje olimpo→nilo",
-   "pagina": "globo.html?tramo=viaje&de=olimpo&a=nilo&dur=4.16",
-   "local": [
-    0,
-    4.16
-   ],
-   "desde": 8.8,
-   "hasta": 12.96
-  },
-  {
-   "tramo": "egipto",
-   "pagina": "escena3d.html?parada=nilo",
-   "local": [
-    0,
-    8.8
-   ],
-   "desde": 12.96,
-   "hasta": 21.76
-  },
-  {
-   "tramo": "viaje nilo→yokai",
-   "pagina": "globo.html?tramo=viaje&de=nilo&a=yokai&dur=4.16",
-   "local": [
-    0,
-    4.16
-   ],
-   "desde": 21.76,
-   "hasta": 25.92
-  },
-  {
-   "tramo": "japon",
-   "pagina": "escena3d.html?parada=yokai",
-   "local": [
-    0.2,
-    10.2
-   ],
-   "desde": 25.92,
-   "hasta": 35.92
-  },
-  {
-   "tramo": "viaje yokai→asgard",
-   "pagina": "globo.html?tramo=viaje&de=yokai&a=asgard&dur=4.16",
-   "local": [
-    0,
-    4.16
-   ],
-   "desde": 35.92,
-   "hasta": 40.08
-  },
   {
    "tramo": "escandinavia",
    "pagina": "escena3d.html?parada=asgard",
@@ -90,18 +56,18 @@
     0,
     8.9
    ],
-   "desde": 40.08,
-   "hasta": 48.98
+   "desde": 0.0,
+   "hasta": 8.9
   },
   {
    "tramo": "viaje asgard→quintosol",
-   "pagina": "globo.html?tramo=viaje&de=asgard&a=quintosol&dur=4.16",
+   "pagina": "globo.html?tramo=viaje&de=asgard&a=quintosol&dur=4.5",
    "local": [
     0,
-    4.16
+    4.5
    ],
-   "desde": 48.98,
-   "hasta": 53.14
+   "desde": 8.9,
+   "hasta": 13.4
   },
   {
    "tramo": "teotihuacan",
@@ -110,18 +76,18 @@
     0,
     8.9
    ],
-   "desde": 53.14,
-   "hasta": 62.04
+   "desde": 13.4,
+   "hasta": 22.3
   },
   {
    "tramo": "viaje quintosol→jade",
-   "pagina": "globo.html?tramo=viaje&de=quintosol&a=jade&dur=4.16",
+   "pagina": "globo.html?tramo=viaje&de=quintosol&a=jade&dur=4.5",
    "local": [
     0,
-    4.16
+    4.5
    ],
-   "desde": 62.04,
-   "hasta": 66.2
+   "desde": 22.3,
+   "hasta": 26.8
   },
   {
    "tramo": "china",
@@ -130,17 +96,67 @@
     0,
     8.8
    ],
-   "desde": 66.2,
-   "hasta": 75.0
+   "desde": 26.8,
+   "hasta": 35.6
   },
   {
-   "tramo": "cierre",
-   "pagina": "globo.html?tramo=cierre",
+   "tramo": "viaje jade→olimpo",
+   "pagina": "globo.html?tramo=viaje&de=jade&a=olimpo&dur=4.5",
    "local": [
     0,
-    9.0
+    4.5
    ],
-   "desde": 75.0,
+   "desde": 35.6,
+   "hasta": 40.1
+  },
+  {
+   "tramo": "grecia",
+   "pagina": "escena3d.html?parada=olimpo",
+   "local": [
+    0,
+    8.8
+   ],
+   "desde": 40.1,
+   "hasta": 48.9
+  },
+  {
+   "tramo": "viaje olimpo→nilo",
+   "pagina": "globo.html?tramo=viaje&de=olimpo&a=nilo&dur=4.5",
+   "local": [
+    0,
+    4.5
+   ],
+   "desde": 48.9,
+   "hasta": 53.4
+  },
+  {
+   "tramo": "egipto",
+   "pagina": "escena3d.html?parada=nilo",
+   "local": [
+    0,
+    8.8
+   ],
+   "desde": 53.4,
+   "hasta": 62.2
+  },
+  {
+   "tramo": "viaje nilo→yokai",
+   "pagina": "globo.html?tramo=viaje&de=nilo&a=yokai&dur=4.5",
+   "local": [
+    0,
+    4.5
+   ],
+   "desde": 62.2,
+   "hasta": 66.7
+  },
+  {
+   "tramo": "japon y cierre",
+   "pagina": "escena3d.html?parada=yokai",
+   "local": [
+    0.2,
+    17.5
+   ],
+   "desde": 66.7,
    "hasta": 84.0
   }
  ]

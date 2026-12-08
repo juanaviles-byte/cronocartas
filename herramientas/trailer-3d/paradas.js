@@ -1301,7 +1301,7 @@ export async function construirParadas(three, util) {
       { modelo: 'olivo', alto: .45, paso: .3, alt: [.12, 1.5], pend: 1.3, verde: [.0, 1], denso: .5, prob: .95, semilla: 3 },
       { modelo: 'cipres', alto: .8, paso: .9, alt: [.12, 1.8], pend: 1.3, verde: [.01, 1], prob: .45, semilla: 5 },
       { modelo: 'matorral', alto: .22, paso: .2, alt: [.15, 3.4], pend: 3, verde: [-.03, 1], prob: .55, agrupar: false, sombra: false, semilla: 7 } ] },
-    region: 'grecia', base: 'roca', sol: [17, 300], niebla: 0xa9bccf,
+    region: 'grecia', base: 'roca', sol: [24, 98], niebla: 0xa9bccf,   // de mañana: el sol bajo desde el este
     // tomas aéreas oblicuas (≈45°): el Partenón se arma visto desde arriba y la cámara se abre a la Ática (≈30°)
     cam: { claves: [
       { t: 0, ang: 70, dist: 62, alto: 58, fov: 34, mira: [-1.5, .8, -8] },
@@ -1315,7 +1315,7 @@ export async function construirParadas(three, util) {
       { modelo: 'palmera', alto: .62, paso: .14, verde: [.07, 1], brillo: [0, .64], agua: [.26, .42], pend: .8, prob: .5, semilla: 4 },   // a una copa de distancia del agua: ninguna sobre el cauce   // palmerales a la orilla del río y los canales
       { modelo: 'papiro', alto: .22, paso: .11, verde: [.03, 1], agua: [.05, .22], pend: 1, prob: .95, sombra: false, semilla: 5 } ],
       parcelas: { tipo: 'campo', R: 40, tam: .6, paso: .62, rot: .2, verde: [.095, 1], brillo: [0, .6], prob: .8, desnivel: .02, grupo: 2.6, umbral: .42, opacidad: .62, semilla: 9 } },
-    region: 'egipto', base: 'meseta', sol: [28, 336], niebla: 0xcbbfa4, cielo: 0xe8d9b8, suelo: 0x8a6a44, luzCielo: .2, luzSol: 7.5, agua: 0x2a5864, exterior: 0xcdb48a, densidadNiebla: .0018, exposicion: .64, gradacion: 'contrast(1.2) saturate(.95)', vineta: .3, dunas: 1.7,
+    region: 'egipto', base: 'meseta', sol: [55, 320],   // pleno día niebla: 0xcbbfa4, cielo: 0xe8d9b8, suelo: 0x8a6a44, luzCielo: .2, luzSol: 7.5, agua: 0x2a5864, exterior: 0xcdb48a, densidadNiebla: .0018, exposicion: .48, gradacion: 'contrast(1.2) saturate(.95)', vineta: .3, dunas: 1.7,
     cam: { claves: [   // ≈45° sobre las pirámides mientras se arman; al final se abre al desierto y al valle del Nilo (≈32°)
       { t: 0, ang: 100, dist: 90, alto: 70, fov: 34, mira: [-1, 1.5, 12] },
       { t: 4.4, ang: 92, dist: 100, alto: 76, fov: 34, mira: [-1, 1.5, 12] },
@@ -1329,23 +1329,19 @@ export async function construirParadas(three, util) {
       parcelas: { tipo: 'arrozal', R: 18, tam: .26, paso: .25, rot: .35, alt: [0, 1.3], verde: [.13, 1], prob: .85, desnivel: .008, grupo: 2.2, umbral: .63, opacidad: .35, semilla: 9 } },
     region: 'japon', base: 'meseta', nivelMedio: true, transicion: 1.2, hundir: 0, sol: [45, 40], gradacion: 'saturate(1.12) contrast(1.05)', niebla: 0xb9c6d2, cieloPlano: true, densidadNiebla: .002, cielo: 0xc6d4e2, suelo: 0x4b5a3a, luzCielo: .8, luzSol: 6.8, exposicion: 1.05,
     construccion: [.2, 3.6], sombra: 22, aoRadio: .12,
-    // de día; la tarde avanza y, al salir, el sol se pone detrás del Fuji (visto desde el este-noreste, como el «Fuji diamante»)
+    // de mañana; el sol sube hasta el cenit. Al terminar, la cámara sube desde el Fuji hacia el sol (el cierre)
     luces: [
-      { t: 0, sol: [45, 40], colorSol: 0xfff4e4, luzSol: 7.2, cielo: 0xd0dce8, luzCielo: 1.0, niebla: 0xc4ced6, exposicion: 1.15,
+      { t: 0, sol: [42, 105], colorSol: 0xfff0dc, luzSol: 7.2, cielo: 0xd0dce8, luzCielo: 1.0, niebla: 0xc4ced6, exposicion: 1.15,
         cupula: { cenit: 0x7f9cc4, horiz: 0xc2ceda, bajo: 0xb9c6d2, brillo: 0x000000, fuerza: 0, disco: 0, estrellas: 0 } },
-      { t: 7.8, sol: [32, 330], colorSol: 0xffeed6, luzSol: 7, cielo: 0xd0dce8, luzCielo: 1.0, niebla: 0xc4ccd2, exposicion: 1.15,
-        cupula: { cenit: 0x7f9cc4, horiz: 0xc2ceda, bajo: 0xbcc6d0, brillo: 0x000000, fuerza: 0, disco: 0, estrellas: 0 } },
-      { t: 8.8, sol: [4.5, 296], colorSol: 0xffa060, luzSol: 5, cielo: 0x9aa2c0, luzCielo: .7, niebla: 0xc4a490, exposicion: 1.05,
-        degradado: ['rgba(60,70,110,.5)', 'rgba(200,140,110,.25)', 'rgba(230,160,110,0)'],
-        cupula: { cenit: 0x4a5c8c, horiz: 0xd8a47a, bajo: 0xc4a490, brillo: 0xff9040, anchoBrillo: .25, altoBrillo: .1, fuerza: 1.6, disco: 1, estrellas: 0 } },
-      { t: 9.6, sol: [.3, 295], colorSol: 0xff7a3a, luzSol: 2.2, cielo: 0x8890b8, luzCielo: 2.2, niebla: 0xa87a6c, exposicion: 1.15, banda: ['rgba(200,130,100,.78)', .07],
-        degradado: ['rgba(40,46,86,.55)', 'rgba(170,100,90,.25)', 'rgba(220,130,90,0)'],
-        cupula: { cenit: 0x2c3a6a, horiz: 0xc8805c, bajo: 0xa87a6c, brillo: 0xff8030, anchoBrillo: .2, altoBrillo: .08, fuerza: 2.2, disco: 1, estrellas: 0 } } ],
+      { t: 7.8, sol: [72, 160], colorSol: 0xfff8ee, luzSol: 7.6, cielo: 0xd4e0ec, luzCielo: 1.0, niebla: 0xc8d2da, exposicion: 1.12,
+        cupula: { cenit: 0x7898c4, horiz: 0xc4d0dc, bajo: 0xbcc8d2, brillo: 0xfff4e0, anchoBrillo: .2, altoBrillo: .2, fuerza: .6, disco: 1, estrellas: 0 } },
+      { t: 13.0, sol: [87, 175], colorSol: 0xfffaf2, luzSol: 7.8, cielo: 0xd8e2ee, luzCielo: 1.0, niebla: 0xccd6de, exposicion: 1.12,
+        cupula: { cenit: 0x7898c4, horiz: 0xc6d2de, bajo: 0xbec9d4, brillo: 0xfff6e4, anchoBrillo: .25, altoBrillo: .25, fuerza: 1.2, disco: 1, estrellas: 0 } } ],
     cam: { claves: [   // t (s), ángulo, distancia, altura, lente, punto mirado (respecto de la pagoda)
       { t: 0, ang: -24, dist: 23, alto: 23, fov: 34, mira: [0, .7, 0] },             // ≈45° sobre la pagoda mientras se arma (altura mínima de la regla)
       { t: 3.9, ang: -40, dist: 23, alto: 22.5, fov: 34, mira: [0, .78, 0] },
       { t: 7.8, ang: -54, dist: 30, alto: 17, fov: 28, mira: [-1, 2.2, 8] },         // se abre hacia el Fuji (≈25°)
-      { t: 9.6, ang: -8.4, dist: 30.7, alto: 2.7, fov: 28, mira: [-5.8, 3.85, 12.4] } ] },  // salida: baja al este-noreste y el sol se pone tras la cumbre
+      { t: 9.6, ang: -8.4, dist: 30.7, alto: 4.5, fov: 30, mira: [-5.8, 3.85, 12.4] } ] },  // el Fuji de frente; desde aquí la cámara sube hacia el sol del cenit
     titulo: 'Yōkai', fuente: 'OC Yokai', colorTitulo: '#F3E9E4', sub: 'Japón · Pagoda y torii al pie del Fuji' };
   if (!solo || solo === 'asgard') P.asgard = { ...kaupanger(), lon: 7.2252, lat: 61.1843,   // Kaupanger, orilla norte del Sognefjord
     // pinos y abedules en las laderas bajas del fiordo (bajo ~500 m); arriba, fjell sin árboles
@@ -1390,6 +1386,7 @@ export async function construirParadas(three, util) {
       { modelo: 'maguey', alto: .05, paso: .07, pend: 1.2, verde: [-.03, 1], prob: .07, sombra: false, semilla: 5 },
       { modelo: 'pirul', alto: .08, paso: .14, pend: 1, verde: [0, 1], prob: .14, semilla: 7 } ],
       parcelas: { tipo: 'milpa', R: 8, tam: .2, paso: .23, rot: THREE.MathUtils.degToRad(15.5), pend: .1, prob: .55, desnivel: .008, grupo: 1.1, umbral: .6, opacidad: .38, semilla: 9 } },
+    focoRadio: 1.6,   // la cámara se acerca a la Pirámide del Sol mientras se levanta (no a toda la ciudad)
     region: 'teotihuacan', terrenoLejano: 'teotihuacan-lejos', base: 'meseta', transicion: .3, hundir: 2.6, exterior: 0x4a4038,
     suavizado: [-.6, -.83, 1.95, 4.5, .5],   // la ciudad nivelada: sin la quebrada bajo la calzada
     sol: [7, 112], colorSol: 0x7c86b8, luzSol: 1.4, cielo: 0x2b3858, suelo: 0x1a1a22, luzCielo: .5, niebla: 0x2c3448, densidadNiebla: .004,

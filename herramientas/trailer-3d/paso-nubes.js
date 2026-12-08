@@ -6,13 +6,23 @@
 
 // tinte de las nubes al entrar (fin) y al salir (inicio) de cada parada, según su luz
 export const TINTES = {
-  olimpo:    { inicio: [226, 230, 236], fin: [226, 230, 236] },   // día
-  nilo:      { inicio: [234, 226, 212], fin: [234, 226, 212] },   // día cálido
-  yokai:     { inicio: [222, 228, 234], fin: [112, 88, 102] },    // día → ocaso
-  asgard:    { inicio: [46, 56, 82], fin: [46, 56, 82] },         // noche de luna
-  quintosol: { inicio: [52, 60, 88], fin: [198, 156, 128] },      // antes del alba → sale el sol
-  jade:      { inicio: [196, 176, 164], fin: [118, 128, 152] },   // alba → nubes de madrugada del cierre
+  asgard:    { inicio: [52, 62, 90], fin: [52, 62, 90] },         // noche de luna (aurora y fogón)
+  quintosol: { inicio: [52, 60, 88], fin: [198, 156, 128] },      // antes del alba → primer resplandor
+  jade:      { inicio: [196, 176, 164], fin: [212, 204, 196] },   // amanecer con niebla → mañana
+  olimpo:    { inicio: [228, 226, 222], fin: [228, 230, 236] },   // mañana
+  nilo:      { inicio: [234, 226, 212], fin: [234, 226, 212] },   // pleno día
+  yokai:     { inicio: [222, 228, 234], fin: [250, 244, 228] },   // el sol sube hasta el cenit (cierre)
 };
+// orden del tráiler (la rueda de ventajas desde Asgard) y la parada donde termina: el cierre sube hacia el sol
+export const ORDEN = ['asgard', 'quintosol', 'jade', 'olimpo', 'nilo', 'yokai'];
+export const CIERRE = { parada: 'yokai', climax: 13.0, logo: 13.1, titulo: 13.9, creditos: 14.6, fundido: [16.7, 17.5] };   // tiempos locales de Yōkai
+// créditos (los comparten el cierre y la documentación)
+export const CREDITOS = [
+  'Datos del mapa: Natural Earth · NASA (Blue Marble) · AWS Terrain Tiles (Mapzen / Tilezen)',
+  'Imagen satelital: Sentinel-2 cloudless 2016 de EOX IT Services GmbH, CC BY 4.0',
+  '(contiene datos modificados de Copernicus Sentinel 2016)',
+  'Música: «Ignis», Scott Buckley (CC BY 4.0)',
+];
 
 // tiempo local de cada parada que se ve entre nubes: [inicio, fin]; después de 'fin' la cámara sube 0,6 s hacia las nubes
 export const TRAMOS_PARADA = { olimpo: [0, 8.2], nilo: [0, 8.2], yokai: [.2, 9.6], asgard: [0, 8.3], quintosol: [0, 8.3], jade: [0, 8.2] };
